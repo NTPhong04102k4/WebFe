@@ -1,92 +1,41 @@
 {
-  "name": "webapp",
+  "name": "soldcars-webapp",
   "version": "0.1.0",
   "private": true,
-  "dependencies": {
-    "@dnd-kit/dom": "^0.4.0",
-    "@hookform/resolvers": "^3.9.0",
-    "@microsoft/signalr": "^10.0.0",
-    "@tanstack/react-query": "^5.90.7",
-    "@tanstack/react-table": "^8.21.3",
-    "@tanstack/react-virtual": "^3.13.26",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "yarn workspace @soldcars/web dev",
+    "dev:admin": "yarn workspace @soldcars/admin dev",
+    "build:web": "yarn workspace @soldcars/web build",
+    "build:admin": "yarn workspace @soldcars/admin build",
+    "build": "yarn build:admin && yarn build:web",
+    "test": "yarn workspace @soldcars/shared test && yarn workspace @soldcars/admin test && yarn workspace @soldcars/web test",
+    "typecheck": "yarn workspace @soldcars/shared typecheck && yarn workspace @soldcars/web typecheck && yarn workspace @soldcars/admin typecheck",
+    "deploy:admin": "yarn build:admin && firebase deploy"
+  },
+  "devDependencies": {
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",
-    "@types/crypto-js": "^4.2.2",
-    "@types/node": "^16.18.108",
+    "@types/node": "^20.17.0",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",
-    "appauthhelper": "^1.0.1",
-    "autoprefixer": "^10.4.20",
-    "axios": "^1.7.7",
-    "chart.js": "^4.5.0",
-    "clsx": "^2.1.1",
-    "crypto-js": "^4.2.0",
-    "dayjs": "^1.11.20",
-    "firebase": "^12.14.0",
-    "jwt-decode": "^4.0.0",
-    "leaflet": "^1.9.4",
-    "lodash": "^4.17.23",
-    "lucide-react": "^0.453.0",
-    "moment": "^2.30.1",
-    "postcss": "^8.4.45",
-    "query-string": "^9.3.1",
-    "react": "^18.3.1",
-    "react-chartjs-2": "^5.3.0",
-    "react-dom": "^18.3.1",
-    "react-hook-form": "^7.53.1",
-    "react-hot-toast": "^2.6.0",
-    "react-icons": "^5.3.0",
-    "react-image": "^4.1.0",
-    "react-leaflet": "^4.2.1",
-    "react-router": "^6.26.2",
-    "react-router-dom": "^6.26.2",
-    "styled-components": "^6.1.13",
-    "tailwindcss": "^3.4.11",
-    "tinymce": "^8.3.2",
-    "web-vitals": "^2.1.4",
-    "xlsx": "^0.18.5",
-    "yup": "^1.4.0",
-    "zod": "^4.3.6",
-    "zustand": "^5.0.12"
-  },
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:ui": "vitest --ui",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "deploy": "npm run build && firebase deploy",
-    "clear-npm": "del /f /q yarn.lock 2>nul & rmdir /s /q node_modules 2>nul",
-    "clear-build": "rmdir /s /q build dist bin obj 2>nul"
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
-  },
-  "devDependencies": {
-    "@types/jest": "^27.5.2",
-    "@types/leaflet": "^1.9.12",
     "@vitejs/plugin-react": "^4.2.1",
     "@vitest/ui": "^0.34.6",
+    "autoprefixer": "^10.4.20",
     "fake-indexeddb": "^6.2.5",
-    "http-proxy-middleware": "^3.0.5",
     "jsdom": "^22.1.0",
-    "sass": "^1.99.0",
+    "postcss": "^8.4.45",
+    "tailwindcss": "^3.4.11",
     "typescript": "^5.9.3",
-    "vite": "^4.5.2",
-    "vite-plugin-require": "^1.2.17",
     "vite-tsconfig-paths": "^4.2.0",
     "vitest": "^0.34.6"
+  },
+  "resolutions": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
   }
 }

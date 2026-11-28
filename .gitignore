@@ -1,5 +1,6 @@
 node_modules
 .env*
+!.env.example
 firebase.json
 build
 .firebase
@@ -8,3 +9,7 @@ build
 dist
 .next
 out
+*.tsbuildinfo
+
+# Agent sync workspace
+.agent-sync/
