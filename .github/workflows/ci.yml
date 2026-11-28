@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: No console.log allowed
+        run: |
+          if grep -rnE --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' \
+              '^[^/]*\bconsole\.log\s*\(' src; then
+            echo "::error::console.log is not allowed. Remove it before merging."
+            exit 1
+          fi
+
+      - name: ESLint
+        run: yarn eslint src --ext .ts,.tsx --max-warnings 0
+
+      - name: Lint
+        run: yarn lint
+
+      - name: Type check
+        run: yarn tsc --noEmit -p tsconfig.json
