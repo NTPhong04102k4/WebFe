@@ -287,6 +287,13 @@ export default function CustomerLayout() {
                       <User className="h-4 w-4" /> Hồ sơ cá nhân
                     </Link>
                     <Link
+                      to="/account/garage"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                    >
+                      <Car className="h-4 w-4" /> Xe của tôi
+                    </Link>
+                    <Link
                       to="/orders"
                       onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"

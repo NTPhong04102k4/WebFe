@@ -10,7 +10,6 @@ import LoadingSpinner from '@/components/common/LoadingSpinner'
 // ── Account pages ─────────────────────────────────────────────────────────────
 import AccountLayout from '@/pages/account/AccountLayout'
 const AccountGaragePage       = lazy(() => import('@/pages/account/garage/GaragePage'))
-const AccountAppointmentsPage = lazy(() => import('@/pages/account/appointments/AppointmentsPage'))
 const AccountWorkOrdersPage   = lazy(() => import('@/pages/account/work-orders/WorkOrdersPage'))
 const AccountInsurancePage    = lazy(() => import('@/pages/account/insurance/MyInsurancePage'))
 const AccountReviewsPage      = lazy(() => import('@/pages/account/reviews/MyReviewsPage'))
@@ -105,20 +104,24 @@ export default function AppRouter() {
           <Route path="reviews" element={<Navigate to="/cars" replace />} />
           <Route path="reviews/:carId" element={<ProtectedRoute><ReviewsPage /></ProtectedRoute>} />
           <Route path="chat" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
-        </Route>
 
-        {/* ── Account ─────────────────────────────────────── */}
-        <Route
-          path="account"
-          element={<ProtectedRoute><AccountLayout /></ProtectedRoute>}
-        >
-          <Route index element={<Navigate to="garage" replace />} />
-          <Route path="garage" element={<AccountGaragePage />} />
-          <Route path="orders" element={<OrdersPage />} />
-          <Route path="appointments" element={<AccountAppointmentsPage />} />
-          <Route path="work-orders" element={<AccountWorkOrdersPage />} />
-          <Route path="insurance" element={<AccountInsurancePage />} />
-          <Route path="reviews" element={<AccountReviewsPage />} />
+          {/* ── Account: khu sau-mua-hàng, nằm TRONG CustomerLayout ──────────
+              Trước đây /account là một cây route riêng với header/footer riêng nên
+              trông như một site khác và không có lối vào từ trang chủ.
+              /account/orders và /account/appointments từng render trùng chức năng
+              với /orders và /appointments — nay redirect về bản chính duy nhất. */}
+          <Route
+            path="account"
+            element={<ProtectedRoute><AccountLayout /></ProtectedRoute>}
+          >
+            <Route index element={<Navigate to="/account/garage" replace />} />
+            <Route path="garage" element={<AccountGaragePage />} />
+            <Route path="work-orders" element={<AccountWorkOrdersPage />} />
+            <Route path="insurance" element={<AccountInsurancePage />} />
+            <Route path="reviews" element={<AccountReviewsPage />} />
+            <Route path="orders" element={<Navigate to="/orders" replace />} />
+            <Route path="appointments" element={<Navigate to="/appointments" replace />} />
+          </Route>
         </Route>
 
         {/* ── Auth ────────────────────────────────────────── */}

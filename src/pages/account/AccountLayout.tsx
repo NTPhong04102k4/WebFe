@@ -1,12 +1,14 @@
-import React from "react";
 import { NavLink, Outlet } from "react-router-dom";
 
 import shell from "./account-shell.module.scss";
 
+// Đơn hàng và Lịch hẹn trỏ thẳng sang bản chính ở /orders và /appointments —
+// hai trang đó giàu tính năng hơn hẳn (theo dõi tiến trình, chọn dịch vụ, tìm
+// chi nhánh gần) và giờ là bản duy nhất, không còn bản rút gọn trong /account.
 const links = [
   { to: "/account/garage", label: "Xe của tôi" },
-  { to: "/account/orders", label: "Đơn hàng" },
-  { to: "/account/appointments", label: "Lịch hẹn" },
+  { to: "/orders", label: "Đơn hàng" },
+  { to: "/appointments", label: "Lịch hẹn" },
   { to: "/account/work-orders", label: "Phiếu sửa chữa" },
   { to: "/account/insurance", label: "Bảo hiểm" },
   { to: "/account/reviews", label: "Đánh giá" },

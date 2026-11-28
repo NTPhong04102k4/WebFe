@@ -51,7 +51,10 @@ export type GarageHandlerReturn = {
 
 export function useGarageHandler(): GarageHandlerReturn {
   const user = useAuthStore((s) => s.user);
-  const userID = user?.userUUID || user?.userID || user?.id;
+  // userID có thể là number tuỳ nguồn đăng nhập; useCustomerVehicles nhận string.
+  // Cùng cách chuẩn hoá với useAppointmentsHandler trước đây.
+  const rawUID = user?.userUUID || user?.userID || user?.id;
+  const userID = rawUID != null ? String(rawUID) : undefined;
 
   const { data: brands = [], isLoading: loadingBrands } = useQuery({
     queryKey: ["brand-cars"],
