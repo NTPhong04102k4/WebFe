@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@soldcars/shared": ["../../packages/shared/src/index.ts"],
+      "@soldcars/shared/*": ["../../packages/shared/src/*"]
+    },
+    "noUnusedLocals": true
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
+}
