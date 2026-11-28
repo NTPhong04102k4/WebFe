@@ -58,7 +58,9 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "deploy": "npm run build && firebase deploy"
+    "deploy": "npm run build && firebase deploy",
+    "clear-npm": "del /f /q yarn.lock 2>nul & rmdir /s /q node_modules 2>nul",
+    "clear-build": "rmdir /s /q build dist bin obj 2>nul"
   },
   "browserslist": {
     "production": [
@@ -77,6 +79,7 @@
     "@types/leaflet": "^1.9.12",
     "@vitejs/plugin-react": "^4.2.1",
     "@vitest/ui": "^0.34.6",
+    "fake-indexeddb": "^6.2.5",
     "http-proxy-middleware": "^3.0.5",
     "jsdom": "^22.1.0",
     "sass": "^1.99.0",
