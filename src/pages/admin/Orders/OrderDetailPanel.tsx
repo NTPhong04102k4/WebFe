@@ -310,7 +310,7 @@ export function OrderDetailPanel({ orderNumber, onClose }: Props) {
       {order && (
         <UpdateStatusModal
           open={showUpdateStatus}
-          orderId={order.orderID}
+          orderNumber={order.orderNumber}
           currentStatus={order.orderStatus}
           onClose={() => setShowUpdateStatus(false)}
         />

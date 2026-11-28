@@ -17,12 +17,13 @@ const STATUS_OPTIONS: SelectOption[] = [
 
 type Props = {
   open: boolean;
-  orderId: string | number;
+  /** Backend tra cuu don theo orderNumber, khong phai id tuan tu. */
+  orderNumber: string;
   currentStatus: string;
   onClose: () => void;
 };
 
-export function UpdateStatusModal({ open, orderId, currentStatus, onClose }: Props) {
+export function UpdateStatusModal({ open, orderNumber, currentStatus, onClose }: Props) {
   const [status, setStatus] = useState<OrderStatus>(
     ORDER_STATUSES.includes(currentStatus as OrderStatus)
       ? (currentStatus as OrderStatus)
@@ -33,7 +34,7 @@ export function UpdateStatusModal({ open, orderId, currentStatus, onClose }: Pro
 
   const handleSubmit = () => {
     updateStatus.mutate(
-      { id: orderId, status, notes: notes.trim() || undefined },
+      { orderNumber, status, notes: notes.trim() || undefined },
       {
         onSuccess: () => {
           notify.success("Cập nhật trạng thái thành công");

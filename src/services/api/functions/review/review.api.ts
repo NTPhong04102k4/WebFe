@@ -240,9 +240,14 @@ export const reviewApi = {
     params: ReviewListParams,
     options?: ApiRequestOptions,
   ) => {
+    // Backend không có "/reviews/admin/pending" (trả 404). Danh sách chờ duyệt
+    // lấy qua GET /reviews/admin kèm ?status=Pending.
     const res = await apiClient.get<PagedResult<CarReviewViewModel>>(
       API.review.adminPending,
-      withSignal({ params: compactParams(params) }, options),
+      withSignal(
+        { params: compactParams({ ...params, status: "Pending" }) },
+        options,
+      ),
     );
     return res.data;
   },

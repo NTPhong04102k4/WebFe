@@ -354,13 +354,13 @@ export const orderApi = {
     return res.data;
   },
 
-  /** PATCH /orders/payment/order/{id}/status — Admin,SuperAdmin,Staff */
+  /** PATCH /orders/payment/order/{orderNumber}/status — Admin,SuperAdmin,Staff */
   updateStatus: async (
-    id: string | number,
+    orderNumber: string,
     body: { status: string; notes?: string }
   ) => {
     const res = await apiClient.patch<OperationResult>(
-      API.ordersPayment.orderStatus(id),
+      API.ordersPayment.orderStatus(orderNumber),
       body
     );
     return res.data;

@@ -98,8 +98,9 @@ export function useInvoicePdf(orderNumber: string) {
 export function useUpdateOrderStatus() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status, notes }: { id: string | number; status: string; notes?: string }) =>
-      orderApi.updateStatus(id, { status, notes }),
+    // Backend đã chuyển route sang tra theo orderNumber thay vì id tuần tự.
+    mutationFn: ({ orderNumber, status, notes }: { orderNumber: string; status: string; notes?: string }) =>
+      orderApi.updateStatus(orderNumber, { status, notes }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     },

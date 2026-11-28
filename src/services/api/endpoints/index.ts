@@ -28,7 +28,10 @@ export const API = {
     resetPassword: "/auth/reset-password",
   },
   user: {
-    detail: "/user/detail",
+    // "/user/detail" khong phai endpoint that: no khop nham route catch-all
+    // GET /user/{gmailOrUserName} nen di tim user ten "detail" (tra 401, khong phai 404).
+    detail: (gmailOrUserName: string) =>
+      `/user/${encodeURIComponent(gmailOrUserName)}`,
     updateProfile: "/user/profile",
     changePassword: "/user/changepassword",
     forgetPassword: "/user/forgetPassword",
@@ -70,9 +73,13 @@ export const API = {
     /** GET /orders/payment/order/{orderNumber}/invoice-pdf — Admin,Staff,Customer(own) */
     invoicePdf: (orderNumber: string) =>
       `/orders/payment/order/${orderNumber}/invoice-pdf`,
-    /** PATCH /orders/payment/order/{id}/status — Admin,SuperAdmin,Staff */
-    orderStatus: (id: string | number) =>
-      `/orders/payment/order/${id}/status`,
+    /**
+     * PATCH /orders/payment/order/{orderNumber}/status — Admin,SuperAdmin,Staff
+     * Trước đây nhận id kiểu int. Backend đã chuyển sang tra theo orderNumber
+     * cho đồng bộ với 11 route còn lại của đơn hàng và không lộ ID tuần tự.
+     */
+    orderStatus: (orderNumber: string) =>
+      `/orders/payment/order/${encodeURIComponent(orderNumber)}/status`,
     /** POST /orders/payment/order/{orderNumber}/cancel — Customer (Pending only) */
     cancelOrder: (orderNumber: string) =>
       `/orders/payment/order/${orderNumber}/cancel`,
@@ -135,10 +142,12 @@ export const API = {
     paging: "/cars",
     statuses: "/cars/statuses",
     stats: "/cars/stats",
-    create: "/car/create",
-    edit: "/car/edit",
+    // Ba hang duoi day truoc kia tro vao "/car/create", "/car/edit",
+    // "/car/techSpec/DetailItem" — deu tra 404 vi backend dung prefix "/cars".
+    // Chua noi vao dau nen khong tinh nang nao dang hong.
+    create: "/cars", // POST
+    edit: (id: string | number) => `/cars/${id}`, // PUT
     delete: (id: string | number) => `/cars/${id}`,
-    techSpecDetailItem: "/car/techSpec/DetailItem",
     techSpecCreate: (id: string | number) => `/cars/${id}/tech-spec`,
     techSpecEdit: (id: string | number) => `/cars/${id}/tech-spec`,
     inquiries: (id: string | number) => `/cars/${id}/inquiries`,
@@ -162,14 +171,21 @@ export const API = {
   common: {
     brands: "/common/brands",
     brandAccessories: "/common/brand-accessories",
-    brandCreate: "/common/brand/create",
-    brandEdit: "/common/brand/edit",
+    // Bốn hằng dưới đây trước kia trỏ sai hoàn toàn: "/common/brand/create",
+    // "/common/brand/edit", "/common/bodytype/create", "/common/bodytype/update"
+    // đều trả 404 vì backend không khai báo path nào như vậy. Chúng chưa được dùng
+    // ở đâu nên không có tính năng nào đang hỏng, nhưng sẽ 404 ngay khi nối vào.
+    // Đã chỉnh khớp route thật của BrandController/BodyTypeController.
+    brandCreate: "/common/brands", // POST
+    brandEdit: (brandCode: string) =>
+      `/common/brands/${encodeURIComponent(brandCode)}`, // PUT
     brandAccessoryCreate: "/common/brand-accessories",
     brandAccessoryEdit: (name: string) =>
       `/common/brand-accessories/${encodeURIComponent(name)}`,
-    bodytypes: "/common/bodytypes",
-    bodytypeCreate: "/common/bodytype/create",
-    bodytypeUpdate: "/common/bodytype/update",
+    bodytypes: "/common/bodytypes", // GET — lưu ý: không có gạch nối
+    bodytypeCreate: "/common/body-types", // POST — có gạch nối, khác GET ở trên
+    bodytypeUpdate: (bodyCode: string) =>
+      `/common/body-types/${encodeURIComponent(bodyCode)}`, // PUT
     location: "/common/location",
     locations: "/common/locations",
     locationsNearby: "/common/locations/nearby",
@@ -316,8 +332,10 @@ export const API = {
     serviceCreate: "/reviews/services",
     serviceMy: "/reviews/services/my",
     serviceRespond: (id: string | number) => `/reviews/services/${id}/respond`,
+    // "/reviews/admin/pending" cũ trả 404 — backend không có path đó.
+    // Nay GET /reviews/admin nhận query ?status=; bỏ trống là lấy mọi trạng thái.
     adminAll: "/reviews/admin",
-    adminPending: "/reviews/admin/pending",
+    adminPending: "/reviews/admin", // dùng kèm params: { status: "Pending" }
     adminModerate: (id: string | number) => `/reviews/admin/${id}/moderate`,
   },
   broadcast: {

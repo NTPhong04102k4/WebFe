@@ -42,7 +42,7 @@ export const locationRouteFn = {
   },
   getLocation: async (id: number) => {
     const response = await apiClient.get<LocationResponse | OperationResult<LocationResponse>>(
-      `${locationRoute.getLocation}/${id}`
+      locationRoute.getLocation(id)
     );
     return normalizeLocation(unwrapLocation(response.data));
   },
