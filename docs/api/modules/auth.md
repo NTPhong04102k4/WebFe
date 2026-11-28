@@ -110,6 +110,16 @@
 
 ---
 
+### `POST /auth/forgot-password`
+
+**Auth:** Không yêu cầu. Gửi OTP/hướng dẫn đặt lại mật khẩu.
+
+### `POST /auth/reset-password`
+
+**Auth:** Không yêu cầu. Đặt lại mật khẩu với OTP/token xác thực.
+
+---
+
 ### OAuth Google / Facebook
 
 | Method | Path | Mô tả |
@@ -166,3 +176,19 @@ Payload không phải JSON REST; frontend mở popup và lắng nghe `message` t
 
 **Response 201:** `OperationResult` — `success: true`, `data` có thể chứa thông tin staff tạo mới (theo service).  
 **409:** `UsernameExists` / `EmailExists`.
+
+---
+
+### Quản lý Staff & Recovery (`/auth/admin/staff`, `/auth/admin/superadmin`)
+
+| Method | Path | Auth | Mô tả |
+|--------|------|------|-------|
+| GET | `/auth/admin/staff` | SuperAdmin | Danh sách nhân viên (paging/filter) |
+| GET | `/auth/admin/staff/{staffId}` | SuperAdmin | Chi tiết nhân viên |
+| POST | `/auth/admin/staff/create` | SuperAdmin | Tạo nhân viên mới (`CreateStaffRequest`) |
+| PUT | `/auth/admin/staff/{staffId}` | SuperAdmin | Cập nhật thông tin nhân viên (`UpdateStaffRequest`) |
+| PUT | `/auth/admin/staff/{staffId}/password` | SuperAdmin | Đổi mật khẩu nhân viên (`UpdateStaffPasswordRequest`) |
+| PATCH | `/auth/admin/staff/{staffId}/status` | SuperAdmin | Bật/tắt trạng thái nhân viên (`StaffStatusRequest`) |
+| DELETE | `/auth/admin/staff/{staffId}` | SuperAdmin | Xóa nhân viên |
+| POST | `/auth/admin/superadmin/recover-password` | Public (recovery key) | Khôi phục mật khẩu SuperAdmin (`SuperAdminRecoverPasswordRequest`) |
+| POST | `/auth/admin/logout` | Bearer (Admin/Staff) | Đăng xuất phiên admin |

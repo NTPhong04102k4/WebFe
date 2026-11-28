@@ -1,176 +1,101 @@
 # Module: Đơn hàng & thanh toán (`/orders/payment`)
 
-Xem thêm: `Models/InputModel/FeatureCore/Order/OrderInput.cs`, `Models/ViewModel/FeatureCore/Order/Order.cs`, `Common/SepayConfig.cs`.
+Nguồn FE: `src/services/api/functions/orders/order.api.ts`.
 
 ---
 
-## 1. Danh sách đơn (Admin/Staff)
+## Bảng tổng hợp Endpoints
 
-### `GET /orders/payment/orders`
+| Method | Path | Auth | Mô tả |
+|--------|------|------|-------|
+| GET | `/orders/payment/orders` | Admin, SuperAdmin, Staff | Danh sách đơn hàng (query: `page`, `pageSize`, `status?`, `keyword?`, `fromDate?`, `toDate?`) |
+| GET | `/orders/payment/my-orders` | Customer | Danh sách đơn hàng của chính user (`page`, `pageSize`) |
+| GET | `/orders/payment/order/{orderNumber}` | Bearer | Chi tiết đơn hàng (`OperationResult<OrderViewModel>`) |
+| GET | `/orders/payment/order/{orderNumber}/payment-info` | Bearer | Thông tin QR / chuyển khoản SePay (`OperationResult<PaymentInfoViewModel>`) |
+| POST | `/orders/payment/preview` | Customer | Xem trước giá/thuế và lấy `previewToken` (`OrderPreviewInput`) |
+| POST | `/orders/payment/order` | Customer | Tạo đơn hàng (`CreateOrderInput`, hỗ trợ header `Idempotency-Key`) |
+| POST | `/orders/payment/order/{orderNumber}/check-payment` | Bearer | Đối soát thanh toán online thủ công với SePay |
+| POST | `/orders/payment/order/{orderNumber}/cash` | Admin, SuperAdmin, Staff | Ghi nhận thanh toán tiền mặt (`RecordCashInput`) |
+| PATCH | `/orders/payment/order/{orderNumber}/status` | Admin, SuperAdmin, Staff | Cập nhật trạng thái đơn hàng (`{ status, notes? }`) — dùng `orderNumber`, **không** dùng `id` |
+| POST | `/orders/payment/order/{orderNumber}/cancel` | Customer | Hủy đơn (chỉ khi `Pending` và chưa thanh toán) |
+| GET | `/orders/payment/order/{orderNumber}/invoice-pdf` | Admin, Staff, Customer (own) | Tải hóa đơn PDF (`application/pdf`) |
+| POST | `/orders/payment/order/{orderNumber}/send-invoice` | Admin, Staff | Gửi lại email hóa đơn |
+| GET | `/orders/payment/installment-plans` | Public | Lấy các gói trả góp (query: `carPrice?`, `downPayment?`) |
+| POST | `/orders/payment/promo/apply` | Public | Kiểm tra mã khuyến mãi (`{ code, orderTotal }`) |
+| GET | `/orders/payment/revenue-report` | Admin, SuperAdmin | Báo cáo doanh thu (query: `fromDate?`, `toDate?`, `groupBy?: Day\|Month\|Category`) |
+| POST | `/orders/payment/sepay-ipn` | AllowAnonymous (`Authorization: Apikey {key}`) | Webhook server-to-server từ SePay |
 
-**Header:** Bearer — role **Admin, SuperAdmin, Staff**.
+---
 
-**Query**
+## Payload & Response chính
 
-| Param | Mặc định |
-|-------|----------|
-| page | 1 |
-| pageSize | 20 |
+### `POST /orders/payment/preview`
 
-**Response 200**
-
+**Payload (`OrderPreviewInput`):**
 ```json
 {
-  "data": [],
-  "totalCount": 0
+  "cars": [{ "carID": 1, "discountAmount": 0 }],
+  "accessories": [{ "accessoryID": 2, "quantity": 1 }]
 }
 ```
 
-`data`: mảng `OrderViewModel` (xem mục 4).
+**Response 200:** `OperationResult<OrderPreviewResult>` chứa `previewToken`, `expiresAt`, `subTotal`, `taxRate`, `taxAmount`, `discountAmount`, `totalAmount`.
 
 ---
-
-## 2. Chi tiết đơn theo mã
-
-### `GET /orders/payment/order/{orderNumber}`
-
-**Header:** Bearer (bất kỳ user đăng nhập).
-
-**Response 200**
-
-```json
-{
-  "success": true,
-  "data": {}
-}
-```
-
-`data`: **`OrderViewModel`** (camelCase).
-
-**404:** `OperationResult` — `errorCode`: `NotFound`.
-
----
-
-## 3. Thông tin thanh toán (QR / chuyển khoản)
-
-### `GET /orders/payment/order/{orderNumber}/payment-info`
-
-**Header:** Bearer.
-
-**Response 200**
-
-```json
-{
-  "success": true,
-  "data": {
-    "qrImageUrl": "",
-    "transferContent": "",
-    "bankAccount": "",
-    "bankName": "",
-    "amount": 0,
-    "orderNumber": "",
-    "expiredAt": "",
-    "signature": ""
-  }
-}
-```
-
-**404:** không tìm thấy hoặc đơn đã thanh toán.
-
----
-
-## 4. Tạo đơn (Customer)
 
 ### `POST /orders/payment/order`
 
-**Header:** Bearer — role **Customer** (claim `NameIdentifier` = customer code).
+**Payload (`CreateOrderInput`):**
 
-**Payload (JSON) — `OrderInput`**
+| Field | Type | Bắt buộc | Mô tả |
+|-------|------|----------|-------|
+| `orderType` | `"Car" \| "Accessory" \| "Mixed"` | ✓ | PascalCase khớp backend enum |
+| `paymentMethod` | string | ✓ | `BANK_TRANSFER`, `CASH`, `CARD`, `NAPAS_BANK_TRANSFER`, … |
+| `isInstallment` | boolean | ✓ | Trả góp hay không |
+| `installmentMonths` | number? | | Số tháng trả góp |
+| `downPayment` | number? | | Tiền trả trước |
+| `deliveryAddress` | string? | | Địa chỉ giao hàng |
+| `notes` | string? | | Ghi chú |
+| `previewToken` | string | ✓ | Token lấy từ `POST /orders/payment/preview` |
+| `cars` | `{ carID, discountAmount? }[]` | ✓ | Danh sách xe |
+| `accessories` | `{ accessoryID, quantity }[]` | ✓ | Danh sách phụ kiện |
 
-| Field | Type | Mô tả |
-|-------|------|--------|
-| orderType | string | `"CAR"` \| `"ACCESSORY"` \| `"MIXED"` |
-| paymentMethod | string | `BANK_TRANSFER`, `CARD`, `NAPAS_BANK_TRANSFER`, … |
-| isInstallment | boolean | |
-| installmentMonths | number? | |
-| downPayment | number? | |
-| deliveryAddress | string? | |
-| notes | string? | |
-| cars | array | `{ carID, discountAmount? }` |
-| accessories | array | `{ accessoryID, quantity, discountAmount? }` |
-
-**Response 201:** `OperationResult` với `data` kiểu **`CreateOrderResult`**:
-
-```json
-{
-  "success": true,
-  "data": {
-    "order": {},
-    "payment": {}
-  }
-}
-```
-
-- `order`: **`OrderViewModel`**
-- `payment`: **`SepayPaymentInfo`** hoặc `null` nếu không dùng chuyển khoản
-
-**OrderViewModel (tóm tắt field)**
-
-| Field | Type |
-|-------|------|
-| orderID | number |
-| orderNumber | string |
-| orderType | string |
-| orderStatus | string |
-| subTotal, taxRate, taxAmount, discountAmount, totalAmount | number |
-| paymentMethod, paymentStatus | string |
-| paymentDate | string? (ISO) |
-| isInstallment, installmentMonths, monthlyPayment, downPayment | … |
-| customerName, customerPhone, customerEmail, deliveryAddress | string |
-| cars[] | OrderCarDetailViewModel |
-| accessories[] | OrderAccessoryDetailViewModel |
+**Response 201:** `OperationResult<CreateOrderResult>` (`{ order: OrderViewModel, payment: PaymentInfoViewModel | null }`).
 
 ---
 
-## 5. Cập nhật trạng thái đơn (Admin/Staff)
+### `POST /orders/payment/order/{orderNumber}/check-payment`
 
-### `PATCH /orders/payment/order/{id}/status`
+**Response:** `CheckPaymentApiResponse` (`{ success, errorCode?, message?, data?: { paymentStatus, orderStatus, totalPaid, remaining, orderTotal?, newTransactions?, payments? } }`).
 
-**Header:** Bearer — **Admin, SuperAdmin, Staff**.
-
-**Payload (JSON)**
-
-| Field | Type |
-|-------|------|
-| status | string (bắt buộc, ≤20 ký tự) |
-| notes | string? |
-
-**Response 200:** `OperationResult` theo service.
+`PaymentStatus`: `"Pending" | "PartialPaid" | "Paid" | "Failed" | "Refunded"`.
 
 ---
 
-## 6. Webhook SePay (server → server)
+### `POST /orders/payment/order/{orderNumber}/cash`
 
-### `POST /orders/payment/sepay-ipn`
+**Payload (`RecordCashInput`):** `{ amount: number, receiptNumber?: string, notes?: string }`
 
-**Không dùng JWT.** Header: `Authorization: Apikey {IPN_key}`.
+**Response 200:** `OperationResult<RecordCashResult>` (`{ paymentStatus, totalPaid, remaining, orderTotal }`).
 
-**Payload (JSON) — `SepayWebhookPayload`**
+---
 
-| JSON field | Kiểu | Ghi chú |
-|------------|------|---------|
-| id | number | ID giao dịch SePay |
-| gateway | string | Tên ngân hàng |
-| transactionDate | string | `yyyy-MM-dd HH:mm:ss` |
-| accountNumber | string | STK nhận |
-| subAccount | string? | |
-| code | string? | |
-| content | string | **Nội dung CK — map OrderNumber** |
-| transferType | string | `in` / `out` |
-| transferAmount | number | VND |
-| accumulated | number | |
-| referenceCode | string? | |
-| description | string? | |
-| toBank | string? | |
+### `PATCH /orders/payment/order/{orderNumber}/status`
 
-**Response:** `{ "success": true }` hoặc `400` với `{ "success": false, "message": "..." }`.
+**Payload:** `{ status: string, notes?: string }`
+
+**Response 200:** `OperationResult`.
+
+---
+
+### `POST /orders/payment/promo/apply`
+
+**Payload:** `{ code: string, orderTotal: number }`
+
+**Response 200:** `OperationResult<ApplyPromoResult>` (`{ code, description?, discountType: "Percent" | "Fixed", discountValue, discountAmount, finalAmount }`).
+
+---
+
+### `POST /orders/payment/sepay-ipn` (Server → Server)
+
+Header: `Authorization: Apikey {IPN_key}`. Body: `SepayWebhookPayload` (`id`, `gateway`, `transactionDate`, `accountNumber`, `subAccount?`, `code?`, `content`, `transferType`, `transferAmount`, `accumulated`, `referenceCode?`, `description?`, `toBank?`).

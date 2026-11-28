@@ -197,7 +197,6 @@ useAuthStore.getState().logout()
 | `/fix-api` | Fix sai pattern trong API layer |
 | `/fix-component` | Thay raw HTML bằng component có sẵn |
 | `/fix-toast` | Xóa double-toast (component + interceptor) |
-| `/refactor-profile` | Refactor Profile component |
 
 ---
 

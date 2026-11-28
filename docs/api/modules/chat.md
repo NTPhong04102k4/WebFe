@@ -21,15 +21,21 @@ Module chat giữa khách hàng và nhân viên. Hỗ trợ text, đính kèm fi
 
 | Method | Route | Auth | Mô tả |
 |--------|-------|------|-------|
-| `GET` | `/chat/conversations` | User/Staff | Danh sách conversation (tự động phân theo role) |
-| `GET` | `/chat/conversations/staff` | Staff/Admin | Conversations đang mở cho staff |
+| `GET` | `/chat/conversations` | User/Staff | Danh sách conversation (`page`, `pageSize`) |
+| `GET` | `/chat/conversations/staff` | Staff/Admin | Conversations cho staff inbox (`view=all\|open\|active\|closed\|unassigned\|pending\|mine`, `page`, `pageSize`) |
 | `GET` | `/chat/conversations/{id}` | User/Staff | Chi tiết conversation |
-| `GET` | `/chat/conversations/{id}/messages` | User/Staff | Tin nhắn (có phân trang) |
+| `GET` | `/chat/conversations/{id}/messages` | User/Staff | Tin nhắn (phân trang & tìm kiếm: `page`, `pageSize`, `q?`) |
 | `POST` | `/chat/conversations` | User | Tạo conversation mới |
-| `PUT` | `/chat/conversations/{id}/assign` | Staff/Admin | Phân công nhân viên |
+| `PUT` | `/chat/conversations/{id}/assign` | Staff/Admin | Tự nhận (body `{}`) hoặc Admin phân công (`{ staffID }`) |
+| `PUT` | `/chat/conversations/{id}/respond-assign` | Staff | Phản hồi yêu cầu phân công (`{ accept: boolean }`) |
 | `PUT` | `/chat/conversations/{id}/close` | User/Staff | Đóng conversation |
 | `PUT` | `/chat/conversations/{id}/read` | User/Staff | Đánh dấu đã đọc |
 | `POST` | `/chat/messages` | User/Staff | Gửi tin nhắn |
+| `PUT` | `/chat/messages/{messageId}/pin` | Staff/Admin | Ghim / bỏ ghim tin nhắn (query `?pin=true\|false`) |
+
+### SignalR Realtime Hub
+- FE kết nối tại `src/hooks/useChatHub.ts` (hiện đang trỏ `/chathub`, lưu ý mục `F14` trong `FRONTEND_BACKLOG.md` về chuẩn hóa `/hubs/chat`).
+- Sự kiện: `NewMessage`, `ConversationUpdated`, `AssignmentRequested`, `AssignmentConfirmed`, `MessagePinned`.
 
 ---
 

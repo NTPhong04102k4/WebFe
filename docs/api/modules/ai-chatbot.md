@@ -23,19 +23,21 @@ Chatbot AI dạng session-based (giống ChatGPT sidebar) với intent routing t
 
 | Method | Route | Auth | Mô tả |
 |--------|-------|------|-------|
-| `GET` | `/ai/sessions` | User | Danh sách sessions (sidebar history) |
+| `GET` | `/ai/sessions` | User | Danh sách sessions (sidebar history, query `page`, `pageSize`) |
+| `GET` | `/ai/sessions/search` | User | Tìm kiếm sessions (query `q`, `page`, `pageSize`) |
 | `GET` | `/ai/sessions/{sessionId}` | User | Chi tiết session |
 | `GET` | `/ai/sessions/{sessionId}/messages` | User | Lịch sử tin nhắn |
 | `POST` | `/ai/sessions` | User | Tạo session mới |
 | `PUT` | `/ai/sessions/{sessionId}/rename` | User | Đổi tên session |
 | `DELETE` | `/ai/sessions/{sessionId}` | User | Xóa session (soft delete) |
 
-### Chat
+### Chat & Quota
 
 | Method | Route | Auth | Mô tả |
 |--------|-------|------|-------|
 | `POST` | `/ai/chat` | User | Gửi câu hỏi, nhận phản hồi |
 | `POST` | `/ai/messages/{messageId}/feedback` | User | Đánh giá chất lượng trả lời |
+| `GET` | `/ai/quota` | User | Hạn mức câu hỏi AI trong ngày (`dailyLimit`, `dailyUsed`, `remaining`, `resetAt`) |
 
 ### Knowledge Base (Admin)
 

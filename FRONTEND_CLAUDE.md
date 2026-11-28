@@ -973,4 +973,3 @@ Dùng `import.meta.env.VITE_API_BASE_URL` trong `axiosInstance.ts`.
 | `docs/api/modules/chat.md` | Chat |
 | `docs/api/modules/ai-chatbot.md` | AI Chatbot |
 | `docs/api/endpoint-status-map.md` | Map đầy đủ endpoint + status code |
-| `docs/project-overview.md` | Tổng quan dự án backend |

@@ -8,6 +8,7 @@
 | GET | `/accessories/{id}` | Public | route `id` | `AcessoriesReponse` |
 | POST | `/accessories` | Admin, SuperAdmin, Staff | multipart `AccessoriesRequest` | `201` created accessory |
 | PUT | `/accessories/{id}` | Admin, SuperAdmin, Staff | multipart `AccessoriesRequest` | updated accessory |
+| DELETE | `/accessories/{id}` | Admin, SuperAdmin, Staff | route `id` | `OperationResult` |
 
 ### Query: `GET /accessories`
 

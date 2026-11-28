@@ -1,22 +1,17 @@
 # SoldCars API — tham chiếu Frontend
 
-Tài liệu được sinh từ scan `Controllers`, `Models/InputModel`, `Models/ViewModel` trong repo. Khi code thay đổi, cập nhật file này hoặc dùng Swagger (`/swagger`) để đối chiếu.
+Đồng bộ với `src/services/api/endpoints/index.ts` và `src/services/api/functions/**`. Khi backend thay đổi, đối chiếu Swagger (`/swagger`) và cập nhật song song `endpoints/index.ts` cùng tài liệu này.
 
-**Payload & response theo từng feature:** [modules/README.md](./modules/README.md).
+**Payload & response chi tiết theo module:** [modules/README.md](./modules/README.md) · **Bảng status code:** [endpoint-status-map.md](./endpoint-status-map.md).
 
 ---
 
 ## Checklist đồng bộ tài liệu (PR)
 
-Khi PR **đổi route, controller action, DTO, status code**, người mở PR nên hoàn thành tối thiểu:
-
-- [ ] Cập nhật **[endpoint-status-map.md](./endpoint-status-map.md)** cho từng endpoint đụng tới.
-- [ ] Cập nhật file module tương ứng trong **`modules/`** (danh sách: [modules/README.md](./modules/README.md)) — bảng mô tả + payload/response nếu khác.
-- [ ] Rà **[frontend-api-reference.md](./frontend-api-reference.md)** (mục route tổng hợp) nếu path/method/auth đổi.
-- [ ] Nếu có tài liệu domain song song (`docs/car/`, `docs/brand/`, …): sửa cho khớp **hoặc** thêm dòng “xem `api/modules/…` làm chuẩn”.
-- [ ] (Tuỳ chọn) Chạy [export OpenAPI](../tools/export-openapi.ps1) và commit `docs/api/swagger.json` để FE diff schema.
-
-**Gợi ý:** So khớp nhanh với Swagger sau khi chạy API (`/swagger`).
+Khi đổi route, DTO hoặc status code:
+- [ ] Cập nhật `src/services/api/endpoints/index.ts`.
+- [ ] Cập nhật file module tương ứng trong `docs/api/modules/`.
+- [ ] Cập nhật [endpoint-status-map.md](./endpoint-status-map.md) và file này.
 
 ---
 
@@ -24,267 +19,139 @@ Khi PR **đổi route, controller action, DTO, status code**, người mở PR n
 
 | Mục | Chi tiết |
 |-----|----------|
-| JSON | `Program.cs` dùng **camelCase** cho property (`PropertyNamingPolicy = JsonNamingPolicy.CamelCase`). |
-| Ngoại lệ | `TokenResponse` (login / refresh) map sang **snake_case** qua `[JsonPropertyName]`: `access_token`, `refresh_token`, `expires_in`, `token_type`, `scope`. |
-| Auth | Header `Authorization: Bearer <access_token>`. Role trong JWT (Customer, Admin, SuperAdmin, Staff, …). |
-| Phân trang thường gặp | `{ data, totalCount, page, pageSize }` hoặc `{ Data, TotalCount, Page, PageSize }` — ASP.NET serialize thành camelCase. |
-| Lỗi / kết quả chung | Nhiều endpoint trả `OperationResult`: `{ success, errorCode?, message?, data? }`. |
+| Base URL | `VITE_API_BASE_URL` (`src/config/environment.ts`), **không có prefix `/api`**. |
+| JSON | **camelCase** (ngoại lệ `TokenResponse`: `access_token`, `refresh_token`, `expires_in`, `token_type`, `scope`). |
+| Auth | Header `Authorization: Bearer <access_token>`. Roles: `Customer`, `Staff`, `Admin`, `SuperAdmin`. |
+| Phân trang | `{ data, totalCount, page?, pageSize? }` (một số endpoint bọc trong `OperationResult.data`). |
+| Wrapper | `OperationResult<T>`: `{ success, errorCode?, message?, data? }`. |
 
 ---
 
-## 2. Auth — `auth`, `auth/admin`
-
-| Method | Path | Auth | Body / Query |
-|--------|------|------|----------------|
-| POST | `/auth/login` | Không | JSON `LoginRequest`: `usernameOrPhoneOrEmail`, `password` |
-| POST | `/auth/register` | Không | JSON `RegisterRequest`: `username`, `email`, `password` (≥6 ký tự) |
-| POST | `/auth/verify-otp` | Không | JSON `VerifyOtpRequest`: `email`, `otpCode` (6 ký tự) |
-| POST | `/auth/resend-otp` | Không | JSON `ResendOtpRequest`: `email` |
-| POST | `/auth/logout` | Bearer | JSON `LogoutRequest?`: `refreshToken?` |
-| POST | `/auth/refresh-token` | Không | JSON `RefreshTokenRequest`: `refreshToken` |
-| GET | `/auth/login/google` | Không | Redirect OAuth |
-| GET | `/auth/callback/google` | Không | HTML popup postMessage |
-| GET | `/auth/login/facebook` | Không | Redirect OAuth |
-| GET | `/auth/callback/facebook` | Không | HTML popup postMessage |
-| POST | `/auth/admin/login` | Không | JSON `LoginAdminRequest`: `username`, `password` |
-| POST | `/auth/admin/staff/create` | SuperAdmin | JSON `CreateStaffRequest` — xem `Models/InputModel/Auth/Admin/CreateStaffRequest.cs` |
-
-**Response login / refresh:** `TokenResponse` → JSON: `access_token`, `refresh_token`, `expires_in`, `token_type`, `scope`.
-
----
-
-## 3. User — `user`, `user/files`
+## 2. Auth & Staff — `/auth`, `/auth/admin`
 
 | Method | Path | Auth | Ghi chú |
 |--------|------|------|---------|
-| GET | `/user/{gmailOrUserName}` | Customer | User entity / profile |
-| PATCH | `/user/profile` | Customer | **multipart/form-data** `UpdateUserProfilesInput` — ảnh, phone, address, … |
-| PATCH | `/user/changepassword?passwordOld=&newPassword=&username=` | Customer | Query string |
-| PATCH | `/user/forgetPassword?email=` | Không | Gửi OTP |
-| POST | `/user/verifyOtpForPassword` | Không | JSON `VerifyOtpForPasswordRequest` |
-| POST | `/user/resetPasswordWithTemp` | Không | JSON `ResetPasswordWithTempRequest` |
-| POST | `/user/send-gmail-message` | Customer | JSON `GmailMessageRequest` |
+| POST | `/auth/login` | Public | `LoginRequest` → `TokenResponse` |
+| POST | `/auth/register` | Public | `RegisterRequest` |
+| POST | `/auth/verify-otp` | Public | `VerifyOtpRequest` |
+| POST | `/auth/resend-otp` | Public | `ResendOtpRequest` |
+| POST | `/auth/forgot-password` | Public | Quên mật khẩu |
+| POST | `/auth/reset-password` | Public | Đặt lại mật khẩu |
+| POST | `/auth/logout` | Bearer | `{ refreshToken? }` |
+| POST | `/auth/refresh-token` | Public | `{ refreshToken }` → `TokenResponse` |
+| GET | `/auth/login/google`, `/auth/callback/google` | Public | OAuth popup `postMessage` |
+| GET | `/auth/login/facebook`, `/auth/callback/facebook` | Public | OAuth popup `postMessage` |
+| POST | `/auth/admin/login` | Public | `LoginAdminRequest` → `{ fullName, token }` |
+| POST | `/auth/admin/logout` | Bearer | Đăng xuất admin |
+| GET | `/auth/admin/staff`, `/auth/admin/staff/{staffId}` | SuperAdmin | Danh sách / chi tiết staff |
+| POST | `/auth/admin/staff/create` | SuperAdmin | `CreateStaffRequest` |
+| PUT | `/auth/admin/staff/{staffId}` | SuperAdmin | `UpdateStaffRequest` |
+| PUT | `/auth/admin/staff/{staffId}/password` | SuperAdmin | `UpdateStaffPasswordRequest` |
+| PATCH | `/auth/admin/staff/{staffId}/status` | SuperAdmin | `StaffStatusRequest` |
+| DELETE | `/auth/admin/staff/{staffId}` | SuperAdmin | Xóa staff |
+| POST | `/auth/admin/superadmin/recover-password` | Public | `SuperAdminRecoverPasswordRequest` |
+
+---
+
+## 3. User & Files — `/user`, `/user/files`
 
 | Method | Path | Auth | Ghi chú |
 |--------|------|------|---------|
-| POST | `/user/files/upload` | Không (hiện tại) | **multipart/form-data** field `file` → `{ url }` |
+| GET | `/user/{gmailOrUserName}` | Bearer | Thông tin user (tránh `/user/detail`) |
+| PATCH | `/user/profile` | Customer | multipart `UpdateUserProfilesInput` |
+| PATCH | `/user/changepassword` | Customer | Query `passwordOld`, `newPassword`, `username` |
+| PATCH | `/user/forgetPassword?email=` | Public | Gửi OTP |
+| POST | `/user/verifyOtpForPassword` | Public | JSON |
+| POST | `/user/resetPasswordWithTemp` | Public | JSON |
+| POST | `/user/send-gmail-message` | Customer | `{ subject, message }` |
+| PATCH | `/user/fcm-token` | Customer | `{ token }` |
+| GET | `/user/admin/users` (+ `/recent/7-days`, `/recent/30-days`, `/all`) | Admin, SuperAdmin, Staff | Danh sách user quản trị |
+| POST | `/user/files/upload` | Bearer | multipart `file` → `{ url }` (`422` validation, `503` storage) |
 
 ---
 
-## 4. Đơn hàng & thanh toán — `orders/payment`
-
-| Method | Path | Auth | Body / Query |
-|--------|------|------|----------------|
-| GET | `/orders/payment/orders?page=&pageSize=` | Admin, SuperAdmin, Staff | Danh sách đơn |
-| GET | `/orders/payment/order/{orderNumber}` | Bearer | Chi tiết — `OperationResult` + `data`: `OrderViewModel` |
-| GET | `/orders/payment/order/{orderNumber}/payment-info` | Bearer | Thông tin QR / chuyển khoản — `data`: `SepayPaymentInfo` (`qrImageUrl`, `transferContent`, `bankAccount`, `bankName`, `amount`, `orderNumber`, `expiredAt`, `signature`) |
-| POST | `/orders/payment/order` | Customer | JSON `OrderInput` — xem mục 8 |
-| POST | `/orders/payment/sepay-ipn` | Không (SePay server) | JSON `SepayWebhookPayload` — header `Authorization: Apikey {IPN_key}` |
-| PATCH | `/orders/payment/order/{id}/status` | Admin, SuperAdmin, Staff | JSON `UpdateOrderStatusInput`: `status`, `notes?` |
-
-**ViewModel đơn:** `Models/ViewModel/FeatureCore/Order/Order.cs` — `OrderViewModel`, `CreateOrderResult`.
-
----
-
-## 5. Xe — `car`
+## 4. Xe & Khách quan tâm — `/cars`, `/car-inquiries`
 
 | Method | Path | Auth | Ghi chú |
 |--------|------|------|---------|
-| GET | `/cars` | Bearer optional theo logic | Query `CarPagingRequest`: `pageIndex`, `pageSize`, `bodyCode`, `brandCode`, `priceFrom`, `priceTo` |
-| GET | `/cars/{id}` | Không | Chi tiết xe |
-| POST | `/cars` | Admin, SuperAdmin | **multipart/form-data** `CarRequest` |
-| PUT | `/cars/{id}` | Admin, SuperAdmin | **multipart/form-data** `CarRequest` |
-| GET | `/cars/{id}/tech-spec` | Không | |
-| POST | `/cars/{id}/tech-spec` | Admin, SuperAdmin | JSON `CarDetailRequest` |
-| PATCH | `/cars/{id}/tech-spec` | Admin, SuperAdmin | JSON `CarDetailRequest` |
-
-DTO: `Models/InputModel/Common/Car/CarRequest.cs`, `CarPagingRequest.cs`, `CarDetailRequest.cs`.  
-ViewModel: `Models/ViewModel/FeatureCore/Car/`.
+| GET | `/cars` | Public | `pageIndex`, `pageSize`, `search`, `carName`, `brandCode`, `bodyCode`, `priceFrom`, `priceTo`, `statusCodes`, `conditions` |
+| GET | `/cars/statuses` | Public | Danh sách trạng thái xe |
+| GET | `/cars/stats` | Public / Admin | Thống kê xe |
+| GET | `/cars/{id}` | Public | Chi tiết xe |
+| POST / PUT | `/cars`, `/cars/{id}` | Admin, SuperAdmin | multipart `CarRequest` |
+| DELETE | `/cars/{id}` | Admin, SuperAdmin | Xóa xe |
+| GET / POST / PATCH | `/cars/{id}/tech-spec` | Public (GET) / Admin+ | Thông số kỹ thuật |
+| POST | `/cars/{id}/inquiries` | Public / Customer | Đăng ký quan tâm xe |
+| GET | `/car-inquiries` | Admin, SuperAdmin, Staff | Danh sách khách quan tâm |
+| PATCH | `/car-inquiries/{id}/status` | Admin, SuperAdmin, Staff | Cập nhật trạng thái quan tâm |
 
 ---
 
-## 6. Phụ kiện & danh mục — `accessory`, `category`
+## 5. Phụ kiện, Danh mục & Dữ liệu chung — `/accessories`, `/categories`, `/common`
 
 | Method | Path | Auth | Ghi chú |
 |--------|------|------|---------|
-| GET | `/accessories` | Không | Query `AccessoriesPagingRequest` |
-| GET | `/accessories/{id}` | Không | |
-| POST | `/accessories` | Admin, SuperAdmin, Staff | **multipart** `AccessoriesRequest` |
-| PUT | `/accessories/{id}` | Admin, SuperAdmin, Staff | **multipart** `AccessoriesRequest` |
-| GET | `/categories` | Không | |
-| GET | `/categories/{id}` | Không | |
-| POST | `/categories` | Admin, SuperAdmin, Staff | JSON `CategoryRequest` |
-| PUT | `/categories/{id}` | Admin, SuperAdmin, Staff | JSON `CategoryRequest` |
-
-ViewModel: `Models/ViewModel/FeatureCore/Accessories/`, `Category/`.
+| GET | `/accessories`, `/accessories/{id}` | Public | Paging / detail |
+| POST / PUT / DELETE | `/accessories`, `/accessories/{id}` | Admin, SuperAdmin, Staff | multipart `AccessoriesRequest` |
+| GET | `/categories`, `/categories/{id}` | Public | Danh mục |
+| POST / PUT | `/categories`, `/categories/{id}` | Admin, SuperAdmin, Staff | JSON `CategoryRequest` |
+| GET / POST / PUT | `/common/brands`, `/common/brands/{brandCode}` | Public (GET) / Admin+ | multipart `BrandRequest` |
+| GET / POST / PUT | `/common/brand-accessories`, `/common/brand-accessories/{name}` | Public (GET) / Admin+ (PUT: Staff+) | multipart |
+| GET | `/common/bodytypes` | Public | Không có gạch nối |
+| POST / PUT | `/common/body-types`, `/common/body-types/{bodyCode}` | Admin, SuperAdmin | Có gạch nối, multipart |
+| GET | `/common/locations`, `/common/locations/{id}`, `/common/location?ip=` | Public | Danh sách / chi tiết chi nhánh |
+| GET | `/common/locations/nearby` | Public | Query `lat`, `lng`, `radius`, `type?` |
 
 ---
 
-## 7. Dữ liệu chung — `common`
+## 6. Giỏ hàng — `/cart`
 
 | Method | Path | Auth | Ghi chú |
 |--------|------|------|---------|
-| GET | `/common/brands` | Không | |
-| POST | `/common/brands` | Admin, SuperAdmin | **multipart** `BrandRequest` |
-| PUT | `/common/brands/{brandCode}` | Admin, SuperAdmin | **multipart** `BrandRequest` |
-| GET | `/common/brand-accessories` | Không | |
-| POST | `/common/brand-accessories` | Admin, SuperAdmin | **multipart** `BrandAccessoryRequest` |
-| PUT | `/common/brand-accessories/{name}` | Admin, SuperAdmin, Staff | **multipart** `BrandAccessoryRequest` |
-| GET | `/common/bodytypes` | Không | |
-| POST | `/common/body-types` | SuperAdmin, Admin | **multipart** `BodyCarRequest` |
-| PUT | `/common/body-types/{bodyCode}` | Admin, SuperAdmin | **multipart** `BodyCarUpdateRequest` |
-| GET | `/common/location?ip=` | Không | |
-| GET | `/common/locations` | Không | |
+| GET / DELETE | `/cart` | Customer | Lấy giỏ hàng / xóa sạch giỏ |
+| POST / DELETE | `/cart/cars`, `/cart/cars/{carId}` | Customer | Thêm / xóa xe |
+| POST / DELETE | `/cart/accessories`, `/cart/accessories/{accessoryId}` | Customer | Thêm / xóa phụ kiện |
+| PATCH | `/cart/items` | Customer | Cập nhật số lượng (`quantity = 0` → xóa) |
 
 ---
 
-## 8. DTO đặt hàng (`OrderInput`)
+## 7. Đơn hàng & Thanh toán — `/orders/payment`
 
-`Models/InputModel/FeatureCore/Order/OrderInput.cs`
-
-| Field | Type | Mô tả |
-|-------|------|--------|
-| orderType | string | `"CAR"` \| `"ACCESSORY"` \| `"MIXED"` |
-| paymentMethod | string | `BANK_TRANSFER`, `CARD`, `NAPAS_BANK_TRANSFER`, … |
-| isInstallment | bool | |
-| installmentMonths | int? | |
-| downPayment | decimal? | |
-| deliveryAddress | string? | |
-| notes | string? | |
-| cars | OrderCarItem[] | `carID`, `discountAmount?` |
-| accessories | OrderAccessoryItem[] | `accessoryID`, `quantity`, `discountAmount?` |
-
----
-
-## 9. HR — `hr/*`
-
-**Payroll** — `hr/payrolls` — **Authorize: Admin, SuperAdmin**
-
-| Method | Path | Query / Body |
-|--------|------|----------------|
-| GET | `/hr/payrolls` | `page`, `pageSize`, `staffId?`, `period?` |
-| GET | `/hr/payrolls/{id}` | |
-| POST | `/hr/payrolls` | JSON `PayrollRequest` |
-| PUT | `/hr/payrolls/{id}` | JSON `PayrollRequest` |
-| PATCH | `/hr/payrolls/{id}/pay` | JSON `PayrollPaymentRequest` |
-| DELETE | `/hr/payrolls/{id}` | |
-
-**Skills** — `hr/skills`
-
-| Method | Path | Auth |
-|--------|------|------|
-| GET | `/hr/skills`, `/hr/skills/{id}` | Không (public list) |
-| POST | `/hr/skills` | Admin, SuperAdmin |
-| PUT | `/hr/skills/{id}` | Admin, SuperAdmin |
-| DELETE | `/hr/skills/{id}` | Admin, SuperAdmin |
-
-Body: JSON `SkillRequest` (`skillCode`, `skillName`, `description?`, `category?`, `isActive`).
-
-**Technician levels** — `hr/technician-levels`
-
-| GET | public | POST/PUT/DELETE | Admin, SuperAdmin |
-
-Body: `TechnicianLevelRequest` (`levelCode`, `levelName`, `baseSalary`, `hourlyRate`, `bonusPerJob?`, `displayOrder`).
-
-**Technicians** — `hr/technicians`
-
-| Method | Path | Auth ghi chú |
-|--------|------|----------------|
-| GET | `/hr/technicians` | `page`, `pageSize`, `available?` |
-| GET | `/hr/technicians/available` | |
-| GET | `/hr/technicians/{id}`, `/{id}/skills` | |
-| GET | `/hr/technicians/{id}/performance` | Admin, SuperAdmin, Staff |
-| POST | `/hr/technicians` | Admin, SuperAdmin — `TechnicianRequest` |
-| PUT | `/hr/technicians/{id}` | Admin, SuperAdmin |
-| DELETE | `/hr/technicians/{id}` | Admin, SuperAdmin |
-| POST | `/hr/technicians/{id}/skills` | Admin, SuperAdmin — `AssignSkillRequest` |
-| DELETE | `/hr/technicians/{id}/skills/{skillId}` | Admin, SuperAdmin |
+| Method | Path | Auth | Ghi chú |
+|--------|------|------|---------|
+| GET | `/orders/payment/orders` | Admin, SuperAdmin, Staff | `page`, `pageSize`, `status?`, `keyword?`, `fromDate?`, `toDate?` |
+| GET | `/orders/payment/my-orders` | Customer | Đơn của tôi (`page`, `pageSize`) |
+| GET | `/orders/payment/order/{orderNumber}` | Bearer | Chi tiết đơn |
+| GET | `/orders/payment/order/{orderNumber}/payment-info` | Bearer | QR / thông tin CK SePay |
+| POST | `/orders/payment/preview` | Customer | Xem trước giá & lấy `previewToken` |
+| POST | `/orders/payment/order` | Customer | `CreateOrderInput` (`orderType`: `"Car"\|"Accessory"\|"Mixed"`, `previewToken`) |
+| POST | `/orders/payment/order/{orderNumber}/check-payment` | Bearer | Đối soát SePay thủ công |
+| POST | `/orders/payment/order/{orderNumber}/cash` | Admin, SuperAdmin, Staff | Ghi nhận tiền mặt |
+| PATCH | `/orders/payment/order/{orderNumber}/status` | Admin, SuperAdmin, Staff | `{ status, notes? }` (dùng `orderNumber`) |
+| POST | `/orders/payment/order/{orderNumber}/cancel` | Customer | Hủy đơn Pending chưa thanh toán |
+| GET | `/orders/payment/order/{orderNumber}/invoice-pdf` | Admin, Staff, Customer (own) | Tải PDF (`application/pdf`) |
+| POST | `/orders/payment/order/{orderNumber}/send-invoice` | Admin, Staff | Gửi lại email hóa đơn |
+| GET | `/orders/payment/installment-plans` | Public | Query `carPrice?`, `downPayment?` |
+| POST | `/orders/payment/promo/apply` | Public | `{ code, orderTotal }` |
+| GET | `/orders/payment/revenue-report` | Admin, SuperAdmin | `fromDate?`, `toDate?`, `groupBy?` |
+| POST | `/orders/payment/sepay-ipn` | Apikey header | Webhook server-to-server |
 
 ---
 
-## 10. Bảo hiểm — `insurance/*`
+## 8. Premium Plans, Service Catalog, Finance, Broadcast
 
-**Companies** — `insurance/companies`  
-GET public. POST/PUT **multipart/form-data** `InsuranceCompanyRequest` (có `logo` file). DELETE: Admin, SuperAdmin.
-
-**Packages** — `insurance/packages`  
-GET `?companyId=`. POST/PUT JSON `InsurancePackageRequest` — Admin, SuperAdmin.
-
-**Policies** — `insurance/policies` — **Authorize**
-
-| Method | Path | Ghi chú |
-|--------|------|---------|
-| GET | `/insurance/policies` | `page`, `pageSize`, `userId?`, `status?` |
-| GET | `/insurance/policies/expiring` | `withinDays` — Admin, SuperAdmin, Staff |
-| GET | `/insurance/policies/{id}` | |
-| POST | `/insurance/policies` | **multipart** `InsurancePolicyRequest` (có `document?`) |
-| PATCH | `/insurance/policies/{id}/cancel` | Admin, SuperAdmin, Staff |
-
-**Claims** — `insurance/claims` — **Authorize**
-
-| GET | phân trang `status?` |
-| POST | JSON `InsuranceClaimRequest` |
-| PATCH | `/insurance/claims/{id}/status` — Admin, SuperAdmin, Staff — `InsuranceClaimStatusRequest` |
+- **Premium Plans (`/premium-plans`):** xem [modules/premium.md](./modules/premium.md) (`GET /premium-plans`, `/my-subscription`, `/my-subscriptions`, `/subscribe`, `/subscribe/pending-qr`, `/subscribe/activate`, `/subscribe/cancel-pending`, `/cancel`, `/renew`, CRUD admin, `/admin/subscriptions`).
+- **Service Catalog (`/services`):** xem [modules/service-catalog.md](./modules/service-catalog.md) (`GET`, `GET /{id}`, `POST`, `PUT /{id}`, `PATCH /{id}/status`, `DELETE /{id}`).
+- **Finance (`/finance`):** xem [modules/finance.md](./modules/finance.md) (`GET /finance/summary`, `GET /finance/payroll-summary`).
+- **Broadcast (`/admin/broadcasts`):** xem [modules/broadcast.md](./modules/broadcast.md) (CRUD + `POST /{id}/send`).
 
 ---
 
-## 11. Xưởng dịch vụ — `workshop/*`
+## 9. HR, Insurance, Workshop, Review, Chat, AI
 
-**Customer vehicles** — `workshop/customer-vehicles` — **Authorize**
-
-| GET | list, `/{id}`, `/{id}/maintenance-history` |
-| POST | `CustomerVehicleRequest` |
-| PUT | `/{id}` — `CustomerVehicleRequest` |
-| PATCH | `/{id}/mileage` — `CustomerVehicleUpdateMileageRequest` (`currentMileage`) |
-| DELETE | `/{id}` — Admin, SuperAdmin, Staff |
-
-**Appointments** — `workshop/appointments`
-
-| Method | Path | Auth |
-|--------|------|------|
-| GET | list (query `AppointmentQueryRequest`), `/{id}` | Bearer |
-| POST | `AppointmentRequest` | Bearer |
-| PUT | `/{id}/confirm` | Admin, SuperAdmin, Staff |
-| PUT | `/{id}/cancel` | Bearer — body optional `AppointmentStatusRequest` (cancelReason) |
-| PATCH | `/{id}/status` | Admin, SuperAdmin, Staff |
-| POST | `/{id}/send-reminder` | Admin, SuperAdmin, Staff |
-
-**Work orders** — `workshop/work-orders` — **Authorize**
-
-| GET | query `WorkOrderQueryRequest` |
-| POST | `WorkOrderRequest` — Admin, SuperAdmin, Staff |
-| PATCH | `/{id}/status`, `/{id}/assign-technician` — Staff |
-| POST | `/{id}/services`, `/{id}/parts`, `/{id}/pay` — Staff |
-| DELETE | `/{id}/services/{workOrderServiceId}`, `/{id}/parts/{workOrderPartId}` — Staff |
-| POST | `/{id}/feedback` — `WorkOrderFeedbackRequest` (authenticated user) |
-
-Chi tiết body: `Models/InputModel/FeatureCore/Workshop/WorkOrderRequest.cs` (gồm `WorkOrderStatusRequest`, `AssignTechnicianRequest`, `WorkOrderServiceItemRequest`, `WorkOrderPartItemRequest`, `WorkOrderPaymentRequest`, `WorkOrderFeedbackRequest`, `WorkOrderQueryRequest`).
-
----
-
-## 12. Phụ lục — ViewModel đã rà soát (JSON field = camelCase)
-
-### HR (`Models/ViewModel/FeatureCore/HR/HRViewModels.cs`)
-
-- `SkillViewModel`: skillID, skillCode, skillName, description, category, isActive  
-- `TechnicianLevelViewModel`: levelID, levelCode, levelName, baseSalary, hourlyRate, bonusPerJob, displayOrder  
-- `TechnicianViewModel`: technicianID, staffID, staffFullName, staffEmail, levelID, levelName, hireDate, yearsOfExperience, certifications, isAvailable, currentWorkload, totalJobsCompleted, averageRating, notes, isActive, skills[]  
-- `TechnicianSkillViewModel`, `TechnicianPerformanceViewModel`, `PayrollViewModel` — xem file nguồn.
-
-### Insurance (`Models/ViewModel/FeatureCore/Insurance/InsuranceViewModels.cs`)
-
-- `InsuranceCompanyViewModel`, `InsurancePackageViewModel`, `InsurancePolicyViewModel`, `InsuranceClaimViewModel` — property tương ứng trong file (camelCase khi serialize).
-
-### Workshop (`Models/ViewModel/FeatureCore/Workshop/WorkshopViewModels.cs`)
-
-- `CustomerVehicleViewModel`, `AppointmentViewModel`, `AppointmentServiceViewModel`, `WorkOrderViewModel`, `WorkOrderServiceViewModel`, `WorkOrderPartViewModel`, `MaintenanceHistoryViewModel`.
-
----
-
-## 13. Webhook SePay (IPN) — `SepayWebhookPayload`
-
-Server-to-server; frontend thường không gọi. Tham chiếu: `Common/SepayConfig.cs` — các field JSON: `id`, `gateway`, `transactionDate`, `accountNumber`, `subAccount`, `code`, `content`, `transferType`, `transferAmount`, `accumulated`, `referenceCode`, `description`, `toBank`.
-
----
-
-*Nếu thiếu endpoint hoặc field, mở Swagger hoặc file Controller/InputModel tương ứng trong repo.*
+- **HR (`/hr/*`):** xem [modules/hr.md](./modules/hr.md) — gồm `skills`, `technician-levels`, `technicians` (+ `/available`, `/me`, `/{id}/skills`, `/{id}/performance`), `payrolls` (+ `/preview`, `/recalculate`, `/{id}/pay`).
+- **Insurance (`/insurance/*`):** xem [modules/insurance.md](./modules/insurance.md) — `companies`, `packages`, `policies` (+ `/expiring`, `/{id}/cancel`), `claims` (+ `/{id}/status`).
+- **Workshop (`/workshop/*`):** xem [modules/workshop.md](./modules/workshop.md) — `customer-vehicles`, `appointments` (+ `/confirm`, `/cancel`, `/status`, `/check-in`, `/send-reminder`, `/schedule-timeline`), `work-orders` (+ `/status`, `/assign-technician`, `/services`, `/parts`, `/pay`, `/payment-info`, `/deliver`, `/confirm-delivery`, `/feedback`, `/maintenance-history`).
+- **Reviews (`/reviews/*`):** xem [modules/review.md](./modules/review.md) — `cars/*` (+ `/my`, `PUT /{id}`), `services/*` (+ `/my`, `/work-order/{id}`, `/*/stats`), `GET /reviews/admin?status=`, `PUT /reviews/admin/{id}/moderate`.
+- **Chat (`/chat/*`):** xem [modules/chat.md](./modules/chat.md) — `conversations` (+ `/staff`, `/assign`, `/respond-assign`, `/close`, `/read`), `messages` (+ `/{id}/pin`), SignalR hub.
+- **AI Chatbot (`/ai/*`):** xem [modules/ai-chatbot.md](./modules/ai-chatbot.md) — `sessions` (+ `/search`, `/messages`, `/rename`), `POST /ai/chat`, `POST /ai/messages/{id}/feedback`, `GET /ai/quota`, `/ai/kb`.

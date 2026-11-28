@@ -1,35 +1,35 @@
-# Module: Cars (`/cars`)
+# Module: Cars & Car Inquiries (`/cars`, `/car-inquiries`)
 
-DTO: `Models/InputModel/Common/Car/`.
-ViewModel: `Models/ViewModel/FeatureCore/Car/`.
-
-## Endpoints
+## Cars (`/cars`)
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
-| GET | `/cars` | Public | query `CarPagingRequest` | `OperationResult.data = { data, totalCount }` |
-| GET | `/cars/{id}` | Public | route `id` | `OperationResult.data = CarReponseDetail` |
-| POST | `/cars` | Admin, SuperAdmin | multipart `CarRequest` | `201 OperationResult.data = CarReponse` |
-| PUT | `/cars/{id}` | Admin, SuperAdmin | multipart `CarRequest` | `OperationResult.data = CarReponse` |
-| GET | `/cars/{id}/tech-spec` | Public | route `id` | `OperationResult.data = CarReponseDetail` |
-| POST | `/cars/{id}/tech-spec` | Admin, SuperAdmin | JSON `CarDetailRequest` | `201 OperationResult.data = CarReponseDetail` |
-| PATCH | `/cars/{id}/tech-spec` | Admin, SuperAdmin | JSON `CarDetailRequest` | `OperationResult.data = CarReponseDetail` |
+| GET | `/cars` | Public (Bearer optional) | query `CarPagingRequest` | `OperationResult.data = { data, totalCount }` |
+| GET | `/cars/statuses` | Public | none | `OperationResult.data = CarStatusResponse[]` |
+| GET | `/cars/stats` | Public / Admin | none | `OperationResult.data = CarStatsResponse` |
+| GET | `/cars/{id}` | Public | route `id` | `OperationResult.data = CarDetailView` |
+| POST | `/cars` | Admin, SuperAdmin | multipart `CarRequest` | `201 OperationResult.data = CarDetailResponse` |
+| PUT | `/cars/{id}` | Admin, SuperAdmin | multipart `CarRequest` | `OperationResult.data = CarDetailResponse` |
+| DELETE | `/cars/{id}` | Admin, SuperAdmin | route `id` | `OperationResult` |
+| GET | `/cars/{id}/tech-spec` | Public | route `id` | `OperationResult.data = CarDetailResponse` (`404` nếu chưa có) |
+| POST | `/cars/{id}/tech-spec` | Admin, SuperAdmin | JSON `CarDetailRequest` | `201 OperationResult.data = CarDetailResponse` |
+| PATCH | `/cars/{id}/tech-spec` | Admin, SuperAdmin | JSON `CarDetailRequest` | `OperationResult.data = CarDetailResponse` |
+| POST | `/cars/{id}/inquiries` | Public / Customer | JSON `CarInquiryRequest` | `OperationResult` |
 
-## Query: `GET /cars`
-
-`CarPagingRequest` is bound from query string.
+### Query: `GET /cars`
 
 | Param | Description |
 |---|---|
-| pageIndex | Page number |
-| pageSize | Page size |
-| bodyCode | Optional body type filter |
-| brandCode | Optional brand filter |
-| priceFrom, priceTo | Optional price range |
+| `pageIndex` | Page number (default `1`) |
+| `pageSize` | Page size (default `10`) |
+| `search`, `carName` | Optional keyword search |
+| `bodyCode` | Optional body type filter |
+| `brandCode` | Optional brand filter |
+| `priceFrom`, `priceTo` | Optional price range |
+| `statusCodes` | Optional comma-separated status codes (multi-select) |
+| `conditions` | Optional comma-separated car conditions |
 
-The service may use JWT claims when present to decide whether private video URLs can be returned.
-
-## Multipart: `CarRequest`
+### Multipart: `CarRequest`
 
 Main fields: `carCode`, `vin`, `carName`, `brandID`, `modelName`, `modelYear`, `bodyTypeID`, `statusID`, `condition`, `locationID`, `price`, `importPrice`, `salePrice`, `engineSize`, `fuelType`, `transmission`, `driveType`, `doors`, `seats`, `color`, `mileage`, `detailedDescription`, `shortDescription`, `isFeature`, `createdBy`.
 
@@ -37,9 +37,16 @@ Files:
 
 | Field | Rule |
 |---|---|
-| imageFiles | optional image files, max 10MB each |
-| videoFile | optional video file, max 50MB |
+| `imageFiles` | optional image files, max 10MB each |
+| `videoFile` | optional video file, max 50MB |
 
-## JSON: `CarDetailRequest`
+---
 
-Route `{id}` is the car id. The controller sets `CarDetailRequest.CarID` from the route before calling the service.
+## Car Inquiries (`/car-inquiries`)
+
+Quản lý danh sách khách hàng đăng ký quan tâm xe (đặc biệt xe hết hàng).
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/car-inquiries` | Admin, SuperAdmin, Staff | query `CarInquiryListParams` | `PagedResponse<CarInquiryViewModel>` |
+| PATCH | `/car-inquiries/{id}/status` | Admin, SuperAdmin, Staff | JSON `CarInquiryStatusRequest` | `OperationResult` |

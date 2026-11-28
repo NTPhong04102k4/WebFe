@@ -1,293 +1,206 @@
 # API Endpoint Map (Payload / Response / Status Code)
 
-Tài liệu này map theo source code hiện tại trong `Controllers`.  
-Mục tiêu: nhìn nhanh **endpoint**, **InputModel/payload**, **response data/view model**, và **HTTP status code**.
+Đồng bộ với `src/services/api/endpoints/index.ts` và `src/services/api/functions/**`.
 
 ## Quy ước status code
 
-- `200 OK`: đọc dữ liệu hoặc thao tác thành công (đa số endpoint).
-- `201 Created`: tạo mới thành công (một số endpoint trả `StatusCode(201, ...)`).
-- `400 BadRequest`: payload/query không hợp lệ hoặc lỗi nghiệp vụ dạng thường.
-- `401 Unauthorized`: chưa đăng nhập/token sai/không đủ điều kiện xác thực.
+- `200 OK`: đọc dữ liệu hoặc thao tác thành công.
+- `201 Created`: tạo mới thành công.
+- `400 BadRequest`: payload/query không hợp lệ hoặc lỗi nghiệp vụ.
+- `401 Unauthorized`: chưa đăng nhập / token hết hạn / không hợp lệ.
 - `403 Forbidden`: có token nhưng không đủ role.
 - `404 NotFound`: không tìm thấy dữ liệu.
-- `409 Conflict`: xung đột dữ liệu (email tồn tại, trạng thái xung đột, ...).
-- `422 UnprocessableEntity`: các endpoint dùng `ToActionResult(...)` với `ErrorCode = ValidationError`.
-- `500 InternalServerError`: một số endpoint xử lý lỗi nội bộ thủ công.
+- `409 Conflict`: xung đột dữ liệu (email/username trùng, trạng thái xung đột).
+- `422 UnprocessableEntity`: validation lỗi (gồm `UploadRejected`).
+- `503 ServiceUnavailable`: dịch vụ lưu trữ tạm lỗi (kèm `Retry-After`).
 
-> Với endpoint trả qua `ToActionResult(result)`, status code lỗi phụ thuộc `result.ErrorCode` tại `Common/OperationResultHttpExtensions.cs`.
+---
 
-## 1) Auth
+## 1) Auth & Staff
 
 | Method | Path | Input / Payload | Response data | Status code |
 |---|---|---|---|---|
 | POST | `/auth/login` | `LoginRequest` (JSON) | `TokenResponse` (`access_token`, `refresh_token`, ...) | `200`, `401` |
-| POST | `/auth/register` | `RegisterRequest` (JSON) | `OperationResult` | `200`, `400`, `409`, `500` |
-| POST | `/auth/verify-otp` | `VerifyOtpRequest` (JSON) | `OperationResult` (data chứa token + user) | `201`, `400` |
-| POST | `/auth/resend-otp` | `ResendOtpRequest` (JSON) | `OperationResult` | `200`, `400`, `409`, `500` |
-| POST | `/auth/logout` | `LogoutRequest?` (JSON) | `OperationResult` | `200`, `401`, `403` |
-| POST | `/auth/refresh-token` | `RefreshTokenRequest` (JSON) | `TokenResponse` | `200`, `400`, `401` |
-| GET | `/auth/login/google` | - | redirect OAuth | `302` (redirect flow) |
-| GET | `/auth/callback/google` | - | HTML popup script (`postMessage`) | `200` |
-| GET | `/auth/login/facebook` | - | redirect OAuth | `302` (redirect flow) |
-| GET | `/auth/callback/facebook` | - | HTML popup script (`postMessage`) | `200` |
-| POST | `/auth/admin/login` | `LoginAdminRequest` (JSON) | token/admin login result | `200`, `401` |
-| POST | `/auth/admin/staff/create` | `CreateStaffRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `403`, `404`, `409`, `422` |
-| PUT | `/auth/admin/staff/{staffId}/password` | `UpdateStaffPasswordRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| POST | `/auth/admin/superadmin/recover-password` | `SuperAdminRecoverPasswordRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
+| POST | `/auth/register` | `RegisterRequest` (JSON) | `OperationResult` | `200`, `400`, `409` |
+| POST | `/auth/verify-otp` | `VerifyOtpRequest` (JSON) | `OperationResult` (token + user) | `201`, `400` |
+| POST | `/auth/resend-otp` | `ResendOtpRequest` (JSON) | `OperationResult` | `200`, `400`, `409` |
+| POST | `/auth/forgot-password` | JSON | `OperationResult` | `200`, `400`, `404` |
+| POST | `/auth/reset-password` | JSON | `OperationResult` | `200`, `400` |
+| POST | `/auth/logout` | `LogoutRequest?` (JSON) | `OperationResult` | `200`, `401` |
+| POST | `/auth/refresh-token` | `{ refreshToken }` (JSON) | `TokenResponse` | `200`, `400`, `401` |
+| GET | `/auth/login/google`, `/auth/login/facebook` | - | OAuth redirect | `302` |
+| GET | `/auth/callback/google`, `/auth/callback/facebook` | query `code`, `state` | HTML `postMessage` | `200` |
+| POST | `/auth/admin/login` | `LoginAdminRequest` (JSON) | `{ fullName, token }` | `200`, `401` |
+| POST | `/auth/admin/logout` | - | `OperationResult` | `200`, `401` |
+| GET | `/auth/admin/staff` | query `StaffListQuery` | `StaffListResult` | `200`, `401`, `403` |
+| GET | `/auth/admin/staff/{staffId}` | route `staffId` | `StaffResponse` | `200`, `401`, `403`, `404` |
+| POST | `/auth/admin/staff/create` | `CreateStaffRequest` (JSON) | `OperationResult<StaffResponse>` | `201`, `400`, `401`, `403`, `409`, `422` |
+| PUT | `/auth/admin/staff/{staffId}` | `UpdateStaffRequest` (JSON) | `OperationResult<StaffResponse>` | `200`, `400`, `401`, `403`, `404`, `409` |
+| PUT | `/auth/admin/staff/{staffId}/password` | `UpdateStaffPasswordRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404` |
+| PATCH | `/auth/admin/staff/{staffId}/status` | `StaffStatusRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404` |
+| DELETE | `/auth/admin/staff/{staffId}` | - | `OperationResult` | `200`, `401`, `403`, `404` |
+| POST | `/auth/admin/superadmin/recover-password` | `SuperAdminRecoverPasswordRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `404` |
 
-## 2) User + File upload
-
-| Method | Path | Input / Payload | Response data | Status code |
-|---|---|---|---|---|
-| GET | `/user/{gmailOrUserName}` | route string | `OperationResult.data` (user profile) | `200`, `404`, `401`, `403` |
-| PATCH | `/user/profile` | `UpdateUserProfilesInput` (multipart/form-data) | `OperationResult.data` | `200`, `400`, `404`, `401`, `403` |
-| PATCH | `/user/changepassword?passwordOld=&newPassword=&username=` | query string | `OperationResult` | `200`, `400`, `401`, `404`, `403` |
-| PATCH | `/user/forgetPassword?email=` | query string | `OperationResult` | `200`, `400`, `404`, `500` |
-| POST | `/user/verifyOtpForPassword` | `VerifyOtpForPasswordRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `404` |
-| POST | `/user/resetPasswordWithTemp` | `ResetPasswordWithTempRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `404`, `500` |
-| POST | `/user/send-gmail-message` | `GmailMessageRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `500` |
-| POST | `/user/files/upload` | `FileUploadRequest` (multipart/form-data, field `file`) | `{ url }` | `200`, `400` |
-
-## 3) Car
+## 2) User & File upload
 
 | Method | Path | Input / Payload | Response data | Status code |
 |---|---|---|---|---|
-| GET | `/cars` | query `CarPagingRequest` | `OperationResult.data = { data, totalCount }` | `200` |
-| GET | `/cars/{id}` | route `id` | `OperationResult.data` (car detail view model) | `200`, `404` |
-| POST | `/cars` | `CarRequest` (multipart/form-data) | `OperationResult.data` | `201`, `400`, `401`, `403` |
-| PUT | `/cars/{id}` | route `id` + `CarRequest` (multipart/form-data) | `OperationResult.data` | `200`, `404`, `401`, `403` |
-| GET | `/cars/{id}/tech-spec` | route `id` | `OperationResult.data` | `200`, `404` |
-| POST | `/cars/{id}/tech-spec` | route `id` + `CarDetailRequest` (JSON) | `OperationResult.data` | `201`, `400`, `401`, `403` |
-| PATCH | `/cars/{id}/tech-spec` | route `id` + `CarDetailRequest` (JSON) | `OperationResult.data` | `200`, `404`, `401`, `403` |
+| GET | `/user/{gmailOrUserName}` | route | `OperationResult.data` (`UserProfile`) | `200`, `401`, `403`, `404` |
+| PATCH | `/user/profile` | `UpdateUserProfilesInput` (multipart) | `OperationResult.data` | `200`, `400`, `401`, `404` |
+| PATCH | `/user/changepassword` | query `passwordOld`, `newPassword`, `username` | `OperationResult` | `200`, `400`, `401`, `404` |
+| PATCH | `/user/forgetPassword?email=` | query | `OperationResult` | `200`, `400`, `404` |
+| POST | `/user/verifyOtpForPassword` | `VerifyOtpForPasswordRequest` (JSON) | `OperationResult` | `200`, `400`, `404` |
+| POST | `/user/resetPasswordWithTemp` | `ResetPasswordWithTempRequest` (JSON) | `OperationResult` | `200`, `400`, `404` |
+| POST | `/user/send-gmail-message` | `{ subject, message }` (JSON) | `OperationResult` | `200`, `400`, `401` |
+| PATCH | `/user/fcm-token` | `{ token }` (JSON) | `OperationResult` | `200`, `401` |
+| GET | `/user/admin/users` (+ `/recent/7-days`, `/recent/30-days`, `/all`) | query `UserListQuery` | `PagedUsersResponse` | `200`, `401`, `403` |
+| POST | `/user/files/upload` | multipart field `file` | `{ url }` | `200`, `400`, `401`, `422`, `503` |
 
-## 4) Accessory + Category
+## 3) Car & Car Inquiries
+
+| Method | Path | Input / Payload | Response data | Status code |
+|---|---|---|---|---|
+| GET | `/cars` | query `CarPagingRequest` | `OperationResult<{ data, totalCount }>` | `200` |
+| GET | `/cars/statuses` | - | `OperationResult<CarStatusResponse[]>` | `200` |
+| GET | `/cars/stats` | - | `OperationResult<CarStatsResponse>` | `200` |
+| GET | `/cars/{id}` | route `id` | `OperationResult<CarDetailView>` | `200`, `404` |
+| POST | `/cars` | `CarRequest` (multipart) | `CarDetailResponse` | `201`, `400`, `401`, `403` |
+| PUT | `/cars/{id}` | `CarRequest` (multipart) | `CarDetailResponse` | `200`, `400`, `401`, `403`, `404` |
+| DELETE | `/cars/{id}` | route `id` | `OperationResult` | `200`, `401`, `403`, `404` |
+| GET | `/cars/{id}/tech-spec` | route `id` | `OperationResult<CarDetailResponse>` | `200`, `404` |
+| POST | `/cars/{id}/tech-spec` | `CarDetailRequest` (JSON) | `CarDetailResponse` | `201`, `400`, `401`, `403` |
+| PATCH | `/cars/{id}/tech-spec` | `CarDetailRequest` (JSON) | `CarDetailResponse` | `200`, `400`, `401`, `403`, `404` |
+| POST | `/cars/{id}/inquiries` | `CarInquiryRequest` (JSON) | `OperationResult` | `201`, `400`, `404` |
+| GET | `/car-inquiries` | query `CarInquiryListParams` | `PagedResponse<CarInquiryViewModel>` | `200`, `401`, `403` |
+| PATCH | `/car-inquiries/{id}/status` | `CarInquiryStatusRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404` |
+
+## 4) Accessory, Category & Common Catalog
 
 | Method | Path | Input / Payload | Response data | Status code |
 |---|---|---|---|---|
 | GET | `/accessories` | query `AccessoriesPagingRequest` | `AccessoriesPagedResponse` | `200`, `400` |
-| GET | `/accessories/{id}` | route `id` | accessory detail | `200`, `404` |
-| POST | `/accessories` | `AccessoriesRequest` (multipart/form-data) | created accessory | `201`, `400`, `401`, `403` |
-| PUT | `/accessories/{id}` | route `id` + `AccessoriesRequest` (multipart/form-data) | updated accessory | `200`, `400`, `401`, `403`, `404` |
-| GET | `/categories` | - | `OperationResult.data` (list category) | `200` |
-| GET | `/categories/{id}` | route `id` | `OperationResult.data` | `200`, `404` |
-| POST | `/categories` | `CategoryRequest` (JSON) | `OperationResult.data` | `201`, `400`, `401`, `403` |
-| PUT | `/categories/{id}` | route `id` + `CategoryRequest` (JSON) | `OperationResult.data` | `200`, `404`, `401`, `403` |
-
-## 5) Common catalog (Brand / BodyType / Location)
-
-| Method | Path | Input / Payload | Response data | Status code |
-|---|---|---|---|---|
-| GET | `/common/brands` | - | `OperationResult.data` (brand list) | `200`, `404` |
-| POST | `/common/brands` | `BrandRequest` (multipart/form-data) | `OperationResult.data` | `201`, `400`, `401`, `403` |
-| PUT | `/common/brands/{brandCode}` | `BrandRequest` (multipart/form-data) | `OperationResult.data` | `200`, `400`, `401`, `403`, `404` |
-| GET | `/common/brand-accessories` | - | `OperationResult.data` | `200` |
-| POST | `/common/brand-accessories` | `BrandAccessoryRequest` (multipart/form-data) | `OperationResult.data` | `201`, `400`, `401`, `403` |
-| PUT | `/common/brand-accessories/{name}` | `BrandAccessoryRequest` (multipart/form-data) | `OperationResult.data` | `200`, `400`, `401`, `403`, `404` |
+| GET | `/accessories/{id}` | route `id` | `AccessoryDetailResponse` | `200`, `404` |
+| POST | `/accessories` | `AccessoriesRequest` (multipart) | `AccessoryDetailResponse` | `201`, `400`, `401`, `403` |
+| PUT | `/accessories/{id}` | `AccessoriesRequest` (multipart) | `AccessoryDetailResponse` | `200`, `400`, `401`, `403`, `404` |
+| DELETE | `/accessories/{id}` | route `id` | `OperationResult` | `200`, `401`, `403`, `404` |
+| GET | `/categories`, `/categories/{id}` | - | `OperationResult.data` | `200`, `404` |
+| POST / PUT | `/categories`, `/categories/{id}` | `CategoryRequest` (JSON) | `OperationResult.data` | `201`/`200`, `400`, `401`, `403`, `404` |
+| GET / POST / PUT | `/common/brands`, `/common/brands/{brandCode}` | `BrandRequest` (multipart) | `OperationResult.data` | `200`/`201`, `400`, `401`, `403`, `404` |
+| GET / POST / PUT | `/common/brand-accessories`, `/common/brand-accessories/{name}` | `BrandAccessoryRequest` (multipart) | `OperationResult.data` | `200`/`201`, `400`, `401`, `403`, `404` |
 | GET | `/common/bodytypes` | - | `OperationResult.data` | `200`, `404` |
-| POST | `/common/body-types` | `BodyCarRequest` (multipart/form-data) | `OperationResult.data` | `201`, `400`, `401`, `403` |
-| PUT | `/common/body-types/{bodyCode}` | `BodyCarUpdateRequest` (multipart/form-data) | `OperationResult.data` | `200`, `400`, `404`, `401`, `403` |
-| GET | `/common/location?ip=` | query `ip` | `OperationResult.data` | `200`, `404` |
-| GET | `/common/locations` | - | `OperationResult.data` | `200`, `404` |
+| POST / PUT | `/common/body-types`, `/common/body-types/{bodyCode}` | multipart | `OperationResult.data` | `201`/`200`, `400`, `401`, `403`, `404` |
+| GET | `/common/locations`, `/common/locations/{id}`, `/common/location?ip=` | - / query | `OperationResult.data` | `200`, `404` |
+| GET | `/common/locations/nearby` | query `lat`, `lng`, `radius`, `type?` | `OperationResult<NearbyLocationResponse[]>` | `200` |
 
-## 6) Orders / Payment
-
-| Method | Path | Input / Payload | Response data | Status code |
-|---|---|---|---|---|
-| GET | `/orders/payment/orders?page=&pageSize=` | query | `{ data, totalCount }` | `200`, `401`, `403` |
-| GET | `/orders/payment/order/{orderNumber}` | path param | `OperationResult.data` (`OrderViewModel`) | `200`, `404`, `401`, `403` |
-| GET | `/orders/payment/order/{orderNumber}/payment-info` | path param | `OperationResult.data` (`SepayPaymentInfo`) | `200`, `404`, `401`, `403` |
-| POST | `/orders/payment/order` | `OrderInput` (JSON) | `OperationResult` (create result) | `201`, `400`, `401`, `403`, `404`, `409`, `422` |
-| PATCH | `/orders/payment/order/{id}/status` | `UpdateOrderStatusInput` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| POST | `/orders/payment/sepay-ipn` | `SepayWebhookPayload` (JSON) + header `Authorization: Apikey ...` | `{ success, message? }` | `200`, `400` |
-
-## 7) HR
-
-### 7.1 Skills (`hr/skills`)
+## 5) Cart
 
 | Method | Path | Input / Payload | Response data | Status code |
 |---|---|---|---|---|
-| GET | `/hr/skills` | - | list `SkillViewModel` | `200` |
-| GET | `/hr/skills/{id}` | path param | `SkillViewModel` | `200`, `404` |
-| POST | `/hr/skills` | `SkillRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `403`, `404`, `409`, `422` |
-| PUT | `/hr/skills/{id}` | `SkillRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| DELETE | `/hr/skills/{id}` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
+| GET | `/cart` | - | `CartViewModel` | `200`, `401` |
+| POST | `/cart/cars` | `{ carId, discountAmount? }` (JSON) | `OperationResult` | `200`, `400`, `401` |
+| DELETE | `/cart/cars/{carId}` | route `carId` | `OperationResult` | `200`, `401`, `404` |
+| POST | `/cart/accessories` | `{ accessoryId, quantity }` (JSON) | `OperationResult` | `200`, `400`, `401` |
+| DELETE | `/cart/accessories/{accessoryId}` | route `accessoryId` | `OperationResult` | `200`, `401`, `404` |
+| PATCH | `/cart/items` | `{ itemType, itemId, quantity }` (JSON) | `OperationResult` | `200`, `400`, `401` |
+| DELETE | `/cart` | - | `OperationResult` | `200`, `401` |
 
-### 7.2 Technician levels (`hr/technician-levels`)
-
-| Method | Path | Input / Payload | Response data | Status code |
-|---|---|---|---|---|
-| GET | `/hr/technician-levels` | - | list `TechnicianLevelViewModel` | `200` |
-| GET | `/hr/technician-levels/{id}` | - | `TechnicianLevelViewModel` | `200`, `404` |
-| POST | `/hr/technician-levels` | `TechnicianLevelRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `403`, `404`, `409`, `422` |
-| PUT | `/hr/technician-levels/{id}` | `TechnicianLevelRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| DELETE | `/hr/technician-levels/{id}` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-
-### 7.3 Technicians (`hr/technicians`)
+## 6) Orders & Payment
 
 | Method | Path | Input / Payload | Response data | Status code |
 |---|---|---|---|---|
-| GET | `/hr/technicians` | query (`page`, `pageSize`, `available`) | `{ data, totalCount, page, pageSize }` | `200` |
-| GET | `/hr/technicians/available` | - | list technician | `200` |
-| GET | `/hr/technicians/{id}` | - | `TechnicianViewModel` | `200`, `404` |
-| GET | `/hr/technicians/{id}/skills` | - | list `TechnicianSkillViewModel` | `200` |
-| GET | `/hr/technicians/{id}/performance` | - | `TechnicianPerformanceViewModel` | `200`, `404`, `401`, `403` |
-| POST | `/hr/technicians` | `TechnicianRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `403`, `404`, `409`, `422` |
-| PUT | `/hr/technicians/{id}` | `TechnicianRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| DELETE | `/hr/technicians/{id}` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| POST | `/hr/technicians/{id}/skills` | `AssignSkillRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| DELETE | `/hr/technicians/{id}/skills/{skillId}` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
+| GET | `/orders/payment/orders` | query `AdminOrderListParams` | `{ data, totalCount }` | `200`, `401`, `403` |
+| GET | `/orders/payment/my-orders` | query `page`, `pageSize` | `{ data, totalCount }` | `200`, `401` |
+| GET | `/orders/payment/order/{orderNumber}` | path param | `OperationResult<OrderViewModel>` | `200`, `401`, `403`, `404` |
+| GET | `/orders/payment/order/{orderNumber}/payment-info` | path param | `OperationResult<PaymentInfoViewModel>` | `200`, `401`, `404` |
+| POST | `/orders/payment/preview` | `OrderPreviewInput` (JSON) | `OperationResult<OrderPreviewResult>` | `200`, `400`, `401` |
+| POST | `/orders/payment/order` | `CreateOrderInput` (JSON) + `Idempotency-Key?` | `OperationResult<CreateOrderResult>` | `201`, `400`, `401`, `409`, `422` |
+| POST | `/orders/payment/order/{orderNumber}/check-payment` | path param | `CheckPaymentApiResponse` | `200`, `401`, `404` |
+| POST | `/orders/payment/order/{orderNumber}/cash` | `RecordCashInput` (JSON) | `OperationResult<RecordCashResult>` | `200`, `400`, `401`, `403`, `404` |
+| PATCH | `/orders/payment/order/{orderNumber}/status` | `{ status, notes? }` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404` |
+| POST | `/orders/payment/order/{orderNumber}/cancel` | path param | `OperationResult` | `200`, `400`, `401`, `404`, `409` |
+| GET | `/orders/payment/order/{orderNumber}/invoice-pdf` | path param | `application/pdf` binary | `200`, `401`, `403`, `404` |
+| POST | `/orders/payment/order/{orderNumber}/send-invoice` | path param | `OperationResult` | `200`, `401`, `403`, `404` |
+| GET | `/orders/payment/installment-plans` | query `carPrice?`, `downPayment?` | `OperationResult<InstallmentPlanViewModel[]>` | `200` |
+| POST | `/orders/payment/promo/apply` | `{ code, orderTotal }` (JSON) | `OperationResult<ApplyPromoResult>` | `200`, `400`, `404` |
+| GET | `/orders/payment/revenue-report` | query `fromDate?`, `toDate?`, `groupBy?` | `OperationResult<RevenueReport>` | `200`, `401`, `403` |
+| POST | `/orders/payment/sepay-ipn` | `SepayWebhookPayload` + `Authorization: Apikey ...` | `{ success, message? }` | `200`, `400` |
 
-### 7.4 Payroll (`hr/payrolls`)
-
-| Method | Path | Input / Payload | Response data | Status code |
-|---|---|---|---|---|
-| GET | `/hr/payrolls` | query (`page`, `pageSize`, `staffId`, `period`) | `{ data, totalCount, page, pageSize }` | `200`, `401`, `403` |
-| GET | `/hr/payrolls/{id}` | - | `PayrollViewModel` | `200`, `404`, `401`, `403` |
-| POST | `/hr/payrolls` | `PayrollRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `403`, `404`, `409`, `422` |
-| PUT | `/hr/payrolls/{id}` | `PayrollRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| PATCH | `/hr/payrolls/{id}/pay` | `PayrollPaymentRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| DELETE | `/hr/payrolls/{id}` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-
-## 8) Insurance
-
-### 8.1 Companies (`insurance/companies`)
+## 7) Premium Plans, Service Catalog, Finance, Broadcast
 
 | Method | Path | Input / Payload | Response data | Status code |
 |---|---|---|---|---|
-| GET | `/insurance/companies` | - | list `InsuranceCompanyViewModel` | `200` |
-| GET | `/insurance/companies/{id}` | - | `InsuranceCompanyViewModel` | `200`, `404` |
-| POST | `/insurance/companies` | `InsuranceCompanyRequest` (multipart/form-data) | `OperationResult` | `201`, `400`, `401`, `403`, `404`, `409`, `422` |
-| PUT | `/insurance/companies/{id}` | `InsuranceCompanyRequest` (multipart/form-data) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| DELETE | `/insurance/companies/{id}` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
+| GET | `/premium-plans` | query `isActive?` | `PremiumPlan[]` | `200` |
+| GET | `/premium-plans/my-subscription` | - | `OperationResult<UserPremiumDto>` | `200`, `401`, `404` |
+| GET | `/premium-plans/my-subscriptions` | query `SubscriptionHistoryQuery` | `SubscriptionHistoryResponse` | `200`, `401` |
+| POST | `/premium-plans/subscribe` | `SubscribeRequest` (JSON) | `OperationResult<SubscribeResponseData>` | `200`/`201`, `400`, `401`, `409` |
+| GET | `/premium-plans/subscribe/pending-qr` | - | `OperationResult<SubscribeResponseData>` | `200`, `401`, `404` |
+| POST | `/premium-plans/subscribe/activate` | `{ paymentReference }` (JSON) | `OperationResult<ActivateSubscriptionResult>` | `200`, `400`, `401` |
+| POST | `/premium-plans/subscribe/cancel-pending` | `{}` | `OperationResult` | `200`, `401`, `404` |
+| POST | `/premium-plans/cancel`, `/premium-plans/renew` | `{}` | `OperationResult` | `200`, `400`, `401` |
+| POST / PUT / DELETE | `/premium-plans`, `/premium-plans/{id}` | JSON | `OperationResult` | `201`/`200`, `400`, `401`, `403`, `404` |
+| GET | `/premium-plans/admin/subscriptions` | query `AdminSubscriptionsQuery` | `AdminSubscriptionsResponse` | `200`, `401`, `403` |
+| GET | `/services`, `/services/{id}` | query `ServiceCatalogQuery` | `ServiceCatalogListResult` / `ServiceCatalogViewModel` | `200`, `404` |
+| POST / PUT / PATCH / DELETE | `/services`, `/services/{id}`, `/services/{id}/status` | JSON | `OperationResult` | `201`/`200`, `400`, `401`, `403`, `404` |
+| GET | `/finance/summary`, `/finance/payroll-summary` | query `fromDate?`, `toDate?`, `groupBy?` | `FinanceSummary` / `FinancePayrollSummary` | `200`, `401`, `403` |
+| GET / POST / PUT / DELETE | `/admin/broadcasts`, `/admin/broadcasts/{id}` | query / JSON `BroadcastRequest` | `BroadcastListResult` / `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |
+| POST | `/admin/broadcasts/{id}/send` | - | `OperationResult` | `200`, `401`, `403`, `404` |
 
-### 8.2 Packages (`insurance/packages`)
-
-| Method | Path | Input / Payload | Response data | Status code |
-|---|---|---|---|---|
-| GET | `/insurance/packages?companyId=` | query | list `InsurancePackageViewModel` | `200` |
-| GET | `/insurance/packages/{id}` | - | `InsurancePackageViewModel` | `200`, `404` |
-| POST | `/insurance/packages` | `InsurancePackageRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `403`, `404`, `409`, `422` |
-| PUT | `/insurance/packages/{id}` | `InsurancePackageRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| DELETE | `/insurance/packages/{id}` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-
-### 8.3 Policies (`insurance/policies`)
-
-| Method | Path | Input / Payload | Response data | Status code |
-|---|---|---|---|---|
-| GET | `/insurance/policies` | query (`page`, `pageSize`, `userId`, `status`) | `{ data, totalCount, page, pageSize }` | `200`, `401` |
-| GET | `/insurance/policies/expiring` | query `withinDays` | list policy expiring | `200`, `401`, `403` |
-| GET | `/insurance/policies/{id}` | - | `InsurancePolicyViewModel` | `200`, `404`, `401` |
-| POST | `/insurance/policies` | `InsurancePolicyRequest` (multipart/form-data) | `OperationResult` | `201`, `400`, `401`, `404`, `409`, `422` |
-| PATCH | `/insurance/policies/{id}/cancel` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-
-### 8.4 Claims (`insurance/claims`)
+## 8) HR
 
 | Method | Path | Input / Payload | Response data | Status code |
 |---|---|---|---|---|
-| GET | `/insurance/claims` | query (`page`, `pageSize`, `status`) | `{ data, totalCount, page, pageSize }` | `200`, `401` |
-| GET | `/insurance/claims/{id}` | - | `InsuranceClaimViewModel` | `200`, `404`, `401` |
-| POST | `/insurance/claims` | `InsuranceClaimRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `404`, `409`, `422` |
-| PATCH | `/insurance/claims/{id}/status` | `InsuranceClaimStatusRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
+| GET / POST / PUT / DELETE | `/hr/skills`, `/hr/skills/{id}` | `SkillRequest` (JSON) | `SkillViewModel` / `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |
+| GET / POST / PUT / DELETE | `/hr/technician-levels`, `/hr/technician-levels/{id}` | `TechnicianLevelRequest` (JSON) | `TechnicianLevelViewModel` / `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |
+| GET | `/hr/technicians`, `/available`, `/me`, `/{id}`, `/{id}/skills`, `/{id}/performance` | query / route | `TechnicianViewModel` / list / stats | `200`, `401`, `403`, `404` |
+| POST / PUT / DELETE | `/hr/technicians`, `/{id}`, `/{id}/skills`, `/{id}/skills/{skillId}` | `TechnicianRequest` / `AssignSkillRequest` | `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |
+| GET / POST / PUT / PATCH / DELETE | `/hr/payrolls`, `/{id}`, `/{id}/pay` | `PayrollRequest` / `PayrollPaymentRequest` | `PayrollViewModel` / `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |
+| GET | `/hr/payrolls/preview` | query `staffId`, `year`, `month` | `OperationResult<PayrollPreview>` | `200`, `401`, `403` |
+| POST | `/hr/payrolls/recalculate` | query `year`, `month` | `OperationResult<{ updated, period }>` | `200`, `401`, `403` |
 
-## 9) Workshop
-
-### 9.1 Customer vehicles (`workshop/customer-vehicles`)
-
-| Method | Path | Input / Payload | Response data | Status code |
-|---|---|---|---|---|
-| GET | `/workshop/customer-vehicles` | query (`page`, `pageSize`, `userId`) | `{ data, totalCount, page, pageSize }` | `200`, `401` |
-| GET | `/workshop/customer-vehicles/{id}` | - | `CustomerVehicleViewModel` | `200`, `404`, `401` |
-| GET | `/workshop/customer-vehicles/{id}/maintenance-history` | - | list `MaintenanceHistoryViewModel` | `200`, `401` |
-| POST | `/workshop/customer-vehicles` | `CustomerVehicleRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `404`, `409`, `422` |
-| PUT | `/workshop/customer-vehicles/{id}` | `CustomerVehicleRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
-| PATCH | `/workshop/customer-vehicles/{id}/mileage` | `CustomerVehicleUpdateMileageRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
-| DELETE | `/workshop/customer-vehicles/{id}` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-
-### 9.2 Appointments (`workshop/appointments`)
+## 9) Insurance
 
 | Method | Path | Input / Payload | Response data | Status code |
 |---|---|---|---|---|
-| GET | `/workshop/appointments` | query `AppointmentQueryRequest` | `{ data, totalCount, page, pageSize }` | `200`, `401` |
-| GET | `/workshop/appointments/{id}` | - | `AppointmentViewModel` | `200`, `404`, `401` |
-| POST | `/workshop/appointments` | `AppointmentRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `404`, `409`, `422` |
-| PUT | `/workshop/appointments/{id}/confirm` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| PUT | `/workshop/appointments/{id}/cancel` | `AppointmentStatusRequest?` (JSON) | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
-| PATCH | `/workshop/appointments/{id}/status` | `AppointmentStatusRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| POST | `/workshop/appointments/{id}/send-reminder` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
+| GET / POST / PUT / DELETE | `/insurance/companies`, `/{id}` | `InsuranceCompanyRequest` (multipart) | `InsuranceCompanyViewModel` / `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |
+| GET / POST / PUT / DELETE | `/insurance/packages`, `/{id}` | `InsurancePackageRequest` (JSON) | `InsurancePackageViewModel` / `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |
+| GET / POST / PATCH | `/insurance/policies`, `/expiring`, `/{id}`, `/{id}/cancel` | `InsurancePolicyRequest` (multipart) | `InsurancePolicyViewModel` / `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |
+| GET / POST / PATCH | `/insurance/claims`, `/{id}`, `/{id}/status` | `InsuranceClaimRequest` / `InsuranceClaimStatusRequest` | `InsuranceClaimViewModel` / `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |
 
-### 9.3 Work orders (`workshop/work-orders`)
+## 10) Workshop
 
 | Method | Path | Input / Payload | Response data | Status code |
 |---|---|---|---|---|
-| GET | `/workshop/work-orders` | query `WorkOrderQueryRequest` | `{ data, totalCount, page, pageSize }` | `200`, `401` |
-| GET | `/workshop/work-orders/{id}` | - | `WorkOrderViewModel` | `200`, `404`, `401` |
-| POST | `/workshop/work-orders` | `WorkOrderRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `403`, `404`, `409`, `422` |
-| PATCH | `/workshop/work-orders/{id}/status` | `WorkOrderStatusRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| PATCH | `/workshop/work-orders/{id}/assign-technician` | `AssignTechnicianRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| POST | `/workshop/work-orders/{id}/services` | `WorkOrderServiceItemRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `403`, `404`, `409`, `422` |
-| DELETE | `/workshop/work-orders/{id}/services/{workOrderServiceId}` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| POST | `/workshop/work-orders/{id}/parts` | `WorkOrderPartItemRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `403`, `404`, `409`, `422` |
-| DELETE | `/workshop/work-orders/{id}/parts/{workOrderPartId}` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| POST | `/workshop/work-orders/{id}/pay` | `WorkOrderPaymentRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| POST | `/workshop/work-orders/{id}/feedback` | `WorkOrderFeedbackRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
+| GET / POST / PUT / PATCH / DELETE | `/workshop/customer-vehicles`, `/{id}`, `/{id}/maintenance-history`, `/{id}/mileage` | JSON | `CustomerVehicleViewModel` / `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |
+| GET / POST / PUT / PATCH | `/workshop/appointments`, `/{id}`, `/{id}/confirm`, `/{id}/cancel`, `/{id}/status` | JSON | `AppointmentViewModel` / `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |
+| POST | `/workshop/appointments/{id}/check-in` | `AppointmentCheckInRequest` (JSON) | `OperationResult<AppointmentCheckInResult>` | `200`/`201`, `400`, `401`, `403`, `404` |
+| POST | `/workshop/appointments/{id}/send-reminder` | `{}` | `OperationResult` | `200`, `401`, `403`, `404` |
+| GET | `/workshop/appointments/schedule-timeline` | query `date`, `locationId?` | timeline data | `200`, `401`, `403` |
+| GET / POST / PATCH | `/workshop/work-orders`, `/{id}`, `/{id}/status`, `/{id}/assign-technician` | JSON | `WorkOrderViewModel` / `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |
+| POST / DELETE | `/workshop/work-orders/{id}/services`, `/{id}/parts` (+ `/{itemId}`) | JSON | `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |
+| POST / GET | `/workshop/work-orders/{id}/pay`, `/{id}/payment-info` | `WorkOrderPaymentRequest` / - | `OperationResult` / `WorkOrderPaymentInfoViewModel` | `200`, `400`, `401`, `403`, `404` |
+| POST | `/workshop/work-orders/{id}/deliver`, `/{id}/confirm-delivery`, `/{id}/feedback` | JSON / - | `OperationResult` | `200`, `400`, `401`, `403`, `404` |
+| GET | `/workshop/work-orders/maintenance-history` | query `vehicleId`, `page?`, `pageSize?` | `{ data, totalCount }` | `200`, `401` |
 
-## 10) Reviews
-
-| Method | Path | Input / Payload | Response data | Status code |
-|---|---|---|---|---|
-| GET | `/reviews/cars/{carId}` | query `page`, `pageSize` | `{ data, totalCount }` | `200` |
-| GET | `/reviews/cars/{carId}/stats` | - | stats object | `200` |
-| GET | `/reviews/cars/detail/{reviewId}` | - | car review detail | `200`, `404` |
-| POST | `/reviews/cars` | `CarReviewRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `404`, `409`, `422` |
-| DELETE | `/reviews/cars/{reviewId}` | - | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
-| POST | `/reviews/cars/{reviewId}/helpful` | `ReviewHelpfulRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
-| POST | `/reviews/cars/{reviewId}/report` | `ReviewReportRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
-| GET | `/reviews/admin/pending` | query `page`, `pageSize` | `{ data, totalCount }` | `200`, `401`, `403` |
-| PUT | `/reviews/admin/{reviewId}/moderate` | `ModerateReviewRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| GET | `/reviews/services/technician/{technicianId}` | query `page`, `pageSize` | `{ data, totalCount }` | `200` |
-| GET | `/reviews/services/location/{locationId}` | query `page`, `pageSize` | `{ data, totalCount }` | `200` |
-| POST | `/reviews/services` | `ServiceReviewRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `404`, `409`, `422` |
-| POST | `/reviews/services/{reviewId}/respond` | `ServiceReviewRespondRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-
-## 11) Chat
+## 11) Reviews
 
 | Method | Path | Input / Payload | Response data | Status code |
 |---|---|---|---|---|
-| GET | `/chat/conversations` | query `page`, `pageSize` | `{ data, totalCount }` | `200`, `401` |
-| GET | `/chat/conversations/staff` | query `page`, `pageSize`, `status` | `{ data, totalCount }` | `200`, `401`, `403` |
-| GET | `/chat/conversations/{id}` | - | conversation detail | `200`, `404`, `401` |
-| GET | `/chat/conversations/{id}/messages` | query `page`, `pageSize` | conversation + messages | `200`, `404`, `401` |
-| POST | `/chat/conversations` | `CreateConversationRequest` (JSON) | `OperationResult` | `201`, `400`, `401`, `404`, `409`, `422` |
-| PUT | `/chat/conversations/{id}/assign` | `AssignConversationRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| PUT | `/chat/conversations/{id}/close` | `CloseConversationRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
-| POST | `/chat/messages` | `SendMessageRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
-| PUT | `/chat/conversations/{id}/read` | - | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
+| GET | `/reviews/cars/{carId}`, `/stats`, `/detail/{reviewId}`, `/my` | query `page`, `pageSize` | `PagedResult` / `CarReviewStats` / `CarReviewViewModel` | `200`, `401`, `404` |
+| POST / PUT / DELETE | `/reviews/cars`, `/reviews/cars/{reviewId}` | `CarReviewRequest` (JSON) | `CarReviewViewModel` / `OperationResult` | `200`/`201`, `400`, `401`, `404` |
+| POST | `/reviews/cars/{reviewId}/helpful`, `/report` | JSON | `OperationResult` | `200`, `400`, `401`, `404` |
+| GET | `/reviews/admin` | query `status?`, `page`, `pageSize` | `PagedResult<CarReviewViewModel>` | `200`, `401`, `403` |
+| PUT | `/reviews/admin/{reviewId}/moderate` | `ModerateReviewRequest` (JSON) | `CarReviewViewModel` | `200`, `400`, `401`, `403`, `404` |
+| GET | `/reviews/services/technician/{id}` (+ `/stats`), `/location/{id}` (+ `/stats`), `/work-order/{id}`, `/my`, `/{id}`, `/detail/{id}` | query | `PagedResult` / `ServiceReviewStats` / `ServiceReviewViewModel` | `200`, `401`, `404` |
+| POST / DELETE | `/reviews/services`, `/reviews/services/{reviewId}`, `/reviews/services/{reviewId}/respond` | JSON | `ServiceReviewViewModel` | `200`/`201`, `400`, `401`, `403`, `404` |
 
-## 12) AI Chatbot
+## 12) Chat & AI Chatbot
 
 | Method | Path | Input / Payload | Response data | Status code |
 |---|---|---|---|---|
-| GET | `/ai/sessions` | query `page`, `pageSize` | `{ data, totalCount }` | `200`, `401` |
-| GET | `/ai/sessions/{sessionId}` | - | session detail | `200`, `404`, `401` |
-| GET | `/ai/sessions/{sessionId}/messages` | - | session + messages | `200`, `404`, `401` |
-| POST | `/ai/sessions` | `CreateSessionRequest` (JSON) | create session result | `201`, `401` |
-| PUT | `/ai/sessions/{sessionId}/rename` | `RenameSessionRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
-| DELETE | `/ai/sessions/{sessionId}` | - | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
-| POST | `/ai/chat` | `AIChatRequest` (JSON) | `OperationResult.data` (bot response) | `200`, `400`, `401` |
-| POST | `/ai/messages/{messageId}/feedback` | `MessageFeedbackRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `404`, `409`, `422` |
-| GET | `/ai/kb` | query (`page`, `pageSize`, `category`) | `{ data, totalCount }` | `200` |
-| POST | `/ai/kb` | `KnowledgeBaseRequest` (JSON) | create KB result | `201`, `400`, `401`, `403` |
-| PUT | `/ai/kb/{docId}` | `KnowledgeBaseRequest` (JSON) | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-| DELETE | `/ai/kb/{docId}` | - | `OperationResult` | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
-
----
-
-## Ghi chú bổ sung
-
-- Các endpoint dùng role-based `[Authorize(Roles = "...")]` có thể trả `403`.
-- Với endpoint `[Authorize]` có thể trả `401` khi token không hợp lệ/hết hạn.
-- Một số endpoint hiện trả `200` cho thao tác create/update thay vì `201/204` (giữ nguyên theo code hiện tại).
-- DTO chi tiết nằm trong:
-  - `Models/InputModel/**`
-  - `Models/ViewModel/**`
+| GET | `/chat/conversations`, `/staff`, `/{id}`, `/{id}/messages` | query (`view`, `page`, `pageSize`, `q`) | `PagedResult` / `ConversationDetailViewModel` | `200`, `401`, `403`, `404` |
+| POST | `/chat/conversations`, `/chat/messages` | JSON | `{ conversationID, conversationUUID }` / `{ messageID }` | `200`/`201`, `400`, `401` |
+| PUT | `/chat/conversations/{id}/assign`, `/respond-assign`, `/close`, `/read` | JSON | `OperationResult` | `200`, `400`, `401`, `403`, `404` |
+| PUT | `/chat/messages/{messageId}/pin?pin=true\|false` | query `pin` | `OperationResult` | `200`, `401`, `403`, `404` |
+| GET | `/ai/sessions`, `/sessions/search`, `/sessions/{id}`, `/sessions/{id}/messages`, `/quota` | query (`q`, `page`, `pageSize`) | `PagedResult` / `ChatSessionDetail` / quota | `200`, `401`, `404` |
+| POST / PUT / DELETE | `/ai/sessions`, `/sessions/{id}/rename`, `/sessions/{id}`, `/chat`, `/messages/{id}/feedback` | JSON | `OperationResult` | `200`/`201`, `400`, `401`, `404` |
+| GET / POST / PUT / DELETE | `/ai/kb`, `/ai/kb/{docId}` | query / `KnowledgeBaseRequest` | `{ data, totalCount }` / `OperationResult` | `200`/`201`, `400`, `401`, `403`, `404` |

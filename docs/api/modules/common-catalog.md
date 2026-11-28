@@ -38,3 +38,5 @@ This module exposes shared lookup data: brands, accessory brands, body types, an
 |---|---|---|---|---|
 | GET | `/common/location?ip={ip}` | Public | query `ip` | `OperationResult.data = location` |
 | GET | `/common/locations` | Public | none | `OperationResult.data = location[]` |
+| GET | `/common/locations/{id}` | Public | route `id` | `OperationResult.data = location` |
+| GET | `/common/locations/nearby` | Public | query `lat`, `lng`, `radius` (default `50`), `type?` | `OperationResult.data = NearbyLocationResponse[]` |

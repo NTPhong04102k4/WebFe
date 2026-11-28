@@ -72,6 +72,7 @@ ViewModel: `Models/ViewModel/FeatureCore/HR/HRViewModels.cs`.
 |--------|------|------|---------|
 | GET | `/hr/technicians` | Không | Query: `page`, `pageSize`, `available?` |
 | GET | `/hr/technicians/available` | Không | Danh sách rảnh |
+| GET | `/hr/technicians/me` | Staff / Technician | Hồ sơ kỹ thuật viên của tài khoản đang đăng nhập (`404` nếu không phải KTV) |
 | GET | `/hr/technicians/{id}` | Không | |
 | GET | `/hr/technicians/{id}/skills` | Không | Mảng skill |
 | GET | `/hr/technicians/{id}/performance` | Admin, Staff, SuperAdmin | |
@@ -145,6 +146,8 @@ ViewModel: `Models/ViewModel/FeatureCore/HR/HRViewModels.cs`.
 | PUT | `/hr/payrolls/{id}` | **PayrollRequest** |
 | PATCH | `/hr/payrolls/{id}/pay` | **PayrollPaymentRequest** |
 | DELETE | `/hr/payrolls/{id}` | — |
+| GET | `/hr/payrolls/preview` | Query: `staffId`, `year`, `month` — xem trước bảng lương (`OperationResult<PayrollPreview>`) |
+| POST | `/hr/payrolls/recalculate` | Query: `year`, `month` — tính lại bảng lương tháng (`OperationResult<{ updated, period }>`) |
 
 ### Payload `PayrollRequest` (JSON)
 

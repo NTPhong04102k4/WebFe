@@ -86,7 +86,9 @@ ViewModel: `Models/ViewModel/FeatureCore/Workshop/WorkshopViewModels.cs`.
 | PUT | `/workshop/appointments/{id}/confirm` | Admin, Staff, SuperAdmin | — |
 | PUT | `/workshop/appointments/{id}/cancel` | Bearer | optional **AppointmentStatusRequest** |
 | PATCH | `/workshop/appointments/{id}/status` | Admin, Staff, SuperAdmin | **AppointmentStatusRequest** |
+| POST | `/workshop/appointments/{id}/check-in` | Admin, Staff, SuperAdmin | **AppointmentCheckInRequest** — tạo WorkOrder 1 bước từ lịch hẹn |
 | POST | `/workshop/appointments/{id}/send-reminder` | Admin, Staff, SuperAdmin | — |
+| GET | `/workshop/appointments/schedule-timeline` | Admin, Staff, SuperAdmin | Query: `date`, `locationId?` |
 
 ### Query `AppointmentQueryRequest`
 
@@ -157,7 +159,11 @@ ViewModel: `Models/ViewModel/FeatureCore/Workshop/WorkshopViewModels.cs`.
 | POST | `.../parts` | Staff+ — **WorkOrderPartItemRequest** |
 | DELETE | `.../parts/{workOrderPartId}` | Staff+ |
 | POST | `.../pay` | Staff+ — **WorkOrderPaymentRequest** |
+| GET | `.../payment-info` | Bearer — thông tin QR thanh toán (`WorkOrderPaymentInfoViewModel`) |
+| POST | `.../deliver` | Staff+ — bàn giao xe (`WorkOrderDeliveryRequest`) |
+| POST | `.../confirm-delivery` | Customer — xác nhận đã nhận xe |
 | POST | `.../feedback` | User đăng nhập — **WorkOrderFeedbackRequest** |
+| GET | `/workshop/work-orders/maintenance-history` | Bearer — Query: `vehicleId`, `page?`, `pageSize?` |
 
 ### Query `WorkOrderQueryRequest`
 
