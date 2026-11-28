@@ -48,7 +48,10 @@ export interface RegisterVerifyResponse {
   errorCode: string | null;
   message: string;
   data: {
-    token: string;
+    accessToken: string;
+    refreshToken: string;
+    expiresIn: number;
+    tokenType: string;
     user: {
       id: number;
       username: string;

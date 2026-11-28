@@ -83,8 +83,9 @@ export const useAuthQuery = () => {
   const verifyOtpMutation = useMutation({
     mutationFn: authAPI.verifyOtp,
     onSuccess: (response) => {
-      const token = response.data.data.token ?? "";
-      setTokens(token, "");
+      const token = response.data.data.accessToken ?? "";
+      const rToken = response.data.data.refreshToken ?? "";
+      setTokens(token, rToken);
       setUser(mapVerifyOtpUser(response.data.data.user, token));
       queryClient.invalidateQueries({ queryKey: ["profile"] });
     },

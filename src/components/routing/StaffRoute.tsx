@@ -12,8 +12,11 @@ type Props = { children: React.ReactNode };
  */
 export function StaffRoute({ children }: Props) {
   const token = useAuthStore((s) => s.accessToken);
+  const refreshToken = useAuthStore((s) => s.refreshToken);
 
-  if (!token || isTokenExpired(token)) {
+  const isExpired = !token || isTokenExpired(token);
+  // Hết hạn nhưng còn refreshToken → để axios interceptor silent-refresh ở request kế tiếp.
+  if (!token || (isExpired && !refreshToken)) {
     return <Navigate to="/auth/login" replace />;
   }
 

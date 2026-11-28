@@ -11,10 +11,17 @@ interface Props {
 
 export default function ProtectedRoute({ children, roles, redirectTo = '/auth/login' }: Props) {
   const accessToken = useAuthStore((s) => s.accessToken)
+  const refreshToken = useAuthStore((s) => s.refreshToken)
   const user = useAuthStore((s) => s.user)
   const logout = useAuthStore((s) => s.logout)
-  if (!accessToken || !user || isTokenExpired(accessToken)) {
-    if (accessToken && isTokenExpired(accessToken)) logout()
+
+  const isExpired = !accessToken || isTokenExpired(accessToken)
+  // Access token hết hạn nhưng còn refreshToken → coi như vẫn đăng nhập, để axios
+  // interceptor tự silent-refresh ở request tiếp theo thay vì văng ra login ngay.
+  const recoverable = isExpired && !!refreshToken
+
+  if (!user || (isExpired && !recoverable)) {
+    if (accessToken && isExpired) logout()
     return <Navigate to={redirectTo} replace />
   }
 
