@@ -36,10 +36,22 @@ const adminUrl = (process.env.VITE_ADMIN_URL || "http://localhost:3001").replace
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  logging: {
+    fetches: {
+      fullUrl: true,
+    },
+  },
   reactStrictMode: true,
   transpilePackages: ["@soldcars/shared"],
   env: exposedEnv,
-  webpack: (config) => {
+  experimental: {
+    optimizePackageImports: ['lucide-react', '@ntphong04102k4/core-sdk'],
+  },
+
+  webpack: (config, { dev }) => {
+    if (dev) {
+      config.devtool = 'eval-source-map';
+    }
     config.resolve.alias = {
       ...(config.resolve.alias || {}),
       "@soldcars/shared": path.resolve(__dirname, "../../packages/shared/src"),

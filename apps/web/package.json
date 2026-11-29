@@ -13,7 +13,7 @@
     "@hookform/resolvers": "^3.9.0",
     "@next/env": "^14.2.25",
     "@ntphong04102k4/core-sdk": "^1.0.3",
-    "@soldcars/shared": "0.1.0",
+    "@soldcars/shared": "workspace:*",
     "@tanstack/react-query": "^5.90.7",
     "@tanstack/react-table": "^8.21.3",
     "axios": "^1.7.7",
