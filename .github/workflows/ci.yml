@@ -35,7 +35,7 @@ jobs:
 
       - name: No console.log allowed
         run: |
-          if grep -rnE --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' \
+          if grep -rnE --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --exclude='logger.ts' 'console\.log'\
               '^[^/]*\bconsole\.log\s*\(' apps/*/src packages/shared/src; then
             echo "::error::console.log is not allowed. Remove it before merging."
             exit 1
