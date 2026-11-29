@@ -67,17 +67,13 @@ src/
 │   ├── chat.api.ts
 │   └── ai-chat.api.ts
 ├── components/
-│   ├── ui/                       # shadcn components (Button, Input, Dialog, …)
+│   │   # Button, Input, Modal, DataTable, LoadingSpinner, EmptyState…:
+│   │   # import từ @ntphong04102k4/core-sdk (không tạo file local)
 │   ├── layout/
 │   │   ├── CustomerLayout.tsx    # Navbar + Footer
 │   │   ├── AdminLayout.tsx       # Sidebar + Topbar
 │   │   └── AuthLayout.tsx        # centered card
 │   └── common/
-│       ├── DataTable.tsx         # reusable table + pagination
-│       ├── FileUpload.tsx        # single/multi image upload
-│       ├── ConfirmDialog.tsx
-│       ├── LoadingSpinner.tsx
-│       ├── EmptyState.tsx
 │       └── ProtectedRoute.tsx
 ├── hooks/
 │   ├── useAuth.ts
@@ -854,20 +850,29 @@ Charts (dùng Recharts):
 
 ## Common Components
 
+Component dùng chung lấy từ `@ntphong04102k4/core-sdk` — xem mục "UI library" trong `CLAUDE.md`.
+
 ### DataTable
 
 ```typescript
+import { DataTable } from "@ntphong04102k4/core-sdk"
+
 // props
-interface DataTableProps<T> {
-  columns: ColumnDef<T>[]
-  data: T[]
-  totalCount: number
-  page: number
-  pageSize: number
-  onPageChange: (page: number) => void
-  isLoading?: boolean
-  toolbar?: React.ReactNode
+interface DataTableProps<TData> {
+  data: TData[]
+  columns: ColumnDef<TData, any>[]
+  getRowId?: (row: TData, index: number) => string
+  loading?: boolean
+  emptyTitle?: string
+  emptyDescription?: string
+  className?: string
+  enableSorting?: boolean
+  enablePagination?: boolean      // phân trang phía client
+  initialPageSize?: number
+  onRowClick?: (row: TData) => void
+  onRowOrderChange?: (nextData: TData[], activeId: string, overId: string) => void
 }
+// Không có totalCount/page/onPageChange: phân trang server tự dựng bên ngoài bảng.
 ```
 
 ### FileUpload

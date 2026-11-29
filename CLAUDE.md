@@ -11,7 +11,7 @@ React 18 + Vite + TypeScript (strict)
 TanStack Query v5     — server state
 Axios                 — HTTP client
 Zustand               — client state (auth, cart, ui)
-Tailwind + shadcn/ui  — UI
+Tailwind + @ntphong04102k4/core-sdk — UI (thư viện component dùng chung)
 React Hook Form + Zod — form validation
 React Hot Toast / notify — notifications
 ```
@@ -56,11 +56,10 @@ src/
 │   ├── auth/
 │   ├── account/
 │   └── staff/
-├── components/
-│   ├── common/                          ← DataTable, FileUpload, ConfirmDialog, LoadingSpinner…
-│   ├── core/                            ← shared primitives (Feedback/toast, etc.)
-│   ├── layout/                          ← CustomerLayout, AdminLayout, AuthLayout
-│   └── payment/
+├── components/                          ← chỉ component riêng của app (xem "UI library")
+│   ├── common/                          ← admin: ProtectedRoute, CustomerPickerModal, StaffPickerModal
+│   ├── core/Modal/                      ← Modal local còn giữ (packages/shared, 4 màn)
+│   └── layout/                          ← CustomerLayout, AdminLayout, AuthLayout
 ├── config/environment.ts                ← ENV.API_URL
 └── router/index.tsx
 ```
@@ -178,10 +177,41 @@ useAuthStore.getState().logout()
 
 ---
 
+## UI library — `@ntphong04102k4/core-sdk`
+
+Component UI dùng chung lấy từ SDK, **không** viết lại trong repo. Cần sửa/thêm hành vi thì sửa ở thư viện rồi nâng version.
+
+```typescript
+import { notify, DataTable, Input, Modal } from "@ntphong04102k4/core-sdk"
+```
+
+| Nhóm | Export từ SDK |
+|------|---------------|
+| Phản hồi | `notify`, `EmptyState`, `Loading`, `LoadingSpinner`, `WorkflowStepper` |
+| Form | `Input`, `Checkbox`, `Radio`, `Select`, `SelectField`, `DateTimePicker` |
+| Chọn nhiều / cây | `ComboBox`, `MultiCombobox`, `ComboTreeBox` |
+| Overlay | `Modal`, `HoverInfo` |
+| Dữ liệu | `DataTable`, `FlatList` |
+| Khác | `Button`, `cn` |
+
+Còn giữ local (monorepo, `packages/shared/src`):
+
+- `shared/components/ErrorBoundary` — SDK không có.
+- `components/core/Modal` — chỉ dùng cho modal có overlay tự viết nằm đè lên trên (picker khách hàng/nhân viên, hộp xác nhận rời bỏ): `BroadcastFormModal`, `HR/Technicians`, `Insurance/Policies`, web `views/customer/Appointments`. Modal của SDK (Radix Dialog) chặn click vào overlay nằm ngoài nó. Màn mới **dùng `Modal` của SDK**.
+
+Cấu hình (đã làm sẵn, đừng gỡ):
+
+- `tailwind.config.js` của cả 2 app: thêm preset `@ntphong04102k4/core-sdk/tailwind-preset` và `dist` của SDK vào `content`.
+- Màu: `packages/shared/src/styles/sdk-theme.css` import `theme.css` của SDK rồi ghi đè `--md-sys-color-*` theo palette trong `packages/shared/tailwind.preset.js`.
+- SDK tải từ GitHub Packages: `.npmrc` đọc `${GITHUB_TOKEN}`. yarn 1 dừng ngay nếu biến chưa định nghĩa (kể cả `yarn test`). CI dùng secret `PACKAGES_TOKEN` ở step install.
+- Không gọi `notify` / `cn` trong Server Component (entry của SDK là `"use client"`).
+
+---
+
 ## Component rules
 
-- **Không viết raw HTML** cho modal, table, input, select, spinner, empty state — dùng component trong `src/components/`
-- Admin CRUD: dùng `DataTable` + `Dialog`/`Sheet` (không navigate sang trang mới)
+- **Không viết raw HTML** cho modal, table, input, select, spinner, empty state — dùng component của `@ntphong04102k4/core-sdk`
+- Admin CRUD: dùng `DataTable` + `Modal` (không navigate sang trang mới)
 - Toast: chỉ gọi `notify.success()` sau mutation thành công — KHÔNG gọi `notify.error()` (interceptor đã làm)
 - Form: React Hook Form + Zod schema, inline error ngay dưới field
 - Format tiền: `Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })`
@@ -206,7 +236,7 @@ Xem `FRONTEND_CLAUDE.md` để lấy:
 - Spec từng module: Auth, Cars, Accessories, Orders, HR, Insurance, Workshop, Chat, AI
 - Router config đầy đủ
 - Admin CRUD pattern
-- Component `DataTable`, `FileUpload` props interface
+- Component `FileUpload` props interface (props của `DataTable` xem tài liệu `@ntphong04102k4/core-sdk`)
 
 <!-- skillrunner:begin (managed by `sr bootstrap` — do not edit inside) -->
 ## skillrunner (`sr`) — use it every session
