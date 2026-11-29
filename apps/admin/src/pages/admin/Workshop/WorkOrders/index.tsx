@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus, Star, Trash2, X } from "lucide-react";
+import { Plus, Star, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -27,7 +27,6 @@ import {
   Badge,
   formatDate,
   formatMoney,
-  getErrorMessage,
   PageHeader,
   TextareaField,
   WorkflowStepper,
@@ -175,7 +174,7 @@ export default function WorkOrdersPage() {
   const technicians = techRes?.data ?? [];
   const services = serviceRes?.data ?? [];
   const createForm = useForm<CreateForm>({ defaultValues: createDefaults });
-  const { register, handleSubmit, reset, setValue, watch } = createForm;
+  const { register, handleSubmit, setValue, watch } = createForm;
   const watchVehicleId = watch("customerVehicleID");
   const watchLocationId = watch("locationID");
 

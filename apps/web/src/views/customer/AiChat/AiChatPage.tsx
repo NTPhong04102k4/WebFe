@@ -22,7 +22,9 @@ function getFreeMsgCount(): number {
     const stored = JSON.parse(localStorage.getItem(AI_COUNT_KEY) ?? "null") as { date: string; count: number } | null;
     const today = new Date().toISOString().slice(0, 10);
     if (stored?.date === today) return stored.count;
-  } catch {}
+  } catch {
+    // Corrupted or unavailable storage counts as no messages used
+  }
   return 0;
 }
 

@@ -49,9 +49,7 @@ jobs:
           fi
 
       - name: ESLint
-        run: pnpm exec eslint apps/*/src packages/shared/src --ext .ts,.tsx --max-warnings 0
-      - name: Lint
-        run: pnpm -r --if-present lint
+        run: pnpm lint
 
       - name: Type check
         run: pnpm -r --if-present typecheck

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import apiClient from "@soldcars/shared/services/api";
 import type { CustomerVehicleListResult, CustomerVehicleViewModel } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
-import { formatMoney } from "./workshopUi";
 
 interface VehicleAutocompleteProps {
   value?: string | number;

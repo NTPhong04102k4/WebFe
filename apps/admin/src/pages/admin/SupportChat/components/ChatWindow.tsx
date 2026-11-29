@@ -1,7 +1,7 @@
 import React from "react";
 import {
-  Send, MessageSquare, Search, CheckCircle, AlertCircle, UserPlus,
-  Lock, Pin, X, ChevronUp, ChevronDown, ArrowDown, Info, Star,
+  Send, Search, CheckCircle, AlertCircle, UserPlus,
+  Lock, Pin, X, ChevronUp, ChevronDown, ArrowDown, Info,
 } from "lucide-react";
 import { EmptyState, Input } from "@ntphong04102k4/core-sdk";
 import type { ConversationViewModel, MessageViewModel } from "@soldcars/shared/services/api/functions/chat/chat.api";

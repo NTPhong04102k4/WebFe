@@ -112,7 +112,8 @@ export function useCartHandler(): CartHandlerReturn {
   // --- Cart item actions ---
   const handleRemove = (type: "car" | "accessory", id: number) => {
     if (isCustomer) {
-      type === "car" ? mutations.removeCar.mutate(id) : mutations.removeAccessory.mutate(id);
+      if (type === "car") mutations.removeCar.mutate(id);
+      else mutations.removeAccessory.mutate(id);
     } else {
       localRemoveItem(type, id);
     }
@@ -121,7 +122,8 @@ export function useCartHandler(): CartHandlerReturn {
   const handleUpdateQuantity = (type: "car" | "accessory", id: number, quantity: number) => {
     if (isCustomer) {
       if (quantity <= 0) {
-        type === "car" ? mutations.removeCar.mutate(id) : mutations.removeAccessory.mutate(id);
+        if (type === "car") mutations.removeCar.mutate(id);
+        else mutations.removeAccessory.mutate(id);
       } else if (type === "accessory") {
         mutations.updateItem.mutate({ itemType: "accessory", itemId: id, quantity });
       }

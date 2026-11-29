@@ -130,7 +130,8 @@ export const carRouteFn = {
           error.message?.includes("timeout")
         ) {
           throw new Error(
-            "Lỗi timeout: Request mất quá nhiều thời gian. Vui lòng thử lại hoặc giảm kích thước file."
+            "Lỗi timeout: Request mất quá nhiều thời gian. Vui lòng thử lại hoặc giảm kích thước file.",
+            { cause: error }
           );
         }
         throw new Error(
@@ -140,7 +141,8 @@ export const carRouteFn = {
             "- Server không phản hồi\n" +
             "- Mạng không ổn định\n" +
             "- Firewall chặn request\n\n" +
-            "Vui lòng kiểm tra Network tab trong DevTools để xem chi tiết."
+            "Vui lòng kiểm tra Network tab trong DevTools để xem chi tiết.",
+          { cause: error }
         );
       }
 

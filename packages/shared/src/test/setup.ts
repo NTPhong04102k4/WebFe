@@ -4,10 +4,7 @@
 // import khác để store đã có API sẵn lúc module được nạp.
 import "fake-indexeddb/auto";
 
-import matchers from "@testing-library/jest-dom/matchers";
-import { expect } from "vitest";
-
-expect.extend(matchers);
+import "@testing-library/jest-dom/vitest";
 
 // jsdom không cài đặt ResizeObserver, nhưng vài component của @ntphong04102k4/core-sdk
 // (Radix, @dnd-kit/dom trong DataTable) cần nó khi mount.

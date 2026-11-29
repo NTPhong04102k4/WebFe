@@ -21,7 +21,6 @@ import {
   Badge,
   formatDate,
   formatMoney,
-  getErrorMessage,
   PageHeader,
 } from "../workshopUi";
 

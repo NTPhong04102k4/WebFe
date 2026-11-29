@@ -9,6 +9,6 @@
     },
     "noUnusedLocals": true
   },
-  "include": ["src"],
+  "include": ["src", "../../packages/shared/src/test/setup.ts"],
   "exclude": ["node_modules", "dist"]
 }
