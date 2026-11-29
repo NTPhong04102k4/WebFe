@@ -15,43 +15,49 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      # yarn 1 dung ngay neu bien trong .npmrc chua dinh nghia, ke ca voi "yarn test".
-      # Gia tri gia cho cac step khong can tai package; step install ghi de bang secret.
       GITHUB_TOKEN: placeholder
+
     steps:
       - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: latest
 
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: yarn
+          cache: 'pnpm'
+
+      - name: Configure GitHub Packages auth
+        run: echo "//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}" >> ~/.npmrc
+        env:
+          # Dùng secrets.PACKAGES_TOKEN nếu core-sdk nằm ở repo khác (PAT có quyền read:packages)
+          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
         env:
-          # .npmrc doc ${GITHUB_TOKEN} de tai @ntphong04102k4/core-sdk tu GitHub Packages.
-          # Secret PACKAGES_TOKEN: PAT co quyen read:packages.
-          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: No console.log allowed
         run: |
-          if grep -rnE --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --exclude='logger.ts' 'console\.log'\
-              '^[^/]*\bconsole\.log\s*\(' apps/*/src packages/shared/src; then
+          if grep -rnE --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --exclude='logger.ts' \
+            '^[^/]*\bconsole\.log\s*\(' apps/*/src packages/shared/src; then
             echo "::error::console.log is not allowed. Remove it before merging."
             exit 1
           fi
 
       - name: ESLint
-        run: yarn eslint apps/*/src packages/shared/src --ext .ts,.tsx --max-warnings 0
-
+        run: pnpm exec eslint apps/*/src packages/shared/src --ext .ts,.tsx --max-warnings 0
       - name: Lint
-        run: yarn lint
+        run: pnpm -r --if-present lint
 
       - name: Type check
-        run: yarn typecheck
+        run: pnpm -r --if-present typecheck
 
       - name: Test
-        run: yarn test
+        run: pnpm -r --if-present test
 
       - name: Build
-        run: yarn build
+        run: pnpm -r --if-present build
