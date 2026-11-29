@@ -14,14 +14,14 @@
     "dev:web:local": "dotenv -e .env.local -e .env -- pnpm --filter @soldcars/web dev",
     "dev:all": "dotenv -- pnpm --parallel --filter @soldcars/admin --filter @soldcars/web dev",
     "build:web": "dotenv -- pnpm --filter @soldcars/web build",
-    "build:web:prod": "dotenv -e .env.prod -e .env -- pnpm --filter @soldcars/web build",
+    "build:web:prod": "dotenv -e .env.production -e .env -- pnpm --filter @soldcars/web build",
     "build:admin": "dotenv -- pnpm --filter @soldcars/admin build",
-    "build:admin:prod": "dotenv -e .env.prod -e .env -- pnpm --filter @soldcars/admin build",
+    "build:admin:prod": "dotenv -e .env.production -e .env -- pnpm --filter @soldcars/admin build",
     "build": "pnpm build:admin && pnpm build:web",
     "lint": "eslint \"apps/*/src/**/*.{ts,tsx}\" \"packages/shared/src/**/*.{ts,tsx}\"",
     "test": "pnpm --filter @soldcars/shared test && pnpm --filter @soldcars/admin test && pnpm --filter @soldcars/web test",
     "typecheck": "pnpm --filter @soldcars/shared typecheck && pnpm --filter @soldcars/web typecheck && pnpm --filter @soldcars/admin typecheck",
-    "deploy:admin": "dotenv -e .env.prod -e .env -- pnpm --filter @soldcars/admin build && firebase deploy --only hosting:soldcar-v2"
+    "deploy:admin": "dotenv -e .env.production -e .env -- pnpm --filter @soldcars/admin build && firebase deploy --only hosting:soldcar-v2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
