@@ -1,6 +1,5 @@
 import { Star } from "lucide-react";
-import { DataTable } from "@soldcars/shared/components/core";
-import { DateTimePicker } from "@/components/common/DateTimePicker";
+import { DataTable, DateTimePicker } from "@ntphong04102k4/core-sdk";
 import { useReviewsHandler } from "./useReviewsHandler";
 
 export default function AdminReviewsPage() {

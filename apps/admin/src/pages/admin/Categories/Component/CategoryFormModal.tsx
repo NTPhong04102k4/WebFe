@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Controller } from "react-hook-form";
 
-import { Checkbox, ComboTreeBox, type ComboTreeItem, Input, Modal } from "@soldcars/shared/components/core";
+import { Checkbox, Input, ComboTreeBox, type ComboTreeItem, Modal } from "@ntphong04102k4/core-sdk";
 import type { CategoryResponse } from "@soldcars/shared/shared/types/Reponse/category";
 import type { CategoryManagerState } from "../data";
 

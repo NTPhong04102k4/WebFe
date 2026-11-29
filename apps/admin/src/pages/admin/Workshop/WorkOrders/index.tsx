@@ -4,7 +4,6 @@ import { Plus, Star, Trash2, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { DataTable, Input, Modal } from "@/components/common";
 import { VehicleAutocomplete } from "../VehicleAutocomplete";
 import {
   useWorkOrderDetail,
@@ -19,7 +18,7 @@ import type {
   WorkOrderRequest,
   WorkOrderViewModel,
 } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify, Input, Modal, DataTable } from "@ntphong04102k4/core-sdk";
 import apiClient from "@soldcars/shared/services/api";
 
 import {

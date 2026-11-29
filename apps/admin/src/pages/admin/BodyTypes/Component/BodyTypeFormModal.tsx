@@ -1,6 +1,6 @@
 import { Controller, type UseFormReturn } from "react-hook-form";
 
-import { Input, Modal } from "@soldcars/shared/components/core";
+import { Input, Modal } from "@ntphong04102k4/core-sdk";
 
 import type { BodyTypeFormValues } from "../customHookModule/useBodyTypeManagement";
 import type { BodyCarReponse } from "@soldcars/shared/shared/types/Reponse/Car";

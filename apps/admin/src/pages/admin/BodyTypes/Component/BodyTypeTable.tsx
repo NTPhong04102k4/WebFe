@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 
-import { DataTable } from "@soldcars/shared/components/core";
+import { DataTable } from "@ntphong04102k4/core-sdk";
 import type { BodyCarReponse } from "@soldcars/shared/shared/types/Reponse/Car";
 
 type BodyTypeTableProps = {

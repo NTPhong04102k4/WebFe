@@ -14,6 +14,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # yarn 1 dung ngay neu bien trong .npmrc chua dinh nghia, ke ca voi "yarn test".
+      # Gia tri gia cho cac step khong can tai package; step install ghi de bang secret.
+      GITHUB_TOKEN: placeholder
     steps:
       - uses: actions/checkout@v4
 
@@ -24,6 +28,10 @@ jobs:
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
+        env:
+          # .npmrc doc ${GITHUB_TOKEN} de tai @ntphong04102k4/core-sdk tu GitHub Packages.
+          # Secret PACKAGES_TOKEN: PAT co quyen read:packages.
+          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
 
       - name: No console.log allowed
         run: |

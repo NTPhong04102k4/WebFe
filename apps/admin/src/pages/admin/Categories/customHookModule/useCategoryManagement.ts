@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { notify } from "@soldcars/shared/components/core";
+import { notify } from "@ntphong04102k4/core-sdk";
 import { useServiceCategoryList, useServiceCategoryMutations } from "@soldcars/shared/query/service-category/useServiceCategoryQueries";
 import type { CategoryResponse } from "@soldcars/shared/shared/types/Reponse/category";
 import type { CategoryRequestCreate } from "@soldcars/shared/shared/types/Request/Category";

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { Input } from "@soldcars/shared/components/core";
+import { Input } from "@ntphong04102k4/core-sdk";
 
 type AccessoryMediaFieldProps = {
   label: string;

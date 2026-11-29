@@ -4,7 +4,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import AdminLayout from "@/components/layout/AdminLayout";
 import AuthLayout from "@/components/layout/AuthLayout";
 import ProtectedRoute from "@/components/common/ProtectedRoute";
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
+import { LoadingSpinner } from "@ntphong04102k4/core-sdk";
 import { ENV } from "@soldcars/shared/config/environment";
 
 // ── Auth page ─────────────────────────────────────────────────────────────────

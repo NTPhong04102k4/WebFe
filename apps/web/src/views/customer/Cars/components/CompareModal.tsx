@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Modal } from "@soldcars/shared/components/core/Modal/Modal";
+import { Modal } from "@ntphong04102k4/core-sdk";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import type { CarResponseItem } from "@soldcars/shared/shared/types/Reponse/Car";
 import { getImageSrc } from "../carHelpers";

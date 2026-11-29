@@ -1,7 +1,6 @@
 import { RotateCcw, Search } from "lucide-react";
 
-import { Input } from "@/components/common";
-import { Select } from "@soldcars/shared/components/core/Select/Select";
+import { Input, Select } from "@ntphong04102k4/core-sdk";
 import type { LocationResponse } from "@soldcars/shared/shared/types/Reponse/Location";
 import { ActionButton } from "../../Workshop/workshopUi";
 import { locationIdOf, ROLE_OPTIONS, type LocationOption } from "../staffHelpers";

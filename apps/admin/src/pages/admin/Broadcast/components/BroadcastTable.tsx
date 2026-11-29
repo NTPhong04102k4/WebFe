@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Send, Pencil, Trash2, Users } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 
-import { DataTable } from "@soldcars/shared/components/core/Table/DataTable";
+import { DataTable } from "@ntphong04102k4/core-sdk";
 import type { BroadcastViewModel } from "@soldcars/shared/shared/types/Reponse/Broadcast";
 import { STATUS_BADGE, TARGET_LABEL, formatDt } from "../broadcastHelpers";
 

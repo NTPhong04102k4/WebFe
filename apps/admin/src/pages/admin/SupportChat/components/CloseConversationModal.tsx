@@ -1,4 +1,4 @@
-import { Modal } from "@soldcars/shared/components/core/Modal/Modal";
+import { Modal } from "@ntphong04102k4/core-sdk";
 import { Star } from "lucide-react";
 
 interface Props {

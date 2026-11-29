@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2, CheckSquare, Eye, Calculator } from "lucide-react";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 import {
   useFinancePayrolls,
   useFinancePayrollMutations,

@@ -1,4 +1,4 @@
-import { Modal } from '@soldcars/shared/components/core/Modal/Modal'
+import { Modal } from '@ntphong04102k4/core-sdk'
 import type { CarResponseItem } from '@soldcars/shared/shared/types/Reponse/Car'
 
 type Props = {

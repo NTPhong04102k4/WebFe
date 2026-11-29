@@ -1,4 +1,4 @@
-import { Input, Select } from "@soldcars/shared/components/core";
+import { Input, Select } from "@ntphong04102k4/core-sdk";
 
 import { LOCATION_TYPE_OPTIONS } from "../data";
 

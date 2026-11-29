@@ -5,13 +5,20 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
-import { WorkflowStepper } from "@soldcars/shared/components/common/WorkflowStepper";
+import {
+  WorkflowStepper,
+  notify,
+  EmptyState,
+  Select,
+  Input,
+  ComboTreeBox,
+  type ComboTreeItem,
+} from "@ntphong04102k4/core-sdk";
 import {
   APPOINTMENT_PROGRESS_STEPS,
   appointmentProgressCancelledLabel,
   appointmentProgressStepIndex,
 } from "@/common/utils/appointmentProgress";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import {
   useAppointments,
@@ -20,14 +27,9 @@ import {
 } from "@soldcars/shared/query/workshop/useWorkshopQueries";
 import { useServiceCatalog } from "@soldcars/shared/query/service-catalog/useServiceCatalogQueries";
 import { useLocation } from "@/shared/hooks/location";
-import { EmptyState } from "@soldcars/shared/components/core/Feedback/EmptyState";
 import { locationRouteFn } from "@soldcars/shared/services/api/functions/Location/Routes.Fn";
 import type { NearbyLocationResponse } from "@soldcars/shared/shared/types/Reponse/Location";
 import { Modal } from "@soldcars/shared/components/core/Modal";
-import { Select } from "@soldcars/shared/components/core/Select";
-import { Input } from "@soldcars/shared/components/core/Form";
-import { ComboTreeBox } from "@soldcars/shared/components/core/ComboTreeBox";
-import type { ComboTreeItem } from "@soldcars/shared/components/core/ComboTreeBox/ComboTreeBox";
 import { useCategoryList } from "@soldcars/shared/query/category/useCategoryQueries";
 import type { AppointmentServiceItem } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
 

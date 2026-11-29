@@ -1,6 +1,6 @@
 import type { UseFormReturn } from "react-hook-form";
 
-import { Input, Modal } from "@/components/common";
+import { Input, Modal } from "@ntphong04102k4/core-sdk";
 import type { StaffResponse } from "@soldcars/shared/services/api/functions/staff/staff.types";
 import { ActionButton } from "../../Workshop/workshopUi";
 import type { PasswordForm } from "../staffHelpers";

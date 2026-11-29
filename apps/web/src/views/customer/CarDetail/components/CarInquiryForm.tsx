@@ -4,7 +4,7 @@ import { Send } from "lucide-react";
 
 import { carRouteFn } from "@soldcars/shared/services/api/functions/Cars/Routes.Fn";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 
 export function CarInquiryForm({ carID }: { carID: number }) {
   const user = useAuthStore((s) => s.user);

@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify, EmptyState, Input, Modal, DataTable, SelectField } from "@ntphong04102k4/core-sdk";
 
-import { DataTable, EmptyState, Input, Modal, SelectField } from "@/components/common";
 import {
   useInsuranceCompanies,
   useInsuranceCompanyMutations,

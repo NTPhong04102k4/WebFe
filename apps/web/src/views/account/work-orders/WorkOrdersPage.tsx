@@ -3,9 +3,7 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 
-import { DataTable } from "@soldcars/shared/components/core/Table/DataTable";
-import { Select } from "@soldcars/shared/components/core/Select/Select";
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
+import { LoadingSpinner, Select, DataTable } from "@ntphong04102k4/core-sdk";
 import type { WorkOrderViewModel } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
 
 import { useWorkOrdersHandler } from "./useWorkOrdersHandler";

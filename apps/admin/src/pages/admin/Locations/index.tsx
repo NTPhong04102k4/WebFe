@@ -1,4 +1,4 @@
-import { EmptyState, Loading } from "@soldcars/shared/components/core";
+import { EmptyState, Loading } from "@ntphong04102k4/core-sdk";
 
 import { LocationTable } from "./Component/LocationTable";
 import { LocationToolbar } from "./Component/LocationToolbar";

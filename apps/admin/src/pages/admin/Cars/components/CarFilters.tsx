@@ -1,6 +1,4 @@
-import { Input } from '@soldcars/shared/components/core/Form/Input'
-import { Select } from '@soldcars/shared/components/core/Select/Select'
-import type { SelectOption } from '@soldcars/shared/components/core/Select/Select'
+import { Input, Select, type SelectOption } from '@ntphong04102k4/core-sdk'
 
 const STATUS_CHIPS = [
   { code: 'AVAILABLE', label: 'Còn hàng',  active: 'bg-green-600 text-white border-green-600',   inactive: 'border-green-200 text-green-700 hover:bg-green-50'   },

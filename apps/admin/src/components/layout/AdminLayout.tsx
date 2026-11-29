@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { useAuthStore } from '@soldcars/shared/stores/authStore'
 import { resolveAppTheme, useUiPreferenceStore } from '@soldcars/shared/stores/uiStore'
-import { notify } from "@soldcars/shared/components/core/Feedback/toast"
+import { notify } from "@ntphong04102k4/core-sdk"
 import api from '@soldcars/shared/services/api/axiosInstance'
 
 interface NavChildItem {

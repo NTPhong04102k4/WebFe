@@ -19,8 +19,7 @@ import {
   useInvoicePdf,
   useCheckPayment,
 } from "@soldcars/shared/query/order/useOrderQueries";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
-import { Loading } from "@soldcars/shared/components/core";
+import { notify, Loading } from "@ntphong04102k4/core-sdk";
 import type { CheckPaymentResult } from "@soldcars/shared/services/api/functions/orders/order.api";
 import { UpdateStatusModal } from "./modals/UpdateStatusModal";
 import { RecordCashModal } from "./modals/RecordCashModal";

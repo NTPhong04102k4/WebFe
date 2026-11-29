@@ -3,10 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { UserCog } from "lucide-react";
 
-import { DataTable } from "@soldcars/shared/components/core/Table/DataTable";
-import { Select } from "@soldcars/shared/components/core/Select/Select";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify, Select, type SelectOption, DataTable } from "@ntphong04102k4/core-sdk";
 import { formatDateTime } from "@/common/utils/formatDate";
 import { carInquiryRouteFn } from "@soldcars/shared/services/api/functions/CarInquiry/Routes.Fn";
 import type { CarInquiryViewModel } from "@soldcars/shared/shared/types/Reponse/CarInquiry";

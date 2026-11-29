@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff, ShieldCheck } from 'lucide-react'
-import { notify } from "@soldcars/shared/components/core/Feedback/toast"
+import { notify } from "@ntphong04102k4/core-sdk"
 import { useAuthQuery } from '@soldcars/shared/query/auth/useAuthQuery'
 import { extractError } from '@soldcars/shared/common/utils/errorMessage'
 import { canAccessStaffBackend } from '@soldcars/shared/common/utils/roles'

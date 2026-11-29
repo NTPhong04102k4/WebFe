@@ -1,4 +1,4 @@
-import { EmptyState, Loading } from "@soldcars/shared/components/core";
+import { EmptyState, Loading } from "@ntphong04102k4/core-sdk";
 
 import { BrandFormModal } from "./Component/BrandFormModal";
 import { BrandTable } from "./Component/BrandTable";

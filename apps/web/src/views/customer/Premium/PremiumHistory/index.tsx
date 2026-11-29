@@ -7,7 +7,7 @@ import { X } from "lucide-react";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import { useMySubscriptionHistory } from "@soldcars/shared/query/premium/usePremiumQueries";
 import { usePremiumMutations } from "@soldcars/shared/query/premium/usePremiumQueries";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 import { getPremiumErrorMessage } from "@soldcars/shared/services/api/functions/premium/premium.types";
 import type {
   SubscriptionHistoryItem,

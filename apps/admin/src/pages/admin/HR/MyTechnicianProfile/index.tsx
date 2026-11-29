@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
-import { EmptyState, LoadingSpinner } from "@/components/common";
-import { MultiCombobox } from "@soldcars/shared/components/core/MultiCombobox/MultiCombobox";
+import { notify, EmptyState, LoadingSpinner, MultiCombobox } from "@ntphong04102k4/core-sdk";
 import { useHrTechnicianMutations, useMyTechnician } from "@soldcars/shared/query/hr/useHrQueries";
 
 function parseCertifications(json?: string | null): string[] {

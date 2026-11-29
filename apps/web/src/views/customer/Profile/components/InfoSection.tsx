@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Input } from "@soldcars/shared/components/core";
-import { Select } from "@soldcars/shared/components/core";
+import { Input, Select } from "@ntphong04102k4/core-sdk";
 import {
   profileEditSchema,
   type ProfileEditValues,

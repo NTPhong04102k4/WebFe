@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 
-import { DataTable } from "@/components/common";
+import { DataTable } from "@ntphong04102k4/core-sdk";
 import type { UserProfile } from "@soldcars/shared/shared/types/Reponse/auth/user";
 
 type UserTableProps = {

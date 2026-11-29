@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import AppRouter from "@/router";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import { useAuthBootstrap } from "@soldcars/shared/hooks/useAuthBootstrap";
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
+import { LoadingSpinner } from "@ntphong04102k4/core-sdk";
 
 export default function App() {
   const navigate = useNavigate();

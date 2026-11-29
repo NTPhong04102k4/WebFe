@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Mail, ArrowLeft } from 'lucide-react'
-import { notify } from "@soldcars/shared/components/core/Feedback/toast"
+import { notify } from "@ntphong04102k4/core-sdk"
 import { useAuthQuery } from '@soldcars/shared/query/auth/useAuthQuery'
 
 export default function ForgotPasswordPage() {

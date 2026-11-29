@@ -11,7 +11,7 @@ import { useAuthRevalidateSeededQueries } from "@/hooks/useAuthRevalidateSeededQ
 import { useCart } from "@/hooks/useCart";
 import { useHydrated } from "@/hooks/useHydrated";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
-import { SelectField } from "@soldcars/shared/shared/components/Form/SelectField";
+import { SelectField } from "@ntphong04102k4/core-sdk";
 
 export interface AccessoriesInitialFilters {
   page?: number;

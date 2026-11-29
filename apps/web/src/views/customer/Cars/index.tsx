@@ -17,7 +17,7 @@ import type { CarResponse, CarResponseItem } from "@soldcars/shared/shared/types
 import { useBrandCarList } from "@soldcars/shared/query/brand-car/useBrandCarQueries";
 import { useBodyTypeList } from "@soldcars/shared/query/body-type/useBodyTypeQueries";
 import { useCarStatusList } from "@soldcars/shared/query/car/useCarQueries";
-import { Loading } from "@soldcars/shared/components/core/Feedback/Loading";
+import { Loading } from "@ntphong04102k4/core-sdk";
 import PremiumGateModal from "@/views/customer/Premium/components/PremiumGateModal";
 import { getImageSrc } from "./carHelpers";
 import { CompareModal } from "./components/CompareModal";

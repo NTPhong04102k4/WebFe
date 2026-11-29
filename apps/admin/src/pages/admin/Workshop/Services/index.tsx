@@ -3,7 +3,6 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Plus, Search } from "lucide-react";
 import { useForm } from "react-hook-form";
 
-import { DataTable, Input, Modal } from "@/components/common";
 import { useServiceCategoryList } from "@soldcars/shared/query/service-category/useServiceCategoryQueries";
 import {
   useServiceCatalog,
@@ -14,7 +13,7 @@ import type {
   ServiceCatalogRequest,
   ServiceCatalogViewModel,
 } from "@soldcars/shared/services/api/functions/serviceCatalog/serviceCatalog.types";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify, Input, Modal, DataTable } from "@ntphong04102k4/core-sdk";
 
 import {
   ActionButton,

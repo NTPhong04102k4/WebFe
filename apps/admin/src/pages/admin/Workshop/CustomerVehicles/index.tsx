@@ -4,7 +4,6 @@ import { Plus, Search } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useQuery } from "@tanstack/react-query";
 
-import { DataTable, Input, Modal } from "@/components/common";
 import {
   useCustomerVehicles,
   useMaintenanceHistory,
@@ -15,7 +14,7 @@ import type {
   CustomerVehicleRequest,
   CustomerVehicleViewModel,
 } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify, Input, Modal, DataTable } from "@ntphong04102k4/core-sdk";
 
 import {
   ActionButton,

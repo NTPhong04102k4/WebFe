@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { X } from "lucide-react";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify, EmptyState, Input, DataTable, SelectField } from "@ntphong04102k4/core-sdk";
 
-import { DataTable, EmptyState, Input, Modal, SelectField } from "@/components/common";
+import { Modal } from "@soldcars/shared/components/core/Modal";
 import { CustomerPickerModal } from "@/components/common/CustomerPickerModal";
 import { StaffPickerModal } from "@/components/common/StaffPickerModal";
 import {

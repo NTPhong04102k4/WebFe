@@ -9,10 +9,8 @@ import { expect } from "vitest";
 
 expect.extend(matchers);
 
-// jsdom không cài đặt ResizeObserver, nhưng @dnd-kit/dom (dùng trong
-// components/core/Table/DataTable.tsx) gọi nó ngay lúc import module.
-// Thiếu polyfill này thì mọi test import DataTable — kể cả gián tiếp qua App —
-// sẽ fail ở bước collect với "ResizeObserver is not defined".
+// jsdom không cài đặt ResizeObserver, nhưng vài component của @ntphong04102k4/core-sdk
+// (Radix, @dnd-kit/dom trong DataTable) cần nó khi mount.
 class ResizeObserverStub implements ResizeObserver {
   observe(): void {}
   unobserve(): void {}

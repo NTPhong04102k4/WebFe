@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useBroadcastList, useBroadcastMutations } from "@soldcars/shared/query/broadcast/useBroadcastQueries";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 import type { BroadcastViewModel } from "@soldcars/shared/shared/types/Reponse/Broadcast";
 import type { BroadcastQueryRequest, BroadcastRequest } from "@soldcars/shared/shared/types/Request/Broadcast";
 

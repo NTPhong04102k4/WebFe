@@ -12,8 +12,7 @@ import type {
   CustomerVehicleViewModel,
 } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
+import { notify, type SelectOption } from "@ntphong04102k4/core-sdk";
 
 export type FormValues = {
   vin: string;

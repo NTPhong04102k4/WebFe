@@ -1,8 +1,5 @@
 import { User } from "lucide-react";
-import { FlatList } from "@soldcars/shared/shared/components/FlatList";
-import { Input } from "@soldcars/shared/components/core/Form/Input";
-import EmptyState from "@soldcars/shared/components/common/EmptyState";
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
+import { EmptyState, LoadingSpinner, Input, FlatList } from "@ntphong04102k4/core-sdk";
 import type { ConversationViewModel, StaffView } from "@soldcars/shared/services/api/functions/chat/chat.api";
 import { VIEW_TABS, getCustomerDisplayName } from "../supportChatHelpers";
 

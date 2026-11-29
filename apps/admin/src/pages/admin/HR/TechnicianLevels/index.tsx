@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify, EmptyState, Input, Modal, DataTable } from "@ntphong04102k4/core-sdk";
 
-import { DataTable, EmptyState, Input, Modal } from "@/components/common";
 import {
   useHrTechnicianLevelMutations,
   useHrTechnicianLevels,

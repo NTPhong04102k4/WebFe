@@ -15,8 +15,7 @@ import {
   Bluetooth,
 } from "lucide-react";
 
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { LoadingSpinner, notify } from "@ntphong04102k4/core-sdk";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import { useCarDetail, useCarTechSpec } from "@soldcars/shared/query/car/useCarQueries";
 import { carKeys } from "@soldcars/shared/query/car/keys";

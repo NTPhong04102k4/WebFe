@@ -1,7 +1,6 @@
 "use client";
 
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
-import EmptyState from "@soldcars/shared/components/common/EmptyState";
+import { LoadingSpinner, EmptyState } from "@ntphong04102k4/core-sdk";
 
 import { useGarageHandler } from "./useGarageHandler";
 import { VehicleForm } from "./components/VehicleForm";

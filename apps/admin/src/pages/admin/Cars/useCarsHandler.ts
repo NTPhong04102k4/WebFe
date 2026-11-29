@@ -5,14 +5,13 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify, type SelectOption } from "@ntphong04102k4/core-sdk";
 import { carRouteFn } from "@soldcars/shared/services/api/functions/Cars/Routes.Fn";
 import { useBrandCarList } from "@soldcars/shared/query/brand-car/useBrandCarQueries";
 import { useBodyTypeList } from "@soldcars/shared/query/body-type/useBodyTypeQueries";
 import { useCarStatusList } from "@soldcars/shared/query/car/useCarQueries";
 import { useLocationList } from "@soldcars/shared/query/location/useLocationQueries";
 import type { CarResponse, CarResponseItem } from "@soldcars/shared/shared/types/Reponse/Car";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
 
 const PAGE_SIZE = 10;
 

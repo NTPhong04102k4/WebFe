@@ -5,7 +5,7 @@ import {
   useAllCarReviews,
   useServiceReviews,
 } from "@soldcars/shared/query/review/useReviewQueries";
-import type { DateTimeRangeValue } from "@/components/common/DateTimePicker";
+import type { DateTimeRangeValue } from "@ntphong04102k4/core-sdk";
 
 const PAGE_SIZE = 20;
 

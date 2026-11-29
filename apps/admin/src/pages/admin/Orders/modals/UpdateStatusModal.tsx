@@ -1,8 +1,5 @@
 import { useState } from "react";
-import { Modal } from "@soldcars/shared/components/core/Modal/Modal";
-import { Select } from "@soldcars/shared/components/core/Select/Select";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify, Select, type SelectOption, Modal } from "@ntphong04102k4/core-sdk";
 import { useUpdateOrderStatus } from "@soldcars/shared/query/order/useOrderQueries";
 
 const ORDER_STATUSES = ["Pending", "Processing", "Completed", "Cancelled"] as const;

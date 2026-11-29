@@ -5,7 +5,7 @@ import { Star } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 
 import { carRouteFn } from "@soldcars/shared/services/api/functions/Cars/Routes.Fn";
 import {

@@ -4,9 +4,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 
 import { useAdminSubscriptions } from "@soldcars/shared/query/premium/usePremiumQueries";
 import type { AdminSubscription, AdminSubscriptionsQuery } from "@soldcars/shared/services/api/functions/premium/premium.types";
-import { Select } from "@soldcars/shared/components/core/Select/Select";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
-import { DataTable } from "@soldcars/shared/components/core/Table/DataTable";
+import { Select, type SelectOption, DataTable } from "@ntphong04102k4/core-sdk";
 
 const PAGE_SIZE = 20;
 

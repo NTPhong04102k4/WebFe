@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Edit, Trash2 } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 
-import { DataTable, HoverInfo } from "@soldcars/shared/components/core";
+import { HoverInfo, DataTable } from "@ntphong04102k4/core-sdk";
 import type { AccessoriesListItem } from "@soldcars/shared/shared/types/Reponse/accessories/accessory";
 
 type AccessoryTableProps = {

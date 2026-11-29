@@ -6,7 +6,7 @@ import {
   useWorkOrderDetail,
   useWorkOrders,
 } from "@soldcars/shared/query/workshop/useWorkshopQueries";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
+import type { SelectOption } from "@ntphong04102k4/core-sdk";
 import type { WorkOrderViewModel } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
 
 export type WorkOrdersHandlerReturn = {

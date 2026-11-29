@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Info } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 
-import { DataTable, HoverInfo } from "@soldcars/shared/components/core";
+import { HoverInfo, DataTable } from "@ntphong04102k4/core-sdk";
 import type { LocationResponse } from "@soldcars/shared/shared/types/Reponse/Location";
 
 type LocationTableProps = {

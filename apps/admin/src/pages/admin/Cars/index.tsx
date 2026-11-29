@@ -1,4 +1,4 @@
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
+import { LoadingSpinner } from "@ntphong04102k4/core-sdk";
 import { CarStatsPanel } from "./CarStatsPanel";
 import { useCarsHandler } from "./useCarsHandler";
 import { CarFilters } from "./components/CarFilters";

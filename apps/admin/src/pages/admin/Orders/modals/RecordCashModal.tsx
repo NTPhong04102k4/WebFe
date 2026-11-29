@@ -1,7 +1,5 @@
 import { useState } from "react";
-import { Modal } from "@soldcars/shared/components/core/Modal/Modal";
-import { Input } from "@soldcars/shared/components/core/Form/Input";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify, Input, Modal } from "@ntphong04102k4/core-sdk";
 import { useRecordCash } from "@soldcars/shared/query/order/useOrderQueries";
 
 type Props = {

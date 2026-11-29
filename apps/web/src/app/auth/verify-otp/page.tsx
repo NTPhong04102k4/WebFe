@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
+import { LoadingSpinner } from "@ntphong04102k4/core-sdk";
 import VerifyOtpPage from "@/views/auth/VerifyOtp";
 
 export default function Page() {

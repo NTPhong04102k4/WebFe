@@ -1,6 +1,6 @@
 import type { UseFormReturn } from "react-hook-form";
 
-import { Input, Modal } from "@/components/common";
+import { Input, Modal } from "@ntphong04102k4/core-sdk";
 import { ActionButton } from "../../Workshop/workshopUi";
 import type { RecoveryForm } from "../staffHelpers";
 

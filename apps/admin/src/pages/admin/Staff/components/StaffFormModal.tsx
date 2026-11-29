@@ -1,8 +1,6 @@
 import type { UseFormReturn } from "react-hook-form";
 
-import { Input, Modal } from "@/components/common";
-import { Select } from "@soldcars/shared/components/core/Select/Select";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
+import { Input, Select, type SelectOption, Modal } from "@ntphong04102k4/core-sdk";
 import type { StaffResponse } from "@soldcars/shared/services/api/functions/staff/staff.types";
 import type { LocationResponse } from "@soldcars/shared/shared/types/Reponse/Location";
 import { ActionButton } from "../../Workshop/workshopUi";

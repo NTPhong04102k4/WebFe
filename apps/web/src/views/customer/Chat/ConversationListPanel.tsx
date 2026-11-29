@@ -1,5 +1,5 @@
 import { MessageSquare } from "lucide-react";
-import { FlatList } from "@soldcars/shared/shared/components/FlatList";
+import { FlatList } from "@ntphong04102k4/core-sdk";
 import type { ConversationViewModel } from "@soldcars/shared/services/api/functions/chat/chat.api";
 
 interface ConversationListPanelProps {

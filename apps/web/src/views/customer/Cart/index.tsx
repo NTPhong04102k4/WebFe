@@ -3,9 +3,7 @@
 import Link from "next/link";
 
 import PremiumGateModal from "@/views/customer/Premium/components/PremiumGateModal";
-import { Checkbox } from "@soldcars/shared/components/core/Form/Checkbox";
-import EmptyState from "@soldcars/shared/components/common/EmptyState";
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
+import { EmptyState, LoadingSpinner, Checkbox } from "@ntphong04102k4/core-sdk";
 
 import { useCartHandler } from "./useCartHandler";
 import CartItemCard from "./components/CartItemCard";

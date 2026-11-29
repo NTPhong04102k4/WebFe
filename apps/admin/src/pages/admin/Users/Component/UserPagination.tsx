@@ -1,4 +1,4 @@
-import { Select } from "@soldcars/shared/components/core/Select/Select";
+import { Select } from "@ntphong04102k4/core-sdk";
 import type { PagedUsersResponse } from "@soldcars/shared/shared/types/Reponse/auth/user";
 
 const PAGE_SIZE_OPTIONS = [

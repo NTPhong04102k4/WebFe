@@ -1,7 +1,6 @@
 import { Bell, Plus, RefreshCw } from "lucide-react";
 
-import { Select } from "@soldcars/shared/components/core/Select/Select";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
+import { Select, type SelectOption } from "@ntphong04102k4/core-sdk";
 
 import { useBroadcastHandler } from "./useBroadcastHandler";
 import { BroadcastFormModal } from "./components/BroadcastFormModal";

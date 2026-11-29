@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
 
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 import { useLocationList } from "@soldcars/shared/query/location/useLocationQueries";
 import {
   useStaffList,

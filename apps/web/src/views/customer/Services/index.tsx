@@ -4,10 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
-import { Input } from "@soldcars/shared/components/core/Form/Input";
-import { Select } from "@soldcars/shared/components/core/Select/Select";
-import { Loading } from "@soldcars/shared/components/core/Feedback/Loading";
-import { EmptyState } from "@soldcars/shared/components/core/Feedback/EmptyState";
+import { Loading, EmptyState, Input, Select } from "@ntphong04102k4/core-sdk";
 import { useServiceCatalog } from "@soldcars/shared/query/service-catalog/useServiceCatalogQueries";
 import { useServiceCategoryList } from "@soldcars/shared/query/service-category/useServiceCategoryQueries";
 

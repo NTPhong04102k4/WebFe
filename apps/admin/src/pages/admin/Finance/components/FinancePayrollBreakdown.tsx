@@ -1,4 +1,4 @@
-import { Loading } from "@soldcars/shared/components/core";
+import { Loading } from "@ntphong04102k4/core-sdk";
 import { fmt } from "../financeHelpers";
 
 type Payroll = {

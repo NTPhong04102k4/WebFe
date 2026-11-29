@@ -1,4 +1,4 @@
-import { EmptyState } from "@/components/common";
+import { EmptyState } from "@ntphong04102k4/core-sdk";
 
 import { UserDetailModal } from "./Component/UserDetailModal";
 import { UserPagination } from "./Component/UserPagination";

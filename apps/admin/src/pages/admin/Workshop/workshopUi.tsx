@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MoreVertical } from "lucide-react";
 
-export { WorkflowStepper } from "@soldcars/shared/components/common/WorkflowStepper";
+export { WorkflowStepper } from "@ntphong04102k4/core-sdk";
 
 export function formatDate(value?: string | null) {
   if (!value) return "-";

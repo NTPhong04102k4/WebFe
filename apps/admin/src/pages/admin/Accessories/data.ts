@@ -1,6 +1,6 @@
 import type { UseFormReturn } from "react-hook-form";
 
-import type { MultiComboboxOption } from "@soldcars/shared/components/core";
+import type { MultiComboboxOption } from "@ntphong04102k4/core-sdk";
 import type {
   AccessoriesListItem,
   AccessoryDetailResponse,

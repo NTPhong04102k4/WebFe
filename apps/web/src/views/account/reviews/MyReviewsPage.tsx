@@ -9,9 +9,7 @@ import {
   useMyServiceReviews,
   useReviewMutations,
 } from "@soldcars/shared/query/review/useReviewQueries";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
-import EmptyState from "@soldcars/shared/components/common/EmptyState";
+import { notify, LoadingSpinner, EmptyState } from "@ntphong04102k4/core-sdk";
 
 import shell from "../account-shell.module.scss";
 

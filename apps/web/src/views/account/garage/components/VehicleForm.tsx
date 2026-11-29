@@ -1,8 +1,6 @@
 import type { UseFormReturn } from "react-hook-form";
 
-import { Input } from "@soldcars/shared/components/core/Form/Input";
-import { Select } from "@soldcars/shared/components/core/Select/Select";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
+import { Input, Select, type SelectOption } from "@ntphong04102k4/core-sdk";
 import type { FormValues } from "../useGarageHandler";
 import shell from "../../account-shell.module.scss";
 

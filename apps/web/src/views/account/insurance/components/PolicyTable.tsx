@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import type { ColumnDef } from "@tanstack/react-table";
 
-import { DataTable } from "@soldcars/shared/components/core/Table/DataTable";
+import { DataTable } from "@ntphong04102k4/core-sdk";
 import type { InsurancePolicyViewModel } from "@soldcars/shared/services/api/functions/insurance/insurance.types";
 import shell from "../../account-shell.module.scss";
 

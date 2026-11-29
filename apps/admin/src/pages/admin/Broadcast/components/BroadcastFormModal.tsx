@@ -2,10 +2,8 @@ import { useState } from "react";
 import { Users, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 
-import { Modal } from "@soldcars/shared/components/core/Modal/Modal";
-import { Input } from "@soldcars/shared/components/core/Form/Input";
-import { Select } from "@soldcars/shared/components/core/Select/Select";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
+import { Modal } from "@soldcars/shared/components/core/Modal";
+import { Input, Select, type SelectOption } from "@ntphong04102k4/core-sdk";
 import { StaffPickerModal } from "@/components/common/StaffPickerModal";
 import type { BroadcastViewModel } from "@soldcars/shared/shared/types/Reponse/Broadcast";
 import type { BroadcastRequest } from "@soldcars/shared/shared/types/Request/Broadcast";

@@ -3,8 +3,7 @@ import {
   Send, MessageSquare, Search, CheckCircle, AlertCircle, UserPlus,
   Lock, Pin, X, ChevronUp, ChevronDown, ArrowDown, Info, Star,
 } from "lucide-react";
-import { Input } from "@soldcars/shared/components/core/Form/Input";
-import EmptyState from "@soldcars/shared/components/common/EmptyState";
+import { EmptyState, Input } from "@ntphong04102k4/core-sdk";
 import type { ConversationViewModel, MessageViewModel } from "@soldcars/shared/services/api/functions/chat/chat.api";
 import { getCustomerDisplayName } from "../supportChatHelpers";
 

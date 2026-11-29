@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 import { aiApi } from "@soldcars/shared/services/api/functions/ai/ai.api";
 import type { ChatMessage, AiIntent, AiMetadata, BookingPromptMetadata } from "@soldcars/shared/services/api/functions/ai/ai.api";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";

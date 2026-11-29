@@ -1,4 +1,4 @@
-import { Modal } from "@/components/common";
+import { Modal } from "@ntphong04102k4/core-sdk";
 import type { StaffResponse } from "@soldcars/shared/services/api/functions/staff/staff.types";
 import { ActionButton } from "../../Workshop/workshopUi";
 

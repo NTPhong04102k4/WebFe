@@ -1,8 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { DataTable } from "@soldcars/shared/components/core";
-import { Select } from "@soldcars/shared/components/core/Select/Select";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
+import { Select, type SelectOption, DataTable } from "@ntphong04102k4/core-sdk";
 import { usePremiumPlans, useAdminSubscriptions } from "@soldcars/shared/query/premium/usePremiumQueries";
 import type { AdminSubscription } from "@soldcars/shared/services/api/functions/premium/premium.types";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";

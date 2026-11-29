@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
+import { LoadingSpinner } from "@ntphong04102k4/core-sdk";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import { useAccessoryDetail } from "@soldcars/shared/query/accessory/useAccessoryQueries";
 import { accessoryKeys } from "@soldcars/shared/query/accessory/keys";

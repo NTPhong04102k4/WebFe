@@ -9,7 +9,7 @@ import { API } from "./endpoints";
 import { logger } from "@soldcars/shared/common/utils/logger";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import { isTokenExpired } from "@soldcars/shared/services/decode";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 import { registerAuthHeaderCleanup } from "@soldcars/shared/services/api/authSession";
 import { refreshAccessToken } from "@soldcars/shared/services/api/tokenRefresh";
 

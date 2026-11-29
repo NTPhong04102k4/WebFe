@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { KeyRound, Lock, Plus, ShieldCheck, Trash2, Unlock } from "lucide-react";
 
-import { DataTable } from "@/components/common";
+import { DataTable } from "@ntphong04102k4/core-sdk";
 import type { StaffResponse } from "@soldcars/shared/services/api/functions/staff/staff.types";
 import {
   ActionButton,

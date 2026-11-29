@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { KeyRound, Eye, EyeOff, ArrowLeft } from 'lucide-react'
-import { notify } from "@soldcars/shared/components/core/Feedback/toast"
+import { notify } from "@ntphong04102k4/core-sdk"
 import { useAuthQuery } from '@soldcars/shared/query/auth/useAuthQuery'
 
 const schema = z

@@ -1,4 +1,4 @@
-import { EmptyState, Loading, Modal } from "@soldcars/shared/components/core";
+import { EmptyState, Loading, Modal } from "@ntphong04102k4/core-sdk";
 
 import { AccessoryFormModal } from "./Component/AccessoryFormModal";
 import { AccessoryPagination } from "./Component/AccessoryPagination";

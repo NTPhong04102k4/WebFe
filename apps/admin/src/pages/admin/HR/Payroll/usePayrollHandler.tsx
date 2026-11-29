@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 import { usePayrolls, usePayrollMutations } from "@soldcars/shared/query/hr/useHrQueries";
 import type { PayrollRequest, PayrollViewModel } from "@soldcars/shared/services/api/functions/hr/hr.types";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";

@@ -1,7 +1,5 @@
 import { ShoppingBag, Search, Download, RefreshCw } from "lucide-react";
-import { DataTable, Input } from "@/components/common";
-import { Select } from "@soldcars/shared/components/core/Select/Select";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
+import { Input, Select, type SelectOption, DataTable } from "@ntphong04102k4/core-sdk";
 
 import { OrderDetailPanel } from "./OrderDetailPanel";
 import { useOrdersHandler, monthStart, monthEnd, ORDER_STATUS_LABELS } from "./useOrdersHandler";

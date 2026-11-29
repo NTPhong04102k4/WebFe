@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
 import { createAppQueryClient } from "@soldcars/shared/query/queryClient";
 import { accessoryKeys } from "@soldcars/shared/query/accessory/keys";
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
+import { LoadingSpinner } from "@ntphong04102k4/core-sdk";
 import { fetchServerAccessories } from "@/lib/server/accessories";
 import CustomerAccessoriesPage from "@/views/customer/Accessories";
 

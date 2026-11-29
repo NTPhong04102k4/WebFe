@@ -1,6 +1,6 @@
 import { Controller } from "react-hook-form";
 
-import { Input, Modal, MultiCombobox, Select } from "@soldcars/shared/components/core";
+import { Input, Select, Modal, MultiCombobox } from "@ntphong04102k4/core-sdk";
 import type { AccessoryManagerState } from "../data";
 import { AccessoryMediaField } from "./AccessoryMediaField";
 

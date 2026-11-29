@@ -1,6 +1,6 @@
 import { FormEvent, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 import { workshopApi } from "@soldcars/shared/services/api/functions/workshop/workshop.api";
 import type { BookingPromptMetadata } from "@soldcars/shared/services/api/functions/ai/ai.api";
 

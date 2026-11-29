@@ -7,7 +7,7 @@ import {
 } from "@microsoft/signalr";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 import { ENV } from "@soldcars/shared/config/environment";
 
 const HUB_URL = `${ENV.API_URL ?? "https://web-7012.onrender.com"}/chathub`;

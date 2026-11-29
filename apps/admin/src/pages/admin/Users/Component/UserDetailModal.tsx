@@ -1,4 +1,4 @@
-import { Modal } from "@/components/common";
+import { Modal } from "@ntphong04102k4/core-sdk";
 import type { UserProfile } from "@soldcars/shared/shared/types/Reponse/auth/user";
 
 type UserDetailModalProps = {

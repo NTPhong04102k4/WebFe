@@ -1,6 +1,11 @@
 import { Plus } from "lucide-react";
 
-import { HoverInfo, MultiCombobox, type MultiComboboxOption, Select } from "@soldcars/shared/components/core";
+import {
+  Select,
+  HoverInfo,
+  MultiCombobox,
+  type MultiComboboxOption,
+} from "@ntphong04102k4/core-sdk";
 import { ACCESSORY_SORT_OPTIONS } from "../data";
 
 type AccessoryToolbarProps = {

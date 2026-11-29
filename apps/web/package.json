@@ -12,15 +12,15 @@
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
     "@next/env": "^14.2.25",
+    "@ntphong04102k4/core-sdk": "^1.0.3",
     "@soldcars/shared": "0.1.0",
     "@tanstack/react-query": "^5.90.7",
     "@tanstack/react-table": "^8.21.3",
     "axios": "^1.7.7",
-    "clsx": "^2.1.1",
     "dayjs": "^1.11.20",
     "firebase": "^12.14.0",
     "jwt-decode": "^4.0.0",
-    "lucide-react": "^0.453.0",
+    "lucide-react": "^1.83.0",
     "next": "^14.2.25",
     "react": "18.3.1",
     "react-dom": "18.3.1",
@@ -29,5 +29,8 @@
     "sass": "^1.99.0",
     "zod": "^4.3.6",
     "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.11"
   }
 }

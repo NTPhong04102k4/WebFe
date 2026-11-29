@@ -10,7 +10,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { FlatList } from "@soldcars/shared/shared/components/FlatList";
+import { FlatList } from "@ntphong04102k4/core-sdk";
 import type { MessageViewModel } from "@soldcars/shared/services/api/functions/chat/chat.api";
 import { MessageBubble } from "./MessageBubble";
 

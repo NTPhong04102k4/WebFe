@@ -5,9 +5,7 @@ import {
   useServiceReviewByWorkOrder,
   useReviewMutations,
 } from "@soldcars/shared/query/review/useReviewQueries";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
-import { Checkbox } from "@soldcars/shared/components/core/Form/Checkbox";
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
+import { notify, LoadingSpinner, Checkbox } from "@ntphong04102k4/core-sdk";
 
 import { StarPicker } from "./StarPicker";
 import shell from "../../account-shell.module.scss";

@@ -3,10 +3,6 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Plus, RefreshCw, X, ClipboardCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 
-import { DataTable } from "@soldcars/shared/components/core/Table/DataTable";
-import { Input } from "@soldcars/shared/components/core/Form/Input";
-import { Select } from "@soldcars/shared/components/core/Select/Select";
-import { Modal } from "@soldcars/shared/components/core/Modal/Modal";
 import {
   useAppointmentDetail,
   useAppointments,
@@ -21,7 +17,7 @@ import type {
   AppointmentRequest,
   AppointmentViewModel,
 } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify, Input, Select, Modal, DataTable } from "@ntphong04102k4/core-sdk";
 import { useLocationList } from "@soldcars/shared/query/location/useLocationQueries";
 import { VehicleAutocomplete } from "../VehicleAutocomplete";
 

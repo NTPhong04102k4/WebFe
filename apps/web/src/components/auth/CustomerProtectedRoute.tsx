@@ -8,7 +8,7 @@ import {
   getUserRoles,
 } from "@soldcars/shared/common/utils/roles";
 import { getRolesFromToken, isTokenExpired } from "@soldcars/shared/services/decode";
-import LoadingSpinner from "@soldcars/shared/components/common/LoadingSpinner";
+import { LoadingSpinner } from "@ntphong04102k4/core-sdk";
 import { useAuthBootstrapReady } from "@/components/providers/WebProviders";
 import { useHydrated } from "@/hooks/useHydrated";
 import {

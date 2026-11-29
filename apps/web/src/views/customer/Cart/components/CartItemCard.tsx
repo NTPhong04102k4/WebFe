@@ -1,4 +1,4 @@
-import { Checkbox } from "@soldcars/shared/components/core/Form/Checkbox";
+import { Checkbox } from "@ntphong04102k4/core-sdk";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import type { DisplayItem } from "../cartHelpers";
 

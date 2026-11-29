@@ -8,7 +8,7 @@ import {
   useUpdateProfile,
   type ProfileEditValues,
 } from "@soldcars/shared/query/user/useProfileQuery";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 
 import { AvatarSection } from "./components/AvatarSection";
 import { InfoSection } from "./components/InfoSection";

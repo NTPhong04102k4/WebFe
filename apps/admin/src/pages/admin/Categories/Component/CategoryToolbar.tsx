@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 
-import { HoverInfo, Input } from "@soldcars/shared/components/core";
+import { Input, HoverInfo } from "@ntphong04102k4/core-sdk";
 
 type CategoryToolbarProps = {
   isSyncing: boolean;

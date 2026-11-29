@@ -1,5 +1,5 @@
 import { TrendingUp, CalendarRange, RotateCcw } from "lucide-react";
-import { Input } from "@soldcars/shared/components/core/Form/Input";
+import { Input } from "@ntphong04102k4/core-sdk";
 
 import { RevenueChart } from "./RevenueChart";
 import { PayrollTable } from "./PayrollTable";

@@ -1,6 +1,6 @@
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import { useCartStore } from "@soldcars/shared/stores/cartStore";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 import { useServerCart, useCartMutations } from "@soldcars/shared/query/cart/useCartQueries";
 
 export interface AddCarParams {

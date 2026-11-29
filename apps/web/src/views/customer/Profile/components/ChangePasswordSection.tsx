@@ -2,8 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Input } from "@soldcars/shared/components/core";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify, Input } from "@ntphong04102k4/core-sdk";
 import {
   useChangePassword,
   changePasswordSchema,

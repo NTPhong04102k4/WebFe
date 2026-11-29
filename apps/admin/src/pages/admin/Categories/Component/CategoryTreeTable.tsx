@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, Edit } from "lucide-react";
 
-import { HoverInfo } from "@soldcars/shared/components/core";
-import { cn } from "@soldcars/shared/components/core/utils";
+import { HoverInfo, cn } from "@ntphong04102k4/core-sdk";
 import type { CategoryResponse } from "@soldcars/shared/shared/types/Reponse/category";
 
 // ── tree builder ────────────────────────────────────────────────────────────

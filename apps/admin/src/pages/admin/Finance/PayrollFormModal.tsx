@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 import { useFinancePayrollMutations } from "@soldcars/shared/query/finance/useFinanceQueries";
 import { useStaffList } from "@soldcars/shared/query/staff/useStaffQueries";
 import type { PayrollRequest } from "@soldcars/shared/services/api/functions/hr/hr.types";

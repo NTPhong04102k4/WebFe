@@ -1,7 +1,7 @@
 import React from "react";
 import { X } from "lucide-react";
 
-import { cn } from "../utils";
+import { cn } from "@ntphong04102k4/core-sdk";
 
 export type ModalProps = {
   open: boolean;

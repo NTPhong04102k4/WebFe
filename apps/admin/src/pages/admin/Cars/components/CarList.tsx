@@ -1,6 +1,6 @@
 import { formatCurrency } from '@soldcars/shared/common/utils/formatCurrency'
 import type { CarResponseItem } from '@soldcars/shared/shared/types/Reponse/Car'
-import EmptyState from '@soldcars/shared/components/common/EmptyState'
+import { EmptyState } from '@ntphong04102k4/core-sdk'
 import { getImageSrc } from '../carsHelpers'
 
 type Props = {

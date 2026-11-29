@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { notify } from "@soldcars/shared/components/core";
-import type { MultiComboboxOption } from "@soldcars/shared/components/core";
+import { notify, type MultiComboboxOption } from "@ntphong04102k4/core-sdk";
 import {
   useAccessoryDetail,
   useAccessoryList,

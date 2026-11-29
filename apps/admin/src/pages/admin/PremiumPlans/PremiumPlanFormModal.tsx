@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
-import { Modal, Input, Checkbox } from "@soldcars/shared/components/core";
+import { notify, Input, Checkbox, Modal } from "@ntphong04102k4/core-sdk";
 import { useAdminPremiumMutations } from "@soldcars/shared/query/premium/usePremiumQueries";
 import type { PremiumPlan, PremiumPlanCreateRequest } from "@soldcars/shared/services/api/functions/premium/premium.types";
 import { parsePlanFeatures } from "@soldcars/shared/services/api/functions/premium/premium.types";

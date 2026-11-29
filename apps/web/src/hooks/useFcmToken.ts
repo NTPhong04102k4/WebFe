@@ -3,7 +3,7 @@ import { getToken, onMessage } from 'firebase/messaging';
 import { getFirebaseMessaging } from "@/config/firebase";
 import { userRouteFn } from "@soldcars/shared/services/api/functions/user/Routes.Fn";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 import { ENV } from "@soldcars/shared/config/environment";
 
 const VAPID_KEY =

@@ -8,8 +8,7 @@ import {
 } from "@soldcars/shared/query/insurance/useInsuranceQueries";
 import { useCustomerVehicles } from "@soldcars/shared/query/workshop/useWorkshopQueries";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
+import { notify, type SelectOption } from "@ntphong04102k4/core-sdk";
 import type { InsurancePolicyViewModel } from "@soldcars/shared/services/api/functions/insurance/insurance.types";
 
 export type PolicyForm = {

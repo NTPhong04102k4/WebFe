@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
+import { notify } from "@ntphong04102k4/core-sdk";
 import { usePremiumPlans, useMySubscription, usePremiumMutations } from "@soldcars/shared/query/premium/usePremiumQueries";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import type { PremiumPlan, SubscribeResponseData, SubscriptionType } from "@soldcars/shared/services/api/functions/premium/premium.types";

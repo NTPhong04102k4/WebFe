@@ -1,8 +1,10 @@
-import { Input } from "@soldcars/shared/components/core/Form/Input";
-import { Select } from "@soldcars/shared/components/core/Select/Select";
-import type { SelectOption } from "@soldcars/shared/components/core/Select/Select";
-import { MultiCombobox } from "@soldcars/shared/components/core/MultiCombobox/MultiCombobox";
-import type { MultiComboboxOption } from "@soldcars/shared/components/core/MultiCombobox/MultiCombobox";
+import {
+  Input,
+  Select,
+  type SelectOption,
+  MultiCombobox,
+  type MultiComboboxOption,
+} from "@ntphong04102k4/core-sdk";
 
 const CONDITION_OPTIONS: SelectOption[] = [
   { value: "new", label: "Xe mới nguyên" },

@@ -20,8 +20,7 @@ import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import { useUnsavedChangesStore } from "@soldcars/shared/stores/unsavedChangesStore";
 import { useCart } from "@/hooks/useCart";
 import { useHydrated } from "@/hooks/useHydrated";
-import { notify } from "@soldcars/shared/components/core/Feedback/toast";
-import { Modal, Input } from "@soldcars/shared/components/core";
+import { notify, Input, Modal } from "@ntphong04102k4/core-sdk";
 import api from "@soldcars/shared/services/api/axiosInstance";
 import {
   canAccessStaffBackend,

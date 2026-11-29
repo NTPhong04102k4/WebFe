@@ -1,4 +1,4 @@
-import { DataTable, EmptyState, Input, Modal } from "@/components/common";
+import { EmptyState, Input, Modal, DataTable } from "@ntphong04102k4/core-sdk";
 import { usePayrollHandler } from "./usePayrollHandler";
 
 export default function AdminPayrollPage() {
