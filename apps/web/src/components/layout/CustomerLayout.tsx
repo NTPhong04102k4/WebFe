@@ -13,7 +13,6 @@ import {
   MessageCircle,
   Bot,
   Crown,
-  Phone,
   Mail,
 } from "lucide-react";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
@@ -34,9 +33,8 @@ import {
   markVoluntaryLogout,
 } from "@/lib/authTransition";
 import { getAdminUrl } from "@/lib/navigation";
+import { SITE } from "@/lib/site";
 
-const HOTLINE = "1900 1234";
-const HOTLINE_TEL = "+8419001234";
 
 export default function CustomerLayout({ children }: { children: ReactNode }) {
   const hydrated = useHydrated();
@@ -374,7 +372,7 @@ export default function CustomerLayout({ children }: { children: ReactNode }) {
         {/* Footer — cuộn xuống cuối trang mới thấy */}
         <footer className="mt-auto border-t border-slate-200 bg-slate-900 text-slate-400">
           <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <div className="mb-3 flex items-center gap-2 text-white">
                   <Car className="h-5 w-5 text-blue-400" />
@@ -384,11 +382,11 @@ export default function CustomerLayout({ children }: { children: ReactNode }) {
                   Hệ thống mua bán xe hơi uy tín, chất lượng hàng đầu Việt Nam.
                 </p>
                 <a
-                  href={`tel:${HOTLINE_TEL}`}
+                  href={`mailto:${SITE.email}`}
                   className="mt-3 flex items-center gap-2 text-sm hover:text-white"
                 >
-                  <Phone className="h-4 w-4 text-blue-400" />
-                  Hotline: {HOTLINE}
+                  <Mail className="h-4 w-4 text-blue-400" />
+                  {SITE.email}
                 </a>
                 <button
                   type="button"
@@ -432,6 +430,36 @@ export default function CustomerLayout({ children }: { children: ReactNode }) {
                   <li>
                     <Link href="/chat" className="hover:text-white">
                       Chat trực tiếp
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="mb-3 font-semibold text-white">Thông tin</h4>
+                <ul className="space-y-2 text-sm">
+                  <li>
+                    <Link href="/about" className="hover:text-white">
+                      Về chúng tôi
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/blog" className="hover:text-white">
+                      Blog
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/privacy" className="hover:text-white">
+                      Chính sách quyền riêng tư
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/terms" className="hover:text-white">
+                      Điều khoản sử dụng
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/data-deletion" className="hover:text-white">
+                      Xóa dữ liệu
                     </Link>
                   </li>
                 </ul>
