@@ -1,46 +1,41 @@
-# Getting Started with Create React App
+# SoldCars Webapp Monorepo
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Monorepo sử dụng **Yarn 1 Workspaces** tách riêng web khách (Next.js App Router) và trang quản trị (Vite React SPA):
 
-## Available Scripts
+- `apps/web` (`@soldcars/web`): Next.js 14.2 App Router — trang khách hàng, tài khoản và xác thực khách (port `3000`).
+- `apps/admin` (`@soldcars/admin`): Vite + React 18 SPA — trang quản trị dành cho Admin, SuperAdmin và Staff (port `3001`).
+- `packages/shared` (`@soldcars/shared`): tầng dữ liệu dùng chung (services, API endpoints, types, TanStack Query hooks, Zustand stores, UI core, Tailwind preset).
 
-In the project directory, you can run:
+## Development
 
-### `npm start`
+```bash
+yarn install
+yarn dev:web      # http://localhost:3000
+yarn dev:admin    # http://localhost:3001
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Build, Typecheck & Test
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+```bash
+yarn build:web    # build Next.js app (apps/web/.next)
+yarn build:admin  # build Admin SPA (apps/admin/dist)
+yarn build        # build cả hai app
+yarn typecheck    # kiểm tra TypeScript tất cả workspace
+yarn test         # chạy Vitest unit tests
+```
 
-### `npm test`
+## Environment Variables
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Xem danh sách biến môi trường mẫu tại [.env.example](./.env.example). Các file `.env`, `.env.local`, `.env.production` đặt ở thư mục root của repo và được cả hai app tự nạp:
 
-### `npm run build`
+- `VITE_API_BASE_URL`: URL backend API.
+- `VITE_WEB_URL`: origin web khách (mặc định `http://localhost:3000`).
+- `VITE_ADMIN_URL`: origin trang quản trị (mặc định `http://localhost:3001`).
+- `VITE_GOOGLE_CLIENT_ID`, `VITE_FACEBOOK_APP_ID`: OAuth client ID.
+- `VITE_FIREBASE_VAPID_KEY`: public VAPID key cho FCM trên web khách.
+- Không expose secret (`VITE_SEPAY_SECRET_KEY`) vào bundle phía trình duyệt.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Deploy
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+- **Admin SPA (Firebase Hosting)**: `yarn deploy:admin` (build `apps/admin/dist` và deploy lên Firebase Hosting theo `firebase.json`).
+- **Web khách (Next.js)**: cấu hình deploy Next.js (Vercel / Node server với `yarn workspace @soldcars/web start`) và thiết lập đúng `VITE_API_BASE_URL`, `VITE_WEB_URL`, `VITE_ADMIN_URL` trên môi trường production (đồng bộ CORS backend cho cả hai origin web và admin).

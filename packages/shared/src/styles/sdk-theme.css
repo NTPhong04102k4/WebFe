@@ -1,0 +1,88 @@
+/*
+ * Theme cua @ntphong04102k4/core-sdk, ghi de theo bang mau gray/blue trong
+ * packages/shared/tailwind.preset.js. Gia tri la kenh RGB (khong co rgb()).
+ * Ca apps/web va apps/admin import file nay trong CSS goc.
+ */
+@import "@ntphong04102k4/core-sdk/theme.css";
+
+:root {
+  --md-sys-color-primary: 0 86 210; /* blue-600 */
+  --md-sys-color-on-primary: 255 255 255;
+  --md-sys-color-primary-container: 207 226 255; /* blue-100 */
+  --md-sys-color-on-primary-container: 8 66 152; /* blue-800 */
+  --md-sys-color-secondary: 73 80 87; /* gray-600 */
+  --md-sys-color-on-secondary: 255 255 255;
+  --md-sys-color-secondary-container: 233 236 239; /* gray-200 */
+  --md-sys-color-on-secondary-container: 33 37 41; /* gray-800 */
+  --md-sys-color-tertiary: 8 121 144; /* cyan-600 */
+  --md-sys-color-on-tertiary: 255 255 255;
+  --md-sys-color-tertiary-container: 207 244 252; /* cyan-50 */
+  --md-sys-color-on-tertiary-container: 5 81 96; /* cyan-700 */
+  --md-sys-color-error: 176 42 55; /* red-500 */
+  --md-sys-color-on-error: 255 255 255;
+  --md-sys-color-error-container: 248 215 218; /* red-50 */
+  --md-sys-color-on-error-container: 132 32 41; /* red-600 */
+  --md-sys-color-success: 20 108 67; /* green-500 */
+  --md-sys-color-on-success: 255 255 255;
+  --md-sys-color-success-container: 209 231 221; /* green-50 */
+  --md-sys-color-on-success-container: 15 81 50; /* green-600 */
+  --md-sys-color-warning: 102 77 3; /* yellow-700 */
+  --md-sys-color-on-warning: 255 255 255;
+  --md-sys-color-warning-container: 255 243 205; /* yellow-50 */
+  --md-sys-color-on-warning-container: 102 77 3; /* yellow-700 */
+  --md-sys-color-surface: 255 255 255;
+  --md-sys-color-surface-container-lowest: 255 255 255;
+  --md-sys-color-surface-container-low: 248 249 250; /* gray-50 */
+  --md-sys-color-surface-container: 248 249 250; /* gray-50 */
+  --md-sys-color-surface-container-high: 248 249 250; /* gray-50: nen Modal va hover */
+  --md-sys-color-surface-container-highest: 233 236 239; /* gray-200 */
+  --md-sys-color-on-surface: 33 37 41; /* gray-800 */
+  --md-sys-color-on-surface-variant: 73 80 87; /* gray-600 */
+  --md-sys-color-outline: 173 181 189; /* gray-400 */
+  --md-sys-color-outline-variant: 222 226 230; /* gray-300 */
+  --md-sys-color-inverse-surface: 33 37 41; /* gray-800 */
+  --md-sys-color-inverse-on-surface: 248 249 250; /* gray-50 */
+  --md-sys-color-inverse-primary: 110 168 254; /* blue-300 */
+  --md-sys-color-scrim: 0 0 0;
+}
+
+.dark {
+  --md-sys-color-primary: 110 168 254; /* blue-300 */
+  --md-sys-color-on-primary: 5 44 101; /* blue-900 */
+  --md-sys-color-primary-container: 5 44 101; /* blue-900 */
+  --md-sys-color-on-primary-container: 158 197 254; /* blue-200 */
+  --md-sys-color-secondary: 173 181 189; /* gray-400 */
+  --md-sys-color-on-secondary: 33 37 41;
+  --md-sys-color-secondary-container: 52 58 64; /* gray-700 */
+  --md-sys-color-on-secondary-container: 241 243 245; /* gray-100 */
+  --md-sys-color-tertiary: 61 213 243; /* cyan-300 */
+  --md-sys-color-on-tertiary: 3 40 48; /* cyan-800 */
+  --md-sys-color-tertiary-container: 5 81 96; /* cyan-700 */
+  --md-sys-color-on-tertiary-container: 207 244 252; /* cyan-50 */
+  --md-sys-color-error: 234 134 143; /* red-200 */
+  --md-sys-color-on-error: 44 11 14; /* red-900 */
+  --md-sys-color-error-container: 88 21 28; /* red-800 */
+  --md-sys-color-on-error-container: 248 215 218; /* red-50 */
+  --md-sys-color-success: 117 183 152; /* green-200 */
+  --md-sys-color-on-success: 5 27 17; /* green-800 */
+  --md-sys-color-success-container: 10 54 34; /* green-700 */
+  --md-sys-color-on-success-container: 209 231 221; /* green-50 */
+  --md-sys-color-warning: 255 205 57; /* yellow-300 */
+  --md-sys-color-on-warning: 51 39 1; /* yellow-800 */
+  --md-sys-color-warning-container: 102 77 3; /* yellow-700 */
+  --md-sys-color-on-warning-container: 255 243 205; /* yellow-50 */
+  --md-sys-color-surface: 13 17 23; /* gray-900 */
+  --md-sys-color-surface-container-lowest: 13 17 23;
+  --md-sys-color-surface-container-low: 33 37 41; /* gray-800 */
+  --md-sys-color-surface-container: 33 37 41;
+  --md-sys-color-surface-container-high: 33 37 41;
+  --md-sys-color-surface-container-highest: 52 58 64; /* gray-700 */
+  --md-sys-color-on-surface: 241 243 245; /* gray-100 */
+  --md-sys-color-on-surface-variant: 173 181 189; /* gray-400 */
+  --md-sys-color-outline: 108 117 125; /* gray-500 */
+  --md-sys-color-outline-variant: 73 80 87; /* gray-600 */
+  --md-sys-color-inverse-surface: 241 243 245;
+  --md-sys-color-inverse-on-surface: 33 37 41;
+  --md-sys-color-inverse-primary: 0 86 210; /* blue-600 */
+  --md-sys-color-scrim: 0 0 0;
+}

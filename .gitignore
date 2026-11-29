@@ -1,2 +1,15 @@
 node_modules
-.env
+.env*
+!.env.example
+firebase.json
+build
+.firebase
+
+# Build / cache (Vite, Next.js)
+dist
+.next
+out
+*.tsbuildinfo
+
+# Agent sync workspace
+.agent-sync/
