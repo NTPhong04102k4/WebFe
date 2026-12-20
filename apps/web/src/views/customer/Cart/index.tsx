@@ -6,6 +6,7 @@ import PremiumGateModal from "@/views/customer/Premium/components/PremiumGateMod
 import { EmptyState, LoadingSpinner, Checkbox } from "@ntphong04102k4/core-sdk";
 
 import { useCartHandler } from "./useCartHandler";
+import { itemKey } from "./cartCheckout";
 import CartItemCard from "./components/CartItemCard";
 import CartSummaryPanel from "./components/CartSummaryPanel";
 
@@ -64,7 +65,7 @@ export default function CustomerCartPage() {
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <Checkbox
                   checked={
-                    h.selectedItemKeys.size === h.availableCount &&
+                    h.selectedItems.length === h.availableCount &&
                     h.availableCount > 0
                   }
                   onChange={h.toggleSelectAll}
@@ -82,12 +83,15 @@ export default function CustomerCartPage() {
 
               <div className="space-y-3">
                 {h.paginatedItems.map((item) => {
-                  const key = `${item.type}-${item.id}`;
+                  const key = itemKey(item);
                   return (
                     <CartItemCard
                       key={key}
                       item={item}
-                      isSelected={h.selectedItemKeys.has(key)}
+                      isSelected={
+                        item.isAvailable !== false &&
+                        h.selectedItemKeys.has(key)
+                      }
                       onToggle={() => h.toggleItem(key)}
                       onRemove={() => h.handleRemove(item.type, item.id)}
                       onUpdateQuantity={(qty) =>

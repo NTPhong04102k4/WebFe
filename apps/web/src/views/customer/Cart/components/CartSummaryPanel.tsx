@@ -110,18 +110,23 @@ export default function CartSummaryPanel({
                 <span>{formatCurrency(previewResult.taxAmount)}</span>
               </div>
             ) : null}
-            {appliedPromo && (
-              <div className="flex justify-between text-sm text-green-600">
-                <span>Mã {appliedPromo.code}</span>
-                <span>- {formatCurrency(appliedPromo.discountAmount)}</span>
-              </div>
-            )}
             <div className="flex justify-between border-t pt-2 font-semibold">
-              <span className="text-slate-900">Tổng đơn thật</span>
+              <span className="text-slate-900">Tổng thanh toán</span>
               <span className="text-blue-700">
-                {formatCurrency(appliedPromo ? appliedPromo.finalAmount : previewResult.totalAmount)}
+                {formatCurrency(previewResult.totalAmount)}
               </span>
             </div>
+            {appliedPromo && (
+              <div className="space-y-1 pt-1">
+                <div className="flex justify-between text-sm text-green-600">
+                  <span>Ưu đãi dự kiến</span>
+                  <span>- {formatCurrency(appliedPromo.discountAmount)}</span>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Mã giảm giá sẽ được nhân viên xác nhận khi duyệt đơn.
+                </p>
+              </div>
+            )}
           </>
         ) : isCustomer && serverCart && selectedItems.length === 0 ? (
           <>
@@ -136,7 +141,7 @@ export default function CartSummaryPanel({
               </div>
             ) : null}
             <div className="flex justify-between border-t pt-2 font-semibold">
-              <span className="text-slate-900">Tổng</span>
+              <span className="text-slate-900">Tổng thanh toán</span>
               <span className="text-blue-700">{formatCurrency(serverCart.totalAmount)}</span>
             </div>
           </>
@@ -216,7 +221,7 @@ export default function CartSummaryPanel({
                     error={downPaymentError ?? undefined}
                   />
 
-                  {selectedPlan.monthlyPayment && downPaymentNum >= (minDownPayment ?? 0) && (
+                  {selectedPlan.monthlyPayment && !downPaymentError && downPaymentNum > 0 && (
                     <div className="rounded-lg bg-blue-50 p-3 text-sm">
                       <div className="flex justify-between">
                         <span className="text-slate-600">Trả mỗi tháng</span>
@@ -276,13 +281,12 @@ export default function CartSummaryPanel({
         {appliedPromo && (
           <div className="mt-2 rounded-lg bg-green-50 px-3 py-2 text-sm">
             <div className="flex justify-between text-green-700">
-              <span>{appliedPromo.description ?? appliedPromo.code}</span>
+              <span>Ưu đãi dự kiến ({appliedPromo.description ?? appliedPromo.code})</span>
               <span>- {formatCurrency(appliedPromo.discountAmount)}</span>
             </div>
-            <div className="mt-1 flex justify-between font-semibold">
-              <span className="text-slate-600">Sau giảm giá</span>
-              <span className="text-blue-700">{formatCurrency(appliedPromo.finalAmount)}</span>
-            </div>
+            <p className="mt-1 text-xs text-slate-500">
+              Mã giảm giá sẽ được nhân viên xác nhận khi duyệt đơn.
+            </p>
           </div>
         )}
       </div>

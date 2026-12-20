@@ -20,6 +20,7 @@ interface CarFiltersProps {
   statusCodes: string[];
   priceFrom: string;
   priceTo: string;
+  priceRangeError?: string | null;
   brandOptions: SelectOption[];
   bodyOptions: SelectOption[];
   statusOptions: MultiComboboxOption[];
@@ -43,6 +44,7 @@ export function CarFilters({
   statusCodes,
   priceFrom,
   priceTo,
+  priceRangeError,
   brandOptions,
   bodyOptions,
   statusOptions,
@@ -83,14 +85,14 @@ export function CarFilters({
           onChange={(e) => onBodyCodeChange(e.target.value)}
         />
         <Select
-          label="Tình trạng xe"
+          label="Mới / Đã qua sử dụng"
           value={condition}
           options={CONDITION_OPTIONS}
           placeholder="Tất cả"
           onChange={(e) => onConditionChange(e.target.value)}
         />
         <MultiCombobox
-          label="Trạng thái xe"
+          label="Trạng thái bán"
           options={statusOptions}
           value={statusCodes}
           onChange={onStatusCodesChange}
@@ -103,6 +105,7 @@ export function CarFilters({
           value={priceFrom}
           onChange={(e) => onPriceFromChange(e.target.value)}
           placeholder="VD: 100000000"
+          error={priceRangeError ?? undefined}
         />
         <Input
           label="Giá đến"

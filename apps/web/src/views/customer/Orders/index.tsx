@@ -1,29 +1,22 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import { orderApi } from "@soldcars/shared/services/api/functions/orders/order.api";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import type { OrderViewModel } from "@soldcars/shared/services/api/functions/orders/order.api";
-
-
-const PAYMENT_BADGE: Record<string, { className: string; label: string }> = {
-  Paid:        { className: "bg-green-100 text-green-700",   label: "Đã thanh toán" },
-  PartialPaid: { className: "bg-blue-100 text-blue-700",     label: "Thanh toán một phần" },
-  Pending:     { className: "bg-amber-100 text-amber-700",   label: "Chờ thanh toán" },
-  Failed:      { className: "bg-red-100 text-red-700",       label: "Thất bại" },
-  Refunded:    { className: "bg-purple-100 text-purple-700", label: "Hoàn tiền" },
-};
-
-const ORDER_BADGE: Record<string, { className: string; label: string }> = {
-  Pending:    { className: "bg-slate-100 text-slate-700",  label: "Đang chờ" },
-  Confirmed:  { className: "bg-blue-100 text-blue-700",    label: "Đã xác nhận" },
-  Processing: { className: "bg-indigo-100 text-indigo-700", label: "Đang xử lý" },
-  Delivered:  { className: "bg-green-100 text-green-700",  label: "Đã giao" },
-  Cancelled:  { className: "bg-slate-100 text-slate-500",  label: "Đã hủy" },
-};
+import { toFriendlyErrorMessage } from "@/lib/errorMessage";
+import {
+  getOrderStatusBadgeClass,
+  getOrderStatusLabel,
+  getOrderTypeLabel,
+  getPaymentStatusBadgeClass,
+  getPaymentStatusLabel,
+  isAwaitingPayment,
+} from "@/lib/orderStatus";
 
 const PAYMENT_METHOD_LABEL: Record<string, string> = {
   BANK_TRANSFER: "Chuyển khoản",
@@ -32,24 +25,28 @@ const PAYMENT_METHOD_LABEL: Record<string, string> = {
   MIXED: "Kết hợp",
 };
 
-function badge(map: Record<string, { className: string; label: string }>, key: string) {
-  const { className, label } = map[key] ?? { className: "bg-slate-100 text-slate-600", label: key };
+function OrderStatusBadge({ status }: { status: string | null | undefined }) {
   return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>
-      {label}
+    <span
+      className={`rounded-full px-2 py-0.5 text-xs font-medium ${getOrderStatusBadgeClass(status)}`}
+    >
+      {getOrderStatusLabel(status)}
+    </span>
+  );
+}
+
+function PaymentStatusBadge({ status }: { status: string | null | undefined }) {
+  return (
+    <span
+      className={`rounded-full px-2 py-0.5 text-xs font-medium ${getPaymentStatusBadgeClass(status)}`}
+    >
+      {getPaymentStatusLabel(status)}
     </span>
   );
 }
 
 function paymentMethodLabel(method: string) {
   return PAYMENT_METHOD_LABEL[method] ?? method;
-}
-
-function isPendingPayment(order: OrderViewModel) {
-  return (
-    (order.paymentStatus === "Pending" || order.paymentStatus === "PartialPaid") &&
-    order.orderStatus !== "Cancelled"
-  );
 }
 
 interface OrderItemPreview {
@@ -118,15 +115,28 @@ export default function CustomerOrdersPage() {
   const accessToken = useAuthStore((state) => state.accessToken);
   const canLoad = Boolean(accessToken) && user?.role === "Customer";
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["customer-orders", "my-orders", 1, 20],
-    queryFn: ({ signal }) => orderApi.myOrders({ page: 1, pageSize: 20 }, { signal }),
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: ["customer-orders", "my-orders", page, pageSize],
+    queryFn: ({ signal }) => orderApi.myOrders({ page, pageSize }, { signal }),
     enabled: canLoad,
+    placeholderData: keepPreviousData,
   });
 
   const orders = data?.data ?? [];
-  const pending = orders.filter(isPendingPayment);
-  const rest = orders.filter((o) => !isPendingPayment(o));
+  const totalCount = data?.totalCount ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
+  useEffect(() => {
+    if (data && page > totalPages) {
+      setPage(totalPages);
+    }
+  }, [data, page, totalPages]);
+
+  const pending = orders.filter(isAwaitingPayment);
+  const rest = orders.filter((o) => !isAwaitingPayment(o));
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
@@ -139,8 +149,17 @@ export default function CustomerOrdersPage() {
       ) : isLoading ? (
         <div className="mt-6 text-center text-slate-600">Đang tải...</div>
       ) : error ? (
-        <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          Lỗi: {error.message}
+        <div className="mt-6 flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
+          <span>
+            {toFriendlyErrorMessage(error, "Không tải được danh sách đơn hàng.")}
+          </span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="self-start rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 sm:self-auto"
+          >
+            Thử lại
+          </button>
         </div>
       ) : orders.length === 0 ? (
         <div className="mt-6 rounded-xl border border-slate-200 bg-white p-10 text-center text-slate-500">
@@ -166,11 +185,11 @@ export default function CustomerOrdersPage() {
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-slate-900">{order.orderNumber}</span>
-                        {badge(ORDER_BADGE, order.orderStatus)}
-                        {badge(PAYMENT_BADGE, order.paymentStatus)}
+                        <OrderStatusBadge status={order.orderStatus} />
+                        <PaymentStatusBadge status={order.paymentStatus} />
                       </div>
                       <div className="text-sm text-slate-500">
-                        {order.orderType} • {paymentMethodLabel(order.paymentMethod)} •{" "}
+                        {getOrderTypeLabel(order.orderType)} • {paymentMethodLabel(order.paymentMethod)} •{" "}
                         <span className="font-semibold text-blue-700">
                           {formatCurrency(order.totalAmount)}
                         </span>
@@ -208,11 +227,11 @@ export default function CustomerOrdersPage() {
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-slate-900">{order.orderNumber}</span>
-                        {badge(ORDER_BADGE, order.orderStatus)}
-                        {badge(PAYMENT_BADGE, order.paymentStatus)}
+                        <OrderStatusBadge status={order.orderStatus} />
+                        <PaymentStatusBadge status={order.paymentStatus} />
                       </div>
                       <span className="text-sm text-slate-500">
-                        {order.orderType} • {paymentMethodLabel(order.paymentMethod)}
+                        {getOrderTypeLabel(order.orderType)} • {paymentMethodLabel(order.paymentMethod)}
                       </span>
                       <OrderItemsPreview order={order} />
                     </div>
@@ -223,6 +242,30 @@ export default function CustomerOrdersPage() {
                 ))}
               </div>
             </section>
+          )}
+
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
+              <button
+                type="button"
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Trước
+              </button>
+              <div className="text-sm text-slate-600">
+                Trang <strong className="font-semibold text-slate-900">{page}</strong> / {totalPages}
+              </div>
+              <button
+                type="button"
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              >
+                Sau
+              </button>
+            </div>
           )}
         </div>
       )}

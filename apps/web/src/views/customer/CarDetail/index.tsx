@@ -26,6 +26,12 @@ import {
 import { useAuthRevalidateSeededQueries } from "@/hooks/useAuthRevalidateSeededQueries";
 import { useCart } from "@/hooks/useCart";
 import { useHydrated } from "@/hooks/useHydrated";
+import {
+  getCarUnavailableLabel,
+  getCompareAtPrice,
+  isCarPurchasable,
+} from "@/lib/carStatus";
+import { toFriendlyErrorMessage } from "@/lib/errorMessage";
 import type { CarDetailResponse } from "@soldcars/shared/shared/types/Reponse/Car";
 import type { CarDetailView } from "@soldcars/shared/services/api/functions/Cars/Routes.Fn";
 import { CarInquiryForm } from "./components/CarInquiryForm";
@@ -223,8 +229,19 @@ function CarInfoPanel({
   const activeFeatures = spec
     ? CAR_FEATURES.filter((f) => spec[f.key] === true)
     : [];
-  const unavailable =
-    car.statusCode === "RESERVED" || car.statusCode === "SOLD";
+  const purchasable = isCarPurchasable(car.statusCode);
+  const unavailableLabel = getCarUnavailableLabel(car.statusCode);
+  const compareAtPrice = getCompareAtPrice(car);
+  const statusBadgeClass =
+    (car.statusCode ?? "").trim().toUpperCase() === "RESERVED"
+      ? "bg-amber-500 text-white"
+      : (car.statusCode ?? "").trim().toUpperCase() === "SOLD"
+        ? "bg-slate-700 text-white"
+        : (car.statusCode ?? "").trim().toUpperCase() === "MAINTENANCE"
+          ? "bg-orange-600 text-white"
+          : (car.statusCode ?? "").trim().toUpperCase() === "INCOMING"
+            ? "bg-sky-600 text-white"
+            : "bg-slate-600 text-white";
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6">
@@ -234,14 +251,11 @@ function CarInfoPanel({
         </span>
       ) : null}
 
-      {car.statusCode === "RESERVED" ? (
-        <span className="mb-2 ml-2 inline-block rounded-md bg-amber-500 px-2.5 py-0.5 text-xs font-semibold text-white">
-          Đặt cọc
-        </span>
-      ) : null}
-      {car.statusCode === "SOLD" ? (
-        <span className="mb-2 ml-2 inline-block rounded-md bg-slate-700 px-2.5 py-0.5 text-xs font-semibold text-white">
-          Đã bán
+      {unavailableLabel ? (
+        <span
+          className={`mb-2 inline-block rounded-md px-2.5 py-0.5 text-xs font-semibold ${car.isFeature ? "ml-2" : ""} ${statusBadgeClass}`}
+        >
+          {unavailableLabel}
         </span>
       ) : null}
 
@@ -254,15 +268,13 @@ function CarInfoPanel({
         <div className="text-3xl font-extrabold text-blue-700">
           {formatCurrency(price)}
         </div>
-        {car.importPrice &&
-        car.salePrice &&
-        car.salePrice < car.importPrice * 1.2 ? (
+        {compareAtPrice ? (
           <p className="mt-0.5 text-sm text-slate-500 line-through">
-            {formatCurrency(car.importPrice)}
+            {formatCurrency(compareAtPrice)}
           </p>
         ) : null}
       </div>
-      {unavailable ? (
+      {!purchasable ? (
         <CarInquiryForm carID={car.carID} />
       ) : (
         <button
@@ -760,8 +772,20 @@ export default function CustomerCarDetailPage({
           <LoadingSpinner size="lg" />
         </div>
       ) : carDetail.error ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          Không tải được thông tin xe. {(carDetail.error as Error).message}
+        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between">
+          <span>
+            {toFriendlyErrorMessage(
+              carDetail.error,
+              "Không tải được thông tin xe."
+            )}
+          </span>
+          <button
+            type="button"
+            onClick={() => void carDetail.refetch()}
+            className="self-start rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 sm:self-auto"
+          >
+            Thử lại
+          </button>
         </div>
       ) : car && carId ? (
         <div className="space-y-8">
@@ -786,7 +810,22 @@ export default function CustomerCarDetailPage({
           <TechSpecSection techSpec={techSpec} />
           <ReviewSection carId={carId} />
         </div>
-      ) : null}
+      ) : (
+        <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+          <p className="text-base font-semibold text-slate-900">
+            Không tìm thấy xe
+          </p>
+          <p className="mt-1 text-sm text-slate-500">
+            Xe này có thể đã bị gỡ hoặc đường dẫn không hợp lệ.
+          </p>
+          <Link
+            href="/cars"
+            className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            Quay lại danh sách xe
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

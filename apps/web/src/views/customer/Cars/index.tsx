@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import {
   usePathname,
@@ -17,8 +17,17 @@ import type { CarResponse, CarResponseItem } from "@soldcars/shared/shared/types
 import { useBrandCarList } from "@soldcars/shared/query/brand-car/useBrandCarQueries";
 import { useBodyTypeList } from "@soldcars/shared/query/body-type/useBodyTypeQueries";
 import { useCarStatusList } from "@soldcars/shared/query/car/useCarQueries";
+import { useMySubscription } from "@soldcars/shared/query/premium/usePremiumQueries";
 import { Loading } from "@ntphong04102k4/core-sdk";
 import PremiumGateModal from "@/views/customer/Premium/components/PremiumGateModal";
+import { toFriendlyErrorMessage } from "@/lib/errorMessage";
+import {
+  clampPage,
+  computeTotalPages,
+  parsePriceInput,
+  resolveEffectivePageSize,
+  validatePriceRange,
+} from "./carPaging";
 import { getImageSrc } from "./carHelpers";
 import { CompareModal } from "./components/CompareModal";
 import { CarFilters } from "./components/CarFilters";
@@ -114,10 +123,15 @@ export default function CustomerCarsPage({
   const { addCar, isInCart } = useCart();
   const user = useAuthStore((s) => s.user);
   const effectiveUser = hydrated ? user : null;
+  const subQuery = useMySubscription();
+  const isPremiumOrStaff =
+    (effectiveUser != null && effectiveUser.role !== "Customer") ||
+    subQuery.data?.isActive === true;
 
   const [showPremiumGate, setShowPremiumGate] = useState(false);
   const [compareList, setCompareList] = useState<CarResponseItem[]>([]);
   const [showCompare, setShowCompare] = useState(false);
+  const [cappedPageSize, setCappedPageSize] = useState<number | null>(null);
 
   const toggleCompare = (car: CarResponseItem) => {
     setCompareList((prev) => {
@@ -140,6 +154,10 @@ export default function CustomerCarsPage({
   const pageSize = 12;
 
   const [search, setSearch] = useState(initialFilters?.search ?? "");
+  const [debouncedSearch, setDebouncedSearch] = useState(
+    initialFilters?.search ?? ""
+  );
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [brandCode, setBrandCode] = useState(initialFilters?.brandCode ?? "");
   const [bodyCode, setBodyCode] = useState(initialFilters?.bodyCode ?? "");
   const [condition, setCondition] = useState(initialFilters?.condition ?? "");
@@ -154,16 +172,9 @@ export default function CustomerCarsPage({
   const [priceTo, setPriceTo] = useState<string>(initialFilters?.priceTo ?? "");
 
   const seededQueryKey = useMemo(() => {
-    const pFromRaw = initialFilters?.priceFrom ?? "";
-    const pToRaw = initialFilters?.priceTo ?? "";
-    const pFrom =
-      pFromRaw.trim() && Number.isFinite(Number(pFromRaw))
-        ? Number(pFromRaw)
-        : undefined;
-    const pTo =
-      pToRaw.trim() && Number.isFinite(Number(pToRaw))
-        ? Number(pToRaw)
-        : undefined;
+    const pFrom = parsePriceInput(initialFilters?.priceFrom ?? "");
+    const pTo = parsePriceInput(initialFilters?.priceTo ?? "");
+    const hasPriceError = Boolean(validatePriceRange(pFrom, pTo));
     const statuses = initialFilters?.statusCodes?.length
       ? initialFilters.statusCodes
       : DEFAULT_STATUS_CODES;
@@ -174,8 +185,8 @@ export default function CustomerCarsPage({
       initialFilters?.search ?? "",
       initialFilters?.brandCode ?? "",
       initialFilters?.bodyCode ?? "",
-      pFrom,
-      pTo,
+      hasPriceError ? undefined : pFrom,
+      hasPriceError ? undefined : pTo,
       initialFilters?.condition ?? "",
       statuses,
     ] as const;
@@ -186,38 +197,87 @@ export default function CustomerCarsPage({
   // Theo dõi query string do chính replaceState ghi ra để tránh vòng lặp / ghi đè khi gõ nhanh
   const lastReplacedQueryRef = useRef<string | null>(null);
 
-  const syncUrl = (next: CarsFilterState) => {
-    if (typeof window === "undefined") return;
-    const qs = buildCarsQueryString(next);
-    const nextUrl = qs ? `${pathname}?${qs}` : pathname;
-    const currentUrl = `${window.location.pathname}${window.location.search}`;
-    if (nextUrl === currentUrl) return;
-    lastReplacedQueryRef.current = qs;
-    window.history.replaceState(null, "", nextUrl);
+  const syncUrl = useCallback(
+    (next: CarsFilterState) => {
+      if (typeof window === "undefined") return;
+      const qs = buildCarsQueryString(next);
+      const nextUrl = qs ? `${pathname}?${qs}` : pathname;
+      const currentUrl = `${window.location.pathname}${window.location.search}`;
+      if (nextUrl === currentUrl) return;
+      lastReplacedQueryRef.current = qs;
+      window.history.replaceState(null, "", nextUrl);
+    },
+    [pathname]
+  );
+
+  const latestFiltersRef = useRef<CarsFilterState>({
+    page,
+    search,
+    brandCode,
+    bodyCode,
+    condition,
+    statusCodes,
+    priceFrom,
+    priceTo,
+  });
+  latestFiltersRef.current = {
+    page,
+    search,
+    brandCode,
+    bodyCode,
+    condition,
+    statusCodes,
+    priceFrom,
+    priceTo,
   };
 
-  const applyFilters = (patch: Partial<CarsFilterState>) => {
-    const next: CarsFilterState = {
-      page,
-      search,
-      brandCode,
-      bodyCode,
-      condition,
-      statusCodes,
-      priceFrom,
-      priceTo,
-      ...patch,
-    };
-    setPage(next.page);
-    setSearch(next.search);
-    setBrandCode(next.brandCode);
-    setBodyCode(next.bodyCode);
-    setCondition(next.condition);
-    setStatusCodes(next.statusCodes);
-    setPriceFrom(next.priceFrom);
-    setPriceTo(next.priceTo);
-    syncUrl(next);
-  };
+  const clearSearchDebounce = useCallback(() => {
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearSearchDebounce, [clearSearchDebounce]);
+
+  const applyFilters = useCallback(
+    (patch: Partial<CarsFilterState>) => {
+      clearSearchDebounce();
+      const next: CarsFilterState = {
+        ...latestFiltersRef.current,
+        ...patch,
+      };
+      setPage(next.page);
+      setSearch(next.search);
+      setDebouncedSearch(next.search);
+      setBrandCode(next.brandCode);
+      setBodyCode(next.bodyCode);
+      setCondition(next.condition);
+      setStatusCodes(next.statusCodes);
+      setPriceFrom(next.priceFrom);
+      setPriceTo(next.priceTo);
+      syncUrl(next);
+    },
+    [clearSearchDebounce, syncUrl]
+  );
+
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearch(value);
+      clearSearchDebounce();
+      searchDebounceRef.current = setTimeout(() => {
+        const next: CarsFilterState = {
+          ...latestFiltersRef.current,
+          page: 1,
+          search: value,
+        };
+        setPage(1);
+        setDebouncedSearch(value);
+        syncUrl(next);
+      }, 400);
+    },
+    [clearSearchDebounce, syncUrl]
+  );
 
   // Đồng bộ URL -> filter state khi điều hướng qua Link (/cars, /cars?...) hoặc nút Back/Forward
   useEffect(() => {
@@ -237,9 +297,13 @@ export default function CustomerCarsPage({
     }
 
     lastReplacedQueryRef.current = null;
+    clearSearchDebounce();
     const fromUrl = parseFiltersFromSearchParams(searchParams);
     setPage((prev) => (prev === fromUrl.page ? prev : fromUrl.page));
     setSearch((prev) => (prev === fromUrl.search ? prev : fromUrl.search));
+    setDebouncedSearch((prev) =>
+      prev === fromUrl.search ? prev : fromUrl.search
+    );
     setBrandCode((prev) =>
       prev === fromUrl.brandCode ? prev : fromUrl.brandCode
     );
@@ -256,17 +320,16 @@ export default function CustomerCarsPage({
       prev === fromUrl.priceFrom ? prev : fromUrl.priceFrom
     );
     setPriceTo((prev) => (prev === fromUrl.priceTo ? prev : fromUrl.priceTo));
-  }, [searchParamsKey, searchParams]);
+  }, [searchParamsKey, searchParams, clearSearchDebounce]);
 
-  const priceFromNum = useMemo(() => {
-    const n = Number(priceFrom);
-    return priceFrom.trim() && Number.isFinite(n) ? n : undefined;
-  }, [priceFrom]);
-
-  const priceToNum = useMemo(() => {
-    const n = Number(priceTo);
-    return priceTo.trim() && Number.isFinite(n) ? n : undefined;
-  }, [priceTo]);
+  const priceFromNum = useMemo(() => parsePriceInput(priceFrom), [priceFrom]);
+  const priceToNum = useMemo(() => parsePriceInput(priceTo), [priceTo]);
+  const priceRangeError = useMemo(
+    () => validatePriceRange(priceFromNum, priceToNum),
+    [priceFromNum, priceToNum]
+  );
+  const effectivePriceFrom = priceRangeError ? undefined : priceFromNum;
+  const effectivePriceTo = priceRangeError ? undefined : priceToNum;
 
   const brandOptions = useMemo(
     () => brandCars.map((b) => ({ value: b.brandCode, label: b.brandName })),
@@ -284,16 +347,19 @@ export default function CustomerCarsPage({
     [carStatuses]
   );
 
-  const { data, isLoading, error } = useQuery<CarResponse, Error>({
+  const { data, isLoading, isPlaceholderData, error, refetch } = useQuery<
+    CarResponse,
+    Error
+  >({
     queryKey: [
       "customer-cars",
       page,
       pageSize,
-      search,
+      debouncedSearch,
       brandCode,
       bodyCode,
-      priceFromNum,
-      priceToNum,
+      effectivePriceFrom,
+      effectivePriceTo,
       condition,
       statusCodes,
     ],
@@ -302,20 +368,65 @@ export default function CustomerCarsPage({
       carRouteFn.getPaging({
         pageIndex: page,
         pageSize,
-        search: search.trim(),
+        search: debouncedSearch.trim(),
         brandCode: brandCode.trim(),
         bodyCode: bodyCode.trim(),
-        ...(priceFromNum !== undefined ? { priceFrom: priceFromNum } : {}),
-        ...(priceToNum !== undefined ? { priceTo: priceToNum } : {}),
+        ...(effectivePriceFrom !== undefined
+          ? { priceFrom: effectivePriceFrom }
+          : {}),
+        ...(effectivePriceTo !== undefined
+          ? { priceTo: effectivePriceTo }
+          : {}),
         ...(condition ? { conditions: [condition] } : {}),
         ...(statusCodes.length ? { statusCodes } : {}),
       }),
   });
 
   const total = data?.totalCount ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const cars = data?.data ?? [];
-  const isCapped = hydrated && !isLoading && total > cars.length && !effectiveUser;
+  const detectedPageSize = data
+    ? resolveEffectivePageSize({
+        requestedPageSize: pageSize,
+        returnedCount: cars.length,
+        total,
+        page,
+      })
+    : pageSize;
+
+  useEffect(() => {
+    setCappedPageSize(null);
+  }, [effectiveUser?.id, isPremiumOrStaff]);
+
+  useEffect(() => {
+    if (!data || isPlaceholderData) return;
+    if (detectedPageSize < pageSize) {
+      setCappedPageSize(detectedPageSize);
+    } else if (cars.length === pageSize) {
+      setCappedPageSize(null);
+    }
+  }, [data, isPlaceholderData, detectedPageSize, pageSize, cars.length]);
+
+  const effectivePageSize =
+    detectedPageSize < pageSize
+      ? detectedPageSize
+      : (cappedPageSize ?? pageSize);
+  const totalPages = computeTotalPages(total, effectivePageSize);
+
+  useEffect(() => {
+    if (!data || isPlaceholderData || isLoading || error) return;
+    const clamped = clampPage(page, totalPages);
+    if (clamped !== page) {
+      applyFilters({ page: clamped });
+    }
+  }, [data, isPlaceholderData, isLoading, error, page, totalPages, applyFilters]);
+
+  const isCapped =
+    hydrated &&
+    !isLoading &&
+    !isPlaceholderData &&
+    total > 0 &&
+    effectivePageSize < pageSize &&
+    !isPremiumOrStaff;
 
   const handleReset = () => {
     applyFilters({
@@ -350,7 +461,7 @@ export default function CustomerCarsPage({
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-slate-900">Danh sách xe</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Lọc theo mã hãng / mã dòng xe và khoảng giá
+            Lọc theo tên, hãng, kiểu dáng, tình trạng và khoảng giá
           </p>
         </div>
 
@@ -362,12 +473,13 @@ export default function CustomerCarsPage({
           statusCodes={statusCodes}
           priceFrom={priceFrom}
           priceTo={priceTo}
+          priceRangeError={priceRangeError}
           brandOptions={brandOptions}
           bodyOptions={bodyOptions}
           statusOptions={statusOptions}
           brandsLoading={brandsLoading}
           bodiesLoading={bodiesLoading}
-          onSearchChange={(v) => applyFilters({ page: 1, search: v })}
+          onSearchChange={handleSearchChange}
           onBrandCodeChange={(v) => applyFilters({ page: 1, brandCode: v })}
           onBodyCodeChange={(v) => applyFilters({ page: 1, bodyCode: v })}
           onConditionChange={(v) => applyFilters({ page: 1, condition: v })}
@@ -380,8 +492,33 @@ export default function CustomerCarsPage({
         {isLoading ? (
           <Loading label="Đang tải..." className="py-16" />
         ) : error ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            Lỗi: {error.message}
+          <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between">
+            <span>
+              {toFriendlyErrorMessage(error, "Không tải được danh sách xe.")}
+            </span>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="self-start rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 sm:self-auto"
+            >
+              Thử lại
+            </button>
+          </div>
+        ) : cars.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+            <p className="text-base font-semibold text-slate-900">
+              Không tìm thấy xe phù hợp
+            </p>
+            <p className="mt-1 text-sm text-slate-500">
+              Hãy thử điều chỉnh hoặc xoá bộ lọc để xem thêm xe.
+            </p>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Xoá bộ lọc
+            </button>
           </div>
         ) : (
           <>
@@ -438,15 +575,15 @@ export default function CustomerCarsPage({
             {isCapped && (
               <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center">
                 <p className="text-sm text-amber-800">
-                  Đang xem <strong>{cars.length}</strong>/{total} xe.{" "}
+                  Tài khoản miễn phí xem tối đa{" "}
+                  <strong>{effectivePageSize}</strong> xe mỗi trang.{" "}
                   <button
                     type="button"
                     className="font-semibold text-amber-700 underline"
                     onClick={() => setShowPremiumGate(true)}
                   >
-                    Nâng cấp Premium
-                  </button>{" "}
-                  để xem toàn bộ danh sách.
+                    Nâng cấp
+                  </button>
                 </p>
               </div>
             )}

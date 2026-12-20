@@ -1,32 +1,56 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
-import { orderApi, type RecordCashInput, type CheckPaymentApiResponse, type PaymentStatus, type OrderCarDetail, type OrderAccessoryDetail } from "@soldcars/shared/services/api/functions/orders/order.api";
+import {
+  orderApi,
+  type CheckPaymentApiResponse,
+  type PaymentStatus,
+  type OrderCarDetail,
+  type OrderAccessoryDetail,
+} from "@soldcars/shared/services/api/functions/orders/order.api";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
-import { useCheckPayment, useRecordCash, useInvoicePdf, useCancelOrder } from "@soldcars/shared/query/order/useOrderQueries";
+import {
+  useCheckPayment,
+  useInvoicePdf,
+  useCancelOrder,
+} from "@soldcars/shared/query/order/useOrderQueries";
 import { useQuery } from "@tanstack/react-query";
 import { orderKeys } from "@soldcars/shared/query/order/keys";
+import { toFriendlyErrorMessage } from "@/lib/errorMessage";
+import {
+  getOrderStatusLabel,
+  getOrderTypeLabel,
+  getPaymentStatusBadgeClass,
+  getPaymentStatusLabel,
+  isAwaitingPayment,
+  shouldPollOrder,
+} from "@/lib/orderStatus";
 
-const STAFF_ROLES = ["Admin", "SuperAdmin", "Staff", "Sales", "SalesManager"] as const;
+const POLL_TIMEOUT_MS = 5 * 60 * 1000;
+
+const PAYMENT_METHOD_LABEL: Record<string, string> = {
+  BANK_TRANSFER: "Chuyển khoản",
+  NAPAS_BANK_TRANSFER: "Chuyển khoản (Napas)",
+  CASH: "Tiền mặt",
+  MIXED: "Kết hợp",
+};
 
 function isHttpStatus(error: unknown, status: number) {
   return (error as { response?: { status?: number } })?.response?.status === status;
 }
 
 function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
-  const config: Record<PaymentStatus, { className: string; label: string }> = {
-    Paid:        { className: "bg-green-50 text-green-700",   label: "Đã thanh toán" },
-    PartialPaid: { className: "bg-blue-50 text-blue-700",     label: "Thanh toán một phần" },
-    Pending:     { className: "bg-amber-50 text-amber-700",   label: "Đang chờ thanh toán" },
-    Failed:      { className: "bg-red-50 text-red-700",       label: "Thanh toán thất bại" },
-    Refunded:    { className: "bg-purple-50 text-purple-700", label: "Đã hoàn tiền" },
-  };
-  const { className, label } = config[status] ?? config.Pending;
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}>{label}</span>;
+  return (
+    <span
+      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${getPaymentStatusBadgeClass(status)}`}
+    >
+      {getPaymentStatusLabel(status)}
+    </span>
+  );
 }
 
 function PartialProgressBar({ totalPaid, orderTotal }: { totalPaid: number; orderTotal: number }) {
@@ -51,148 +75,62 @@ function PartialProgressBar({ totalPaid, orderTotal }: { totalPaid: number; orde
   );
 }
 
-function CashModal({
-  onClose,
-  onSubmit,
-  isPending,
-}: {
-  onClose: () => void;
-  onSubmit: (data: RecordCashInput) => void;
-  isPending: boolean;
-}) {
-  const [amount, setAmount] = useState("");
-  const [receiptNumber, setReceiptNumber] = useState("");
-  const [notes, setNotes] = useState("");
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsed = Number(amount.replace(/\D/g, ""));
-    if (!parsed || parsed <= 0) return;
-    onSubmit({ amount: parsed, receiptNumber: receiptNumber.trim() || undefined, notes: notes.trim() || undefined });
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b p-4">
-          <h3 className="font-semibold text-slate-900">Ghi tiền mặt</h3>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600">✕</button>
-        </div>
-        <form onSubmit={handleSubmit} className="space-y-4 p-4">
-          <label className="block">
-            <span className="text-sm font-medium text-slate-700">Số tiền <span className="text-red-500">*</span></span>
-            <input
-              required
-              type="text"
-              inputMode="numeric"
-              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
-              placeholder="VD: 2000000"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-            />
-          </label>
-          <label className="block">
-            <span className="text-sm font-medium text-slate-700">Số phiếu thu</span>
-            <input
-              type="text"
-              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
-              placeholder="VD: PT-2026-001"
-              value={receiptNumber}
-              onChange={(e) => setReceiptNumber(e.target.value)}
-            />
-          </label>
-          <label className="block">
-            <span className="text-sm font-medium text-slate-700">Ghi chú</span>
-            <textarea
-              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Khách trả tiền mặt tại showroom..."
-            />
-          </label>
-          <div className="flex gap-2 pt-1">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 rounded-lg border py-2 text-sm"
-            >
-              Hủy
-            </button>
-            <button
-              type="submit"
-              disabled={isPending}
-              className="flex-1 rounded-lg bg-slate-800 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
-            >
-              {isPending ? "Đang ghi..." : "Xác nhận"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
 export default function CustomerOrderDetailPage() {
   const params = useParams<{ orderNumber?: string }>();
   const orderNumber = params?.orderNumber ?? "";
   const [pollExpired, setPollExpired] = useState(false);
   const [checkResult, setCheckResult] = useState<CheckPaymentApiResponse | null>(null);
-  const [showCashModal, setShowCashModal] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
   const user = useAuthStore((state) => state.user);
   const accessToken = useAuthStore((state) => state.accessToken);
   const canViewOrder = Boolean(accessToken) && user?.role === "Customer";
-  const canRecordCash = user?.role != null && (STAFF_ROLES as readonly string[]).includes(user.role);
-  const pollUntil = useMemo(() => Date.now() + 5 * 60 * 1000, [orderNumber]);
 
   const detail = useQuery({
     queryKey: orderNumber ? orderKeys.detail(orderNumber) : ["orders", "detail", "none"],
     enabled: Boolean(orderNumber) && canViewOrder,
     queryFn: ({ signal }) => orderApi.detail(orderNumber, { signal }),
     refetchInterval: (query) => {
-      const status = query.state.data?.paymentStatus;
-      if (status === "Paid" || status === "Failed") return false;
-      if (Date.now() >= pollUntil) {
-        setPollExpired(true);
-        return false;
-      }
-      return 5_000;
+      if (pollExpired) return false;
+      return shouldPollOrder(query.state.data) ? 5_000 : false;
     },
   });
 
+  const order = detail.data;
+  const isPending = order ? isAwaitingPayment(order) : false;
+  const isPollingActive =
+    Boolean(orderNumber) && canViewOrder && shouldPollOrder(order);
+
   const payment = useQuery({
     queryKey: orderNumber ? orderKeys.paymentInfo(orderNumber) : ["orders", "payment-info", "none"],
-    enabled: Boolean(orderNumber) && canViewOrder && detail.data?.paymentStatus !== "Paid",
+    enabled: Boolean(orderNumber) && canViewOrder && isPending,
     queryFn: ({ signal }) => orderApi.paymentInfo(orderNumber, { signal }),
     retry: false,
   });
 
   const checkPayment = useCheckPayment(orderNumber);
-  const recordCash = useRecordCash(orderNumber);
   const invoicePdf = useInvoicePdf(orderNumber);
   const cancelOrder = useCancelOrder(orderNumber);
 
-  const order = detail.data;
   const pay = payment.data;
-  const isPending =
-    (order?.paymentStatus === "Pending" || order?.paymentStatus === "PartialPaid") &&
-    order?.orderStatus !== "Cancelled";
 
   useEffect(() => {
     setPollExpired(false);
     setCheckResult(null);
   }, [orderNumber]);
 
+  useEffect(() => {
+    if (!isPollingActive) return;
+    const timer = setTimeout(() => {
+      setPollExpired(true);
+    }, POLL_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [orderNumber, isPollingActive]);
+
   const handleCheck = () => {
     checkPayment.mutate(undefined, {
       onSuccess: (result) => setCheckResult(result),
     });
-  };
-
-  const handleRecordCash = (data: RecordCashInput) => {
-    recordCash.mutate(data, { onSuccess: () => setShowCashModal(false) });
   };
 
   return (
@@ -208,8 +146,20 @@ export default function CustomerOrderDetailPage() {
       ) : detail.isLoading ? (
         <div className="mt-6 text-center text-slate-600">Đang tải...</div>
       ) : detail.error ? (
-        <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          Lỗi: {detail.error.message}
+        <div className="mt-6 flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between">
+          <span>
+            {toFriendlyErrorMessage(
+              detail.error,
+              "Không tải được thông tin đơn hàng."
+            )}
+          </span>
+          <button
+            type="button"
+            onClick={() => void detail.refetch()}
+            className="self-start rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 sm:self-auto"
+          >
+            Thử lại
+          </button>
         </div>
       ) : order ? (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
@@ -222,9 +172,9 @@ export default function CustomerOrderDetailPage() {
                 <PaymentStatusBadge status={order.paymentStatus} />
               </div>
               <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                <div><span className="text-slate-500">Trạng thái:</span> <b>{order.orderStatus}</b></div>
-                <div><span className="text-slate-500">Loại đơn:</span> <b>{order.orderType}</b></div>
-                <div><span className="text-slate-500">Phương thức:</span> <b>{order.paymentMethod}</b></div>
+                <div><span className="text-slate-500">Trạng thái:</span> <b>{getOrderStatusLabel(order.orderStatus)}</b></div>
+                <div><span className="text-slate-500">Loại đơn:</span> <b>{getOrderTypeLabel(order.orderType)}</b></div>
+                <div><span className="text-slate-500">Phương thức:</span> <b>{PAYMENT_METHOD_LABEL[order.paymentMethod] ?? order.paymentMethod}</b></div>
                 {order.paymentDate && (
                   <div><span className="text-slate-500">Ngày TT:</span> <b>{new Date(order.paymentDate).toLocaleString("vi-VN")}</b></div>
                 )}
@@ -424,17 +374,6 @@ export default function CustomerOrderDetailPage() {
               </button>
             )}
 
-            {/* Nút ghi tiền mặt — Staff/Admin only */}
-            {isPending && canRecordCash && (
-              <button
-                type="button"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                onClick={() => setShowCashModal(true)}
-              >
-                Ghi tiền mặt
-              </button>
-            )}
-
             {/* Nút hủy đơn — Customer, chỉ khi Pending và chưa thanh toán */}
             {order.paymentStatus === "Pending" && order.orderStatus === "Pending" && canViewOrder && (
               <button
@@ -447,14 +386,18 @@ export default function CustomerOrderDetailPage() {
             )}
           </div>
         </div>
-      ) : null}
-
-      {showCashModal && (
-        <CashModal
-          onClose={() => setShowCashModal(false)}
-          onSubmit={handleRecordCash}
-          isPending={recordCash.isPending}
-        />
+      ) : (
+        <div className="mt-6 rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+          <p className="text-base font-semibold text-slate-900">
+            Không tìm thấy đơn hàng
+          </p>
+          <Link
+            href="/orders"
+            className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            Quay lại đơn hàng
+          </Link>
+        </div>
       )}
 
       {showCancelConfirm && (

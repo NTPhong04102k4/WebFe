@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { notify } from "@ntphong04102k4/core-sdk";
+import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import {
   createOrderInputFromCart,
   createOrderPreviewInputFromCart,
@@ -17,7 +18,15 @@ import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import { useCartStore } from "@soldcars/shared/stores/cartStore";
 import { useCart } from "@/hooks/useCart";
 import { useCartMutations } from "@soldcars/shared/query/cart/useCartQueries";
+import { toFriendlyErrorMessage } from "@/lib/errorMessage";
 import { adaptServerCart, type DisplayItem } from "./cartHelpers";
+import {
+  clampPage,
+  filterCheckoutItems,
+  itemKey,
+  resolveInstallment,
+  validateDownPayment,
+} from "./cartCheckout";
 import type { CartViewModel } from "@soldcars/shared/services/api/functions/cart/cart.api";
 
 export type CartHandlerReturn = {
@@ -151,14 +160,35 @@ export function useCartHandler(): CartHandlerReturn {
   // --- Derived values ---
   const pageSize = 5;
   const totalPages = Math.ceil(items.length / pageSize);
-  const paginatedItems = items.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  useEffect(() => {
+    setCurrentPage((prev) => clampPage(prev, totalPages));
+  }, [totalPages]);
+
+  const safeCurrentPage = clampPage(currentPage, totalPages);
+  const paginatedItems = items.slice(
+    (safeCurrentPage - 1) * pageSize,
+    safeCurrentPage * pageSize,
+  );
   const canCustomerCheckout = Boolean(accessToken) && user?.role === "Customer";
   const availableCount = items.filter((i) => i.isAvailable !== false).length;
 
   const selectedItems = useMemo(
-    () => items.filter((item) => selectedItemKeys.has(`${item.type}-${item.id}`)),
+    () => filterCheckoutItems(items, selectedItemKeys),
     [items, selectedItemKeys],
   );
+  const selectedKeysSignature = useMemo(
+    () => selectedItems.map(itemKey).join(","),
+    [selectedItems],
+  );
+  const prevSelectedKeysRef = useRef(selectedKeysSignature);
+  useEffect(() => {
+    if (prevSelectedKeysRef.current !== selectedKeysSignature) {
+      prevSelectedKeysRef.current = selectedKeysSignature;
+      setAppliedPromo(null);
+    }
+  }, [selectedKeysSignature]);
+
   const selectedTotal = useMemo(
     () => selectedItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
     [selectedItems],
@@ -168,6 +198,11 @@ export function useCartHandler(): CartHandlerReturn {
     [selectedItems],
   );
   const hasCarInSelection = selectedCarTotal > 0;
+  const effectiveInstallment = resolveInstallment({
+    isInstallment,
+    hasCarInSelection,
+    paymentMethod,
+  });
   const downPaymentNum = parseFloat(downPayment.replace(/\D/g, "")) || 0;
 
   // --- Installment plans ---
@@ -178,7 +213,7 @@ export function useCartHandler(): CartHandlerReturn {
         selectedCarTotal > 0 ? selectedCarTotal : undefined,
         downPaymentNum > 0 ? downPaymentNum : undefined,
       ),
-    enabled: isInstallment && hasCarInSelection,
+    enabled: effectiveInstallment,
     staleTime: 5 * 60 * 1000,
     placeholderData: keepPreviousData,
   });
@@ -186,8 +221,12 @@ export function useCartHandler(): CartHandlerReturn {
   const selectedPlan = installmentPlans.find((p) => p.months === installmentMonths) ?? null;
   const minDownPayment = selectedPlan?.minDownPayment ?? null;
   const downPaymentError =
-    selectedPlan && minDownPayment !== null && downPaymentNum < minDownPayment
-      ? `Tối thiểu ${minDownPayment} (${selectedPlan.minDownPaymentPct}%)`
+    effectiveInstallment && selectedPlan
+      ? validateDownPayment({
+          downPayment: downPaymentNum,
+          minDownPayment,
+          carTotal: selectedCarTotal,
+        })
       : null;
 
   // --- Handlers ---
@@ -224,7 +263,11 @@ export function useCartHandler(): CartHandlerReturn {
     try {
       const result = await orderApi.applyPromo(promoCode.trim(), total);
       setAppliedPromo(result ?? null);
-      if (result) notify.success(`Áp dụng thành công! Giảm ${result.discountAmount}`);
+      if (result) {
+        notify.success(
+          `Áp dụng thành công! Giảm ${formatCurrency(result.discountAmount)}`,
+        );
+      }
     } catch {
       setAppliedPromo(null);
     } finally {
@@ -234,10 +277,10 @@ export function useCartHandler(): CartHandlerReturn {
 
   const toggleSelectAll = () => {
     const availableItems = items.filter((i) => i.isAvailable !== false);
-    setSelectedItemKeys((current) =>
-      current.size === availableItems.length && availableItems.length > 0
+    setSelectedItemKeys(() =>
+      selectedItems.length === availableItems.length && availableItems.length > 0
         ? new Set()
-        : new Set(availableItems.map((item) => `${item.type}-${item.id}`)),
+        : new Set(availableItems.map(itemKey)),
     );
   };
 
@@ -257,6 +300,7 @@ export function useCartHandler(): CartHandlerReturn {
     onSuccess: setPreviewResult,
     onError: () => setPreviewResult(null),
   });
+  const previewMutate = preview.mutate;
 
   useEffect(() => {
     if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
@@ -264,11 +308,11 @@ export function useCartHandler(): CartHandlerReturn {
       setPreviewResult(null);
       return;
     }
-    previewTimerRef.current = setTimeout(() => preview.mutate({ items: selectedItems }), 400);
+    previewTimerRef.current = setTimeout(() => previewMutate({ items: selectedItems }), 400);
     return () => {
       if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
     };
-  }, [canCustomerCheckout, selectedItems]);
+  }, [canCustomerCheckout, selectedItems, previewMutate]);
 
   // --- Create order ---
   const createOrder = useMutation({
@@ -280,17 +324,21 @@ export function useCartHandler(): CartHandlerReturn {
       const latestPreview = await orderApi.preview(
         createOrderPreviewInputFromCart(selectedItems),
       );
-      if (isInstallment) {
+      if (effectiveInstallment) {
         if (!installmentMonths) throw new Error("Vui lòng chọn kỳ hạn trả góp.");
-        if (downPaymentNum <= 0) throw new Error("Vui lòng nhập số tiền đặt cọc.");
-        if (downPaymentError) throw new Error(downPaymentError);
+        const dpError = validateDownPayment({
+          downPayment: downPaymentNum,
+          minDownPayment,
+          carTotal: selectedCarTotal,
+        });
+        if (dpError) throw new Error(dpError);
       }
       return orderApi.create(
         createOrderInputFromCart(selectedItems, {
           paymentMethod,
-          isInstallment,
-          installmentMonths: isInstallment ? installmentMonths : null,
-          downPayment: isInstallment ? downPaymentNum : null,
+          isInstallment: effectiveInstallment,
+          installmentMonths: effectiveInstallment ? installmentMonths : null,
+          downPayment: effectiveInstallment ? downPaymentNum : null,
           deliveryAddress: deliveryAddress.trim() || null,
           notes: notes.trim() || null,
           previewToken: latestPreview.previewToken,
@@ -315,9 +363,22 @@ export function useCartHandler(): CartHandlerReturn {
       router.push(result?.order?.orderNumber ? `/orders/${result.order.orderNumber}` : "/orders");
     },
     onError: (error: unknown) => {
-      const code = (error as { response?: { data?: { errorCode?: string } } })?.response?.data
-        ?.errorCode;
-      if (code === "OrderLimitExceeded") setShowPremiumGate(true);
+      const resp = (error as { response?: { data?: { errorCode?: string } } })?.response;
+      if (resp) {
+        const code = resp.data?.errorCode;
+        if (code === "OrderLimitExceeded") setShowPremiumGate(true);
+        return;
+      }
+      if (error instanceof Error && error.message) {
+        const isNet =
+          error.message === "Network Error" ||
+          (error as { code?: string }).code === "ERR_NETWORK";
+        notify.error(
+          isNet
+            ? toFriendlyErrorMessage(error, "Không tạo được đơn hàng.")
+            : error.message,
+        );
+      }
     },
   });
 
@@ -332,7 +393,7 @@ export function useCartHandler(): CartHandlerReturn {
     availableCount,
     toggleSelectAll,
     toggleItem,
-    currentPage,
+    currentPage: safeCurrentPage,
     totalPages,
     setCurrentPage,
     handleRemove,
@@ -343,7 +404,7 @@ export function useCartHandler(): CartHandlerReturn {
     setNotes,
     paymentMethod,
     handlePaymentMethodChange,
-    isInstallment,
+    isInstallment: effectiveInstallment,
     handleInstallmentToggle,
     installmentMonths,
     handleInstallmentMonthsChange,
