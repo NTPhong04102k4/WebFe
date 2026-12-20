@@ -17,8 +17,10 @@ export const metadata: Metadata = {
 
 const THEME_INIT_SCRIPT = `(function () {
   try {
+    // Mặc định light (khớp uiStore v2). 'system' lưu từ bản cũ (version < 2) coi như light.
     var saved = JSON.parse(localStorage.getItem('soldcars-ui-preferences'));
-    var theme = saved && saved.state && saved.state.theme ? saved.state.theme : 'system';
+    var theme = saved && saved.state && saved.state.theme ? saved.state.theme : 'light';
+    if (theme === 'system' && !(saved && saved.version >= 2)) theme = 'light';
     var isDark =
       theme === 'dark' ||
       (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -27,11 +29,8 @@ const THEME_INIT_SCRIPT = `(function () {
     document.documentElement.dataset.resolvedTheme = isDark ? 'dark' : 'light';
     document.documentElement.classList.toggle('dark', isDark);
   } catch (error) {
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      document.documentElement.dataset.theme = 'system';
-      document.documentElement.dataset.resolvedTheme = 'dark';
-      document.documentElement.classList.add('dark');
-    }
+    document.documentElement.dataset.theme = 'light';
+    document.documentElement.dataset.resolvedTheme = 'light';
   }
 })();`;
 

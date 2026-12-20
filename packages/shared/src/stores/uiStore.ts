@@ -40,10 +40,12 @@ function getInitialTheme(): AppTheme {
       }
     }
   } catch {
-    // Fall back to the operating system preference.
+    // Fall back to the default theme.
   }
 
-  return 'system'
+  // Mặc định light: nhiều trang web còn viết cứng màu sáng (bg-white, text-slate-*),
+  // theo 'system' sẽ ra giao diện nửa sáng nửa tối trên máy bật dark mode.
+  return 'light'
 }
 
 export function resolveAppTheme(theme: AppTheme): ResolvedAppTheme {
@@ -73,7 +75,15 @@ export const useUiPreferenceStore = create<UiPreferenceState>()(
       {
         name: 'soldcars-ui-preferences',
         storage: localPersistStorage,
-        version: 1,
+        // v2: 'system' lưu từ v1 là giá trị mặc định cũ (không có UI chọn 'system') -> đổi sang 'light'.
+        version: 2,
+        migrate: (persisted, version) => {
+          const state = (persisted ?? {}) as Partial<Pick<UiPreferenceState, 'theme' | 'language'>>
+          if (version < 2 && (state.theme === 'system' || state.theme === undefined)) {
+            return { ...state, theme: 'light' as AppTheme }
+          }
+          return state
+        },
         partialize: (state) => ({
           theme: state.theme,
           language: state.language,
