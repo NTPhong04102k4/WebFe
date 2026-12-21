@@ -7,9 +7,20 @@ export function toISO(d: Date) {
   return toLocalDateString(d);
 }
 
-const defaultRange = monthRangeLocal(new Date());
-export const DEFAULT_FROM = defaultRange.from;
-export const DEFAULT_TO = defaultRange.to;
+export function getCurrentMonthRange(now: Date = new Date()) {
+  return monthRangeLocal(now);
+}
+
+export const PAYROLL_STATUS_LABELS: Record<string, string> = {
+  Draft: "Nháp",
+  Approved: "Đã duyệt",
+  Paid: "Đã trả",
+};
+
+export function payrollStatusLabel(status: string | null | undefined): string {
+  if (!status) return "—";
+  return PAYROLL_STATUS_LABELS[status] ?? status;
+}
 
 export function groupByFromRange(from: string, to: string): "Day" | "Month" {
   const days = (new Date(to).getTime() - new Date(from).getTime()) / 86400_000;

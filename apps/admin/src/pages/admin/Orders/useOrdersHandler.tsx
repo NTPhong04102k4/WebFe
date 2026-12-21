@@ -1,20 +1,17 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Eye } from "lucide-react";
 import { useAdminOrders, useRevenue } from "@soldcars/shared/query/order/useOrderQueries";
 import { monthRangeLocal } from "@soldcars/shared/common/utils/localDate";
 
 const fmt = (v: number | null | undefined) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(v ?? 0);
 
-const currentMonthRange = monthRangeLocal(new Date());
-export const monthStart = currentMonthRange.from;
-export const monthEnd = currentMonthRange.to;
-
 export const ORDER_STATUS_COLORS: Record<string, string> = {
   Pending: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
   Processing: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
   Completed: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
-  Cancelled: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+  Cancelled: "bg-red-50 text-red-600 dark:bg-red-900/50 dark:text-red-200",
   Refunded: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
 };
 
@@ -26,17 +23,59 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   Refunded: "Đã hoàn tiền",
 };
 
-const PAY_STATUS_LABELS: Record<string, string> = {
+export const PAY_STATUS_LABELS: Record<string, string> = {
   Paid: "Đã thanh toán",
+  Pending: "Chờ thanh toán",
+  PartialPaid: "Thanh toán một phần",
   Unpaid: "Chưa thanh toán",
+  Failed: "Thanh toán thất bại",
   Refunded: "Đã hoàn tiền",
 };
 
-const PAY_STATUS_COLORS: Record<string, string> = {
+export const PAY_STATUS_COLORS: Record<string, string> = {
   Paid: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
+  Pending: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+  PartialPaid: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
   Unpaid: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
+  Failed: "bg-red-50 text-red-600 dark:bg-red-900/50 dark:text-red-200",
   Refunded: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
 };
+
+function escapeCsvCell(value: unknown): string {
+  const s = value == null ? "" : String(value);
+  if (/[",\r\n]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
+export function formatOrdersCsv(
+  orders: Array<{
+    orderNumber: string;
+    customerName?: string | null;
+    customerEmail?: string | null;
+    totalAmount: number;
+    orderStatus: string;
+    paymentStatus: string;
+    paymentDate?: string | null;
+  }>
+): string {
+  const header = "Mã đơn,Khách hàng,Email,Tổng tiền,Đơn hàng,Thanh toán,Ngày tạo";
+  const rows = orders.map((o) =>
+    [
+      o.orderNumber,
+      o.customerName ?? "",
+      o.customerEmail ?? "",
+      o.totalAmount,
+      ORDER_STATUS_LABELS[o.orderStatus] ?? o.orderStatus,
+      PAY_STATUS_LABELS[o.paymentStatus] ?? o.paymentStatus,
+      o.paymentDate ?? "",
+    ]
+      .map(escapeCsvCell)
+      .join(",")
+  );
+  return `\uFEFF${[header, ...rows].join("\n")}`;
+}
 
 const PAGE_SIZE = 20;
 
@@ -47,6 +86,11 @@ export function useOrdersHandler() {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [selectedOrderNumber, setSelectedOrderNumber] = useState<string | null>(null);
+
+  const { from: monthStart, to: monthEnd } = useMemo(
+    () => monthRangeLocal(new Date()),
+    []
+  );
 
   const params = {
     page,
@@ -78,11 +122,8 @@ export function useOrdersHandler() {
   };
 
   const exportCsv = () => {
-    const header = "Mã đơn,Khách hàng,Email,Tổng tiền,Đơn hàng,Thanh toán,Ngày tạo";
-    const rows = orders.map((o) =>
-      [o.orderNumber, o.customerName, o.customerEmail, o.totalAmount, o.orderStatus, o.paymentStatus, o.paymentDate ?? ""].join(",")
-    );
-    const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv" });
+    const csv = formatOrdersCsv(orders);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -108,7 +149,7 @@ export function useOrdersHandler() {
         cell: ({ row }) => (
           <div>
             <p className="font-medium text-slate-700 dark:text-slate-200">{row.original.customerName ?? "—"}</p>
-            <p className="text-xs text-slate-400">{row.original.customerEmail ?? "—"}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{row.original.customerEmail ?? "—"}</p>
           </div>
         ),
       },
@@ -151,7 +192,7 @@ export function useOrdersHandler() {
         cell: ({ getValue }) => {
           const v = getValue();
           return (
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               {v ? new Date(String(v)).toLocaleDateString("vi-VN") : "—"}
             </span>
           );
@@ -163,15 +204,16 @@ export function useOrdersHandler() {
         enableSorting: false,
         cell: ({ row }) => (
           <button
+            type="button"
             onClick={() => setSelectedOrderNumber(row.original.orderNumber)}
-            className="rounded border border-slate-300 px-2 py-1 text-xs text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
           >
-            Chi tiết
+            <Eye className="h-3.5 w-3.5" />
+            <span>Chi tiết</span>
           </button>
         ),
       },
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
 
@@ -181,6 +223,7 @@ export function useOrdersHandler() {
     status, setStatus,
     fromDate, setFromDate,
     toDate, setToDate,
+    monthStart, monthEnd,
     selectedOrderNumber, setSelectedOrderNumber,
     data, isLoading, isFetching, refetch,
     revenueQ, pendingQ, processingQ,

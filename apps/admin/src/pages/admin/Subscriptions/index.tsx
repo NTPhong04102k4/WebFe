@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CreditCard, Filter } from "lucide-react";
+import { ChevronLeft, ChevronRight, CreditCard, Filter, RotateCcw } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 
 import { useAdminSubscriptions } from "@soldcars/shared/query/premium/usePremiumQueries";
@@ -25,7 +25,7 @@ const TYPE_OPTIONS: SelectOption[] = [
 
 const STATUS_OPTIONS: SelectOption[] = [
   { value: "true", label: "Đang hoạt động" },
-  { value: "false", label: "Đã hết hạn / Hủy" },
+  { value: "false", label: "Đã hết hạn / Huỷ" },
 ];
 
 const columns: ColumnDef<AdminSubscription>[] = [
@@ -97,7 +97,7 @@ const columns: ColumnDef<AdminSubscription>[] = [
     cell: ({ row }) => {
       const { isActive, daysRemaining } = row.original;
       return isActive && daysRemaining > 0 ? (
-        <span className={`text-xs font-medium ${daysRemaining <= 7 ? "text-red-500" : "text-slate-600 dark:text-slate-300"}`}>
+        <span className={`text-xs font-medium ${daysRemaining <= 7 ? "text-red-500 dark:text-red-200" : "text-slate-600 dark:text-slate-300"}`}>
           {daysRemaining} ngày
         </span>
       ) : (
@@ -156,10 +156,20 @@ export default function AdminSubscriptionsPage() {
           value={isActiveFilter}
           onChange={(e) => { setIsActiveFilter(e.target.value); setPage(1); }}
         />
+        {(subscriptionType || isActiveFilter) && (
+          <button
+            type="button"
+            onClick={() => { setSubscriptionType(""); setIsActiveFilter(""); setPage(1); }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Xoá lọc</span>
+          </button>
+        )}
       </div>
 
       {error ? (
-        <div className="p-6 text-center text-sm text-red-500">
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/40 dark:text-red-200">
           Lỗi tải dữ liệu: {(error as Error).message}
         </div>
       ) : (
@@ -167,6 +177,7 @@ export default function AdminSubscriptionsPage() {
           data={items}
           columns={columns}
           loading={isLoading}
+          getRowId={(row) => String(row.userPremiumID)}
           emptyTitle="Không có đăng ký nào"
         />
       )}
@@ -178,18 +189,22 @@ export default function AdminSubscriptionsPage() {
           </span>
           <div className="flex gap-2">
             <button
+              type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Trước
+              <ChevronLeft className="h-4 w-4" />
+              <span>Trước</span>
             </button>
             <button
+              type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Sau
+              <span>Sau</span>
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>

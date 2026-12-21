@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Select, type SelectOption, DataTable } from "@ntphong04102k4/core-sdk";
 import { usePremiumPlans, useAdminSubscriptions } from "@soldcars/shared/query/premium/usePremiumQueries";
@@ -8,16 +9,16 @@ import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 type StatusTab = "all" | "active" | "pending" | "expired";
 
 const STATUS_TABS: { value: StatusTab; label: string }[] = [
-  { value: "all",     label: "Tất cả"  },
-  { value: "active",  label: "Active"  },
-  { value: "pending", label: "Pending" },
-  { value: "expired", label: "Expired" },
+  { value: "all",     label: "Tất cả"          },
+  { value: "active",  label: "Đang hoạt động"  },
+  { value: "pending", label: "Chờ thanh toán"  },
+  { value: "expired", label: "Đã hết hạn"      },
 ];
 
 const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
-  Active:  { label: "Active",  cls: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400"   },
-  Pending: { label: "Pending", cls: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400" },
-  Expired: { label: "Expired", cls: "bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400"       },
+  Active:  { label: "Đang hoạt động", cls: "bg-green-100 text-green-700 dark:bg-emerald-900/40 dark:text-emerald-300" },
+  Pending: { label: "Chờ thanh toán", cls: "bg-yellow-100 text-yellow-700 dark:bg-amber-900/40 dark:text-amber-300"  },
+  Expired: { label: "Đã hết hạn",     cls: "bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300"       },
 };
 
 const PAGE_SIZE = 20;
@@ -157,10 +158,10 @@ export function SubscriptionOverview() {
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: "Tổng",    value: counts.total,   cls: "text-slate-700 dark:text-slate-100"  },
-          { label: "Active",  value: counts.active,  cls: "text-green-600 dark:text-green-400"   },
-          { label: "Pending", value: counts.pending, cls: "text-yellow-600 dark:text-yellow-400" },
-          { label: "Expired", value: counts.expired, cls: "text-slate-400"                       },
+          { label: "Tổng",           value: counts.total,   cls: "text-slate-700 dark:text-slate-100"    },
+          { label: "Đang hoạt động", value: counts.active,  cls: "text-green-600 dark:text-emerald-300"  },
+          { label: "Chờ thanh toán", value: counts.pending, cls: "text-yellow-600 dark:text-amber-300"   },
+          { label: "Đã hết hạn",     value: counts.expired, cls: "text-slate-500 dark:text-slate-400"    },
         ].map((c) => (
           <div key={c.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{c.label}</p>
@@ -209,26 +210,30 @@ export function SubscriptionOverview() {
         loading={tableQuery.isLoading}
         getRowId={(row) => String(row.userPremiumID)}
         emptyTitle="Không có dữ liệu"
-        emptyDescription="Chưa có subscription phù hợp với bộ lọc."
+        emptyDescription="Chưa có đăng ký phù hợp với bộ lọc."
       />
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <p>Trang {page} / {totalPages} · {totalCount} bản ghi</p>
-          <div className="flex gap-1">
+          <div className="flex gap-2">
             <button
+              type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              ← Trước
+              <ChevronLeft className="h-4 w-4" />
+              <span>Trước</span>
             </button>
             <button
+              type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages}
-              className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Sau →
+              <span>Sau</span>
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>

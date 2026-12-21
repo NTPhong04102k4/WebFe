@@ -27,10 +27,10 @@ export function PlanStats({ plans }: Props) {
     {
       label: "Tổng số gói",
       value: plans.length,
-      sub: "bao gồm inactive",
+      sub: "bao gồm đã tắt",
       icon: DollarSign,
-      color: "text-blue-600",
-      bg: "bg-blue-50 dark:bg-blue-900/20",
+      color: "text-blue-600 dark:text-blue-300",
+      bg: "bg-blue-50 dark:bg-blue-900/30",
     },
     {
       label: "Giá thấp nhất",

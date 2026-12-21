@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Banknote, X } from "lucide-react";
 import { notify, Input, Modal } from "@ntphong04102k4/core-sdk";
 import { useRecordCash } from "@soldcars/shared/query/order/useOrderQueries";
 
@@ -15,6 +16,14 @@ export function RecordCashModal({ open, orderNumber, totalAmount, onClose }: Pro
   const [notes, setNotes] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const recordCash = useRecordCash(orderNumber);
+
+  useEffect(() => {
+    if (!open) return;
+    setAmount(totalAmount > 0 ? String(totalAmount) : "");
+    setReceiptNumber("");
+    setNotes("");
+    setSubmitted(false);
+  }, [open, orderNumber, totalAmount]);
 
   const parsedAmount = Number(amount.replace(/\D/g, ""));
   const amountError = submitted && (!parsedAmount || parsedAmount <= 0)
@@ -48,18 +57,22 @@ export function RecordCashModal({ open, orderNumber, totalAmount, onClose }: Pro
       footer={
         <div className="flex gap-2">
           <button
+            type="button"
             onClick={onClose}
             disabled={recordCash.isPending}
-            className="flex-1 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
           >
-            Huỷ
+            <X className="h-4 w-4" />
+            <span>Huỷ</span>
           </button>
           <button
+            type="button"
             onClick={handleSubmit}
             disabled={recordCash.isPending}
-            className="flex-1 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
           >
-            {recordCash.isPending ? "Đang ghi..." : "Xác nhận thu"}
+            <Banknote className="h-4 w-4" />
+            <span>{recordCash.isPending ? "Đang ghi..." : "Xác nhận thu"}</span>
           </button>
         </div>
       }

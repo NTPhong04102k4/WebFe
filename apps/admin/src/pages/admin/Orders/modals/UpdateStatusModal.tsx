@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Save, X } from "lucide-react";
 import { notify, Select, type SelectOption, Modal } from "@ntphong04102k4/core-sdk";
 import { useUpdateOrderStatus } from "@soldcars/shared/query/order/useOrderQueries";
 
@@ -29,6 +30,16 @@ export function UpdateStatusModal({ open, orderNumber, currentStatus, onClose }:
   const [notes, setNotes] = useState("");
   const updateStatus = useUpdateOrderStatus();
 
+  useEffect(() => {
+    if (!open) return;
+    setStatus(
+      ORDER_STATUSES.includes(currentStatus as OrderStatus)
+        ? (currentStatus as OrderStatus)
+        : "Pending"
+    );
+    setNotes("");
+  }, [open, orderNumber, currentStatus]);
+
   const handleSubmit = () => {
     updateStatus.mutate(
       { orderNumber, status, notes: notes.trim() || undefined },
@@ -50,18 +61,22 @@ export function UpdateStatusModal({ open, orderNumber, currentStatus, onClose }:
       footer={
         <div className="flex gap-2">
           <button
+            type="button"
             onClick={onClose}
             disabled={updateStatus.isPending}
-            className="flex-1 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
           >
-            Huỷ
+            <X className="h-4 w-4" />
+            <span>Huỷ</span>
           </button>
           <button
+            type="button"
             onClick={handleSubmit}
             disabled={updateStatus.isPending}
-            className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            {updateStatus.isPending ? "Đang lưu..." : "Lưu"}
+            <Save className="h-4 w-4" />
+            <span>{updateStatus.isPending ? "Đang lưu..." : "Lưu"}</span>
           </button>
         </div>
       }

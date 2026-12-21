@@ -1,8 +1,8 @@
-import { ShoppingBag, Search, Download, RefreshCw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, RefreshCw, RotateCcw, Search, ShoppingBag } from "lucide-react";
 import { Input, Select, type SelectOption, DataTable } from "@ntphong04102k4/core-sdk";
 
 import { OrderDetailPanel } from "./OrderDetailPanel";
-import { useOrdersHandler, monthStart, monthEnd, ORDER_STATUS_LABELS } from "./useOrdersHandler";
+import { useOrdersHandler, ORDER_STATUS_LABELS } from "./useOrdersHandler";
 
 const fmt = (v: number | null | undefined) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(v ?? 0);
@@ -26,8 +26,8 @@ export default function AdminOrdersPage() {
     {
       label: "Doanh thu tháng",
       value: h.revenueQ.data ? fmt(h.revenueQ.data.totalRevenue) : "…",
-      hint: `${monthStart} – ${monthEnd}`,
-      color: "text-green-600",
+      hint: `${h.monthStart} – ${h.monthEnd}`,
+      color: "text-green-600 dark:text-emerald-300",
     },
     {
       label: "Tổng đơn tháng",
@@ -102,10 +102,12 @@ export default function AdminOrdersPage() {
         />
         {h.hasFilters && (
           <button
+            type="button"
             onClick={h.clearFilters}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            Xóa lọc
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Xoá lọc</span>
           </button>
         )}
       </div>
@@ -126,18 +128,22 @@ export default function AdminOrdersPage() {
           </span>
           <div className="flex gap-2">
             <button
+              type="button"
               disabled={h.page <= 1}
               onClick={() => h.setPage((p) => p - 1)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Trước
+              <ChevronLeft className="h-4 w-4" />
+              <span>Trước</span>
             </button>
             <button
+              type="button"
               disabled={h.page >= h.totalPages}
               onClick={() => h.setPage((p) => p + 1)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Sau
+              <span>Sau</span>
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>

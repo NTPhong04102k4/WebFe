@@ -1,9 +1,47 @@
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Save, Trash2, X } from "lucide-react";
 import { notify, Input, Checkbox, Modal } from "@ntphong04102k4/core-sdk";
 import { useAdminPremiumMutations } from "@soldcars/shared/query/premium/usePremiumQueries";
 import type { PremiumPlan, PremiumPlanCreateRequest } from "@soldcars/shared/services/api/functions/premium/premium.types";
 import { parsePlanFeatures } from "@soldcars/shared/services/api/functions/premium/premium.types";
+
+export type PremiumPlanFormField =
+  | "planCode"
+  | "planName"
+  | "monthlyPrice"
+  | "yearlyPrice"
+  | "maxCarsView"
+  | "maxOrdersPerMonth";
+
+export function validatePremiumPlanForm(input: {
+  planCode: string;
+  planName: string;
+  monthlyPrice: number;
+  yearlyPrice: number;
+  maxCarsView?: number | null;
+  maxOrdersPerMonth?: number | null;
+}): Partial<Record<PremiumPlanFormField, string>> {
+  const errors: Partial<Record<PremiumPlanFormField, string>> = {};
+  if (!input.planCode.trim()) {
+    errors.planCode = "Vui lòng nhập mã gói.";
+  }
+  if (!input.planName.trim()) {
+    errors.planName = "Vui lòng nhập tên gói.";
+  }
+  if (!Number.isFinite(input.monthlyPrice) || input.monthlyPrice < 0) {
+    errors.monthlyPrice = "Giá tháng không được âm.";
+  }
+  if (!Number.isFinite(input.yearlyPrice) || input.yearlyPrice < 0) {
+    errors.yearlyPrice = "Giá năm không được âm.";
+  }
+  if (input.maxCarsView != null && (!Number.isFinite(input.maxCarsView) || input.maxCarsView < 0)) {
+    errors.maxCarsView = "Giới hạn xe xem không được âm.";
+  }
+  if (input.maxOrdersPerMonth != null && (!Number.isFinite(input.maxOrdersPerMonth) || input.maxOrdersPerMonth < 0)) {
+    errors.maxOrdersPerMonth = "Giới hạn đơn/tháng không được âm.";
+  }
+  return errors;
+}
 
 type Props = {
   open: boolean;
@@ -30,10 +68,12 @@ const emptyForm = (): FormState => ({
 export function PremiumPlanFormModal({ open, editingPlan, onClose }: Props) {
   const { createPlan, updatePlan } = useAdminPremiumMutations();
   const [form, setForm] = useState<FormState>(emptyForm());
+  const [errors, setErrors] = useState<Partial<Record<PremiumPlanFormField, string>>>({});
   const [newFeature, setNewFeature] = useState("");
 
   useEffect(() => {
     if (!open) return;
+    setErrors({});
     if (editingPlan) {
       setForm({
         planCode: editingPlan.planCode ?? "",
@@ -68,8 +108,19 @@ export function PremiumPlanFormModal({ open, editingPlan, onClose }: Props) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const errs = validatePremiumPlanForm(form);
+    if (Object.keys(errs).length > 0) {
+      setErrors(errs);
+      return;
+    }
+    setErrors({});
     const { featuresArr, ...rest } = form;
-    const payload: PremiumPlanCreateRequest = { ...rest, features: JSON.stringify(featuresArr) };
+    const payload: PremiumPlanCreateRequest = {
+      ...rest,
+      planCode: rest.planCode.trim(),
+      planName: rest.planName.trim(),
+      features: JSON.stringify(featuresArr),
+    };
     try {
       if (editingPlan) {
         await updatePlan.mutateAsync({ id: editingPlan.planID, req: payload });
@@ -96,29 +147,35 @@ export function PremiumPlanFormModal({ open, editingPlan, onClose }: Props) {
             type="button"
             onClick={onClose}
             disabled={isPending}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
           >
-            Hủy
+            <X className="h-4 w-4" />
+            <span>Huỷ</span>
           </button>
           <button
             type="submit"
             form="premium-plan-form"
             disabled={isPending}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            {isPending ? "Đang lưu..." : editingPlan ? "Cập nhật" : "Tạo mới"}
+            {editingPlan ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+            <span>{isPending ? "Đang lưu..." : editingPlan ? "Cập nhật" : "Tạo mới"}</span>
           </button>
         </div>
       }
     >
-      <form id="premium-plan-form" onSubmit={handleSubmit} className="space-y-4">
+      <form id="premium-plan-form" onSubmit={handleSubmit} noValidate className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2 sm:col-span-1">
             <Input
               label="Mã gói"
               required
               value={form.planCode}
-              onChange={(e) => setForm((f) => ({ ...f, planCode: e.target.value }))}
+              error={errors.planCode}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, planCode: e.target.value }));
+                setErrors((p) => ({ ...p, planCode: undefined }));
+              }}
               placeholder="VD: GOLD_PLAN (duy nhất, không đổi sau khi tạo)"
               disabled={!!editingPlan}
             />
@@ -128,28 +185,40 @@ export function PremiumPlanFormModal({ open, editingPlan, onClose }: Props) {
               label="Tên gói"
               required
               value={form.planName}
-              onChange={(e) => setForm((f) => ({ ...f, planName: e.target.value }))}
+              error={errors.planName}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, planName: e.target.value }));
+                setErrors((p) => ({ ...p, planName: undefined }));
+              }}
               placeholder="VD: Gói Vàng"
             />
           </div>
           <div>
             <Input
-              label="Giá tháng (VND)"
+              label="Giá tháng (VNĐ)"
               required
               type="number"
               min={0}
               value={form.monthlyPrice}
-              onChange={(e) => setForm((f) => ({ ...f, monthlyPrice: Number(e.target.value) }))}
+              error={errors.monthlyPrice}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, monthlyPrice: Number(e.target.value) }));
+                setErrors((p) => ({ ...p, monthlyPrice: undefined }));
+              }}
             />
           </div>
           <div>
             <Input
-              label="Giá năm (VND)"
+              label="Giá năm (VNĐ)"
               required
               type="number"
               min={0}
               value={form.yearlyPrice}
-              onChange={(e) => setForm((f) => ({ ...f, yearlyPrice: Number(e.target.value) }))}
+              error={errors.yearlyPrice}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, yearlyPrice: Number(e.target.value) }));
+                setErrors((p) => ({ ...p, yearlyPrice: undefined }));
+              }}
             />
           </div>
           <div>
@@ -158,7 +227,11 @@ export function PremiumPlanFormModal({ open, editingPlan, onClose }: Props) {
               type="number"
               min={0}
               value={form.maxCarsView ?? ""}
-              onChange={(e) => setForm((f) => ({ ...f, maxCarsView: e.target.value ? Number(e.target.value) : null }))}
+              error={errors.maxCarsView}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, maxCarsView: e.target.value ? Number(e.target.value) : null }));
+                setErrors((p) => ({ ...p, maxCarsView: undefined }));
+              }}
               placeholder="Để trống = không giới hạn"
             />
           </div>
@@ -168,7 +241,11 @@ export function PremiumPlanFormModal({ open, editingPlan, onClose }: Props) {
               type="number"
               min={0}
               value={form.maxOrdersPerMonth ?? ""}
-              onChange={(e) => setForm((f) => ({ ...f, maxOrdersPerMonth: e.target.value ? Number(e.target.value) : null }))}
+              error={errors.maxOrdersPerMonth}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, maxOrdersPerMonth: e.target.value ? Number(e.target.value) : null }));
+                setErrors((p) => ({ ...p, maxOrdersPerMonth: undefined }));
+              }}
               placeholder="Để trống = không giới hạn"
             />
           </div>
@@ -209,18 +286,24 @@ export function PremiumPlanFormModal({ open, editingPlan, onClose }: Props) {
             <button
               type="button"
               onClick={addFeature}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               <Plus className="h-4 w-4" />
+              <span>Thêm</span>
             </button>
           </div>
           {form.featuresArr.length > 0 && (
             <ul className="space-y-1">
               {form.featuresArr.map((feat, i) => (
                 <li key={i} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5 text-sm dark:bg-slate-800">
-                  <span className="text-slate-700 dark:text-slate-300">{feat}</span>
-                  <button type="button" onClick={() => removeFeature(i)} className="text-red-500 hover:text-red-700">
+                  <span className="text-slate-700 dark:text-slate-200">{feat}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeFeature(i)}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-red-500 hover:text-red-700 dark:text-red-200 dark:hover:text-red-100"
+                  >
                     <Trash2 className="h-3.5 w-3.5" />
+                    <span>Xoá</span>
                   </button>
                 </li>
               ))}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Sparkles } from "lucide-react";
+import { Plus, RotateCcw, Sparkles, Trash2, X } from "lucide-react";
 import {
   notify,
   EmptyState,
@@ -90,7 +90,7 @@ export default function AdminPremiumPlansPage() {
                 : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
-            {t === "plans" ? "Gói Premium" : "Thống kê & Subscriptions"}
+            {t === "plans" ? "Gói Premium" : "Thống kê & Đăng ký"}
           </button>
         ))}
       </div>
@@ -106,8 +106,13 @@ export default function AdminPremiumPlansPage() {
               className="w-auto"
             />
             {isActiveFilter !== "all" && (
-              <button onClick={() => setIsActiveFilter("all")} className="text-xs text-slate-400 hover:text-slate-600">
-                Xóa lọc
+              <button
+                type="button"
+                onClick={() => setIsActiveFilter("all")}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Xoá lọc</span>
               </button>
             )}
           </div>
@@ -149,41 +154,46 @@ export default function AdminPremiumPlansPage() {
 
       <Modal
         open={!!deleteConfirmItem}
-        title="Xác nhận xóa gói"
+        title="Xác nhận xoá gói"
         onClose={() => setDeleteConfirmItem(null)}
         size="sm"
         footer={
           <div className="flex justify-end gap-2">
             <button
+              type="button"
               onClick={() => setDeleteConfirmItem(null)}
               disabled={deletePlan.isPending}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Huỷ
+              <X className="h-4 w-4" />
+              <span>Huỷ</span>
             </button>
             <button
+              type="button"
               onClick={confirmDelete}
               disabled={deletePlan.isPending}
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-600 disabled:opacity-60 dark:hover:bg-red-400"
             >
-              {deletePlan.isPending ? "Đang xóa..." : "Xóa"}
+              <Trash2 className="h-4 w-4" />
+              <span>{deletePlan.isPending ? "Đang xoá..." : "Xoá"}</span>
             </button>
           </div>
         }
       >
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Xóa gói <span className="font-semibold text-slate-800 dark:text-slate-100">"{deleteConfirmItem?.planName}"</span>?
+          Xoá gói <span className="font-semibold text-slate-800 dark:text-slate-100">"{deleteConfirmItem?.planName}"</span>?
           Hành động này không thể hoàn tác.
         </p>
       </Modal>
 
       <Modal
         open={!!deprecateDialog}
-        title="Gói đã tắt nhưng chưa xóa hoàn toàn"
+        title="Gói đã tắt nhưng chưa xoá hoàn toàn"
         onClose={() => setDeprecateDialog(null)}
         size="sm"
         footer={
           <button
+            type="button"
             onClick={() => setDeprecateDialog(null)}
             className="w-full rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600"
           >
@@ -200,7 +210,7 @@ export default function AdminPremiumPlansPage() {
           )}
         </p>
         <p className="mt-1 text-xs text-slate-400">
-          Gói đã được đánh dấu "Đang deprecate" — không nhận đăng ký mới.
+          Gói đã được đánh dấu ngừng nhận đăng ký mới.
         </p>
       </Modal>
     </div>

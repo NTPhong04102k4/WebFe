@@ -1,17 +1,19 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   useFinanceRevenue,
   useFinancePayrolls,
   useFinanceSummary,
   useFinancePayrollSummary,
 } from "@soldcars/shared/query/finance/useFinanceQueries";
-import { DEFAULT_FROM, DEFAULT_TO, groupByFromRange, toISO } from "./financeHelpers";
+import { getCurrentMonthRange, groupByFromRange, toISO } from "./financeHelpers";
 
 export function useFinanceHandler() {
-  const [fromDate, setFromDate] = useState(DEFAULT_FROM);
-  const [toDate, setToDate] = useState(DEFAULT_TO);
+  const defaultRange = useMemo(() => getCurrentMonthRange(), []);
+  const [fromDate, setFromDate] = useState(defaultRange.from);
+  const [toDate, setToDate] = useState(defaultRange.to);
 
-  const isCurrentMonth = fromDate === DEFAULT_FROM && toDate === DEFAULT_TO;
+  const isCurrentMonth =
+    fromDate === defaultRange.from && toDate === defaultRange.to;
   const groupBy = groupByFromRange(fromDate, toDate);
 
   const summaryQ = useFinanceSummary({ fromDate, toDate, groupBy });
@@ -40,8 +42,9 @@ export function useFinanceHandler() {
   const currentPeriodLabel = toISO(new Date()).slice(0, 7);
 
   const handleReset = () => {
-    setFromDate(DEFAULT_FROM);
-    setToDate(DEFAULT_TO);
+    const fresh = getCurrentMonthRange();
+    setFromDate(fresh.from);
+    setToDate(fresh.to);
   };
 
   return {

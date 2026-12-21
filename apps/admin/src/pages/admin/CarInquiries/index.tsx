@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { UserCog } from "lucide-react";
+import { ChevronLeft, ChevronRight, UserCog } from "lucide-react";
 
 import { notify, Select, type SelectOption, DataTable } from "@ntphong04102k4/core-sdk";
 import { formatDateTime } from "@/common/utils/formatDate";
@@ -20,7 +20,7 @@ export default function AdminCarInquiriesPage() {
   const [status, setStatus] = useState("");
   const pageSize = 10;
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ["car-inquiries", page, pageSize, status],
     queryFn: () =>
       carInquiryRouteFn.getPaging({
@@ -119,14 +119,20 @@ export default function AdminCarInquiriesPage() {
         />
       </div>
 
-      <DataTable
-        data={items}
-        columns={columns}
-        loading={isLoading}
-        getRowId={(row) => String(row.inquiryID)}
-        emptyTitle="Chưa có khách hàng quan tâm"
-        emptyDescription="Chưa có yêu cầu liên hệ nào cho xe hết hàng."
-      />
+      {error ? (
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/40 dark:text-red-200">
+          Không thể tải danh sách khách quan tâm. Vui lòng thử lại.
+        </div>
+      ) : (
+        <DataTable
+          data={items}
+          columns={columns}
+          loading={isLoading}
+          getRowId={(row) => String(row.inquiryID)}
+          emptyTitle="Chưa có khách hàng quan tâm"
+          emptyDescription="Chưa có yêu cầu liên hệ nào cho xe hết hàng."
+        />
+      )}
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between text-sm">
@@ -135,18 +141,22 @@ export default function AdminCarInquiriesPage() {
           </span>
           <div className="flex gap-2">
             <button
+              type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-600 disabled:opacity-40 dark:border-slate-600 dark:text-slate-300"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Trước
+              <ChevronLeft className="h-4 w-4" />
+              <span>Trước</span>
             </button>
             <button
+              type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-600 disabled:opacity-40 dark:border-slate-600 dark:text-slate-300"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Sau
+              <span>Sau</span>
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>

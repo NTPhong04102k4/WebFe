@@ -25,17 +25,15 @@ import { notify, Loading } from "@ntphong04102k4/core-sdk";
 import type { CheckPaymentResult } from "@soldcars/shared/services/api/functions/orders/order.api";
 import { UpdateStatusModal } from "./modals/UpdateStatusModal";
 import { RecordCashModal } from "./modals/RecordCashModal";
+import {
+  ORDER_STATUS_COLORS,
+  ORDER_STATUS_LABELS,
+  PAY_STATUS_COLORS,
+  PAY_STATUS_LABELS,
+} from "./useOrdersHandler";
 
 const fmt = (v: number) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(v);
-
-const STATUS_COLORS: Record<string, string> = {
-  Pending: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-  Processing: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
-  Completed: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
-  Cancelled: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
-  Refunded: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
-};
 
 type Props = {
   orderNumber: string | null;
@@ -124,18 +122,12 @@ export function OrderDetailPanel({ orderNumber, onClose }: Props) {
 
               <section>
                 <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Trạng thái</h3>
-                <div className="flex gap-2">
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_COLORS[order.orderStatus] ?? "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`}>
-                    {order.orderStatus}
+                <div className="flex flex-wrap gap-2">
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${ORDER_STATUS_COLORS[order.orderStatus] ?? "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`}>
+                    {ORDER_STATUS_LABELS[order.orderStatus] ?? order.orderStatus}
                   </span>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                    order.paymentStatus === "Paid"
-                      ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300"
-                      : order.paymentStatus === "Refunded"
-                      ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300"
-                      : "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300"
-                  }`}>
-                    {order.paymentStatus}
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${PAY_STATUS_COLORS[order.paymentStatus] ?? "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`}>
+                    {PAY_STATUS_LABELS[order.paymentStatus] ?? order.paymentStatus}
                   </span>
                 </div>
               </section>
