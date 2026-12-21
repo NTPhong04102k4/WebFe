@@ -173,17 +173,13 @@ export function useUpdateProfile() {
 }
 
 // ─── useChangePassword ─────────────────────────────────────────────────────
+// Mật khẩu gửi trong body (không qua query string); backend xác định user từ JWT nên không gửi username.
 export function useChangePassword() {
-  const username = useAuthStore((s) => s.user?.username ?? "");
-
   return useMutation({
     mutationFn: (data: ChangePasswordValues) =>
-      apiClient.patch(API.user.changePassword, null, {
-        params: {
-          passwordOld: data.currentPassword,
-          newPassword: data.newPassword,
-          username,
-        },
+      apiClient.patch(API.user.changePassword, {
+        currentPassword: data.currentPassword,
+        newPassword: data.newPassword,
       }),
   });
 }
