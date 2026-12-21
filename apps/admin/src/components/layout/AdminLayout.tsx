@@ -146,7 +146,7 @@ function SidebarItem({
                 to={child.to}
                 className={`block rounded-lg px-3 py-1.5 text-sm transition-colors ${
                   location.pathname === child.to
-                    ? 'bg-blue-600 font-medium text-white dark:bg-blue-500 dark:text-slate-900'
+                    ? 'bg-blue-600 font-medium text-white dark:bg-blue-600 dark:text-white'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100'
                 }`}
               >
@@ -164,7 +164,7 @@ function SidebarItem({
       to={item.to!}
       className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
         location.pathname === item.to
-          ? 'bg-blue-600 text-white dark:bg-blue-500 dark:text-slate-900'
+          ? 'bg-blue-600 text-white dark:bg-blue-600 dark:text-white'
           : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100'
       }`}
     >
@@ -222,7 +222,7 @@ export default function AdminLayout() {
         </div>
         <button
           onClick={handleLogout}
-          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-900"
+          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-red-500 transition-colors hover:bg-red-50 dark:text-red-200 dark:hover:bg-red-900/60"
         >
           <LogOut className="h-4 w-4" /> Đăng xuất
         </button>
@@ -267,11 +267,21 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-slate-400 text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600/30 dark:border-slate-500 dark:text-slate-100 dark:hover:bg-slate-800 dark:focus:ring-blue-300/30"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600/30 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 dark:focus:ring-blue-300/30"
               aria-label={isDarkTheme ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-              title={isDarkTheme ? 'Sáng' : 'Tối'}
+              title={isDarkTheme ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
             >
-              {isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {isDarkTheme ? (
+                <>
+                  <Sun className="h-4 w-4 text-amber-400" />
+                  <span>Sáng</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-4 w-4 text-slate-600" />
+                  <span>Tối</span>
+                </>
+              )}
             </button>
             <span className="hidden text-sm text-slate-600 dark:text-slate-300 sm:block">
               Xin chào, <strong>{user?.fullName || user?.username}</strong>

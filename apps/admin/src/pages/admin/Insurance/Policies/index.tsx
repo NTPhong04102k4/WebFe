@@ -2,7 +2,22 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import dayjs from "dayjs";
-import { X } from "lucide-react";
+import {
+  BadgeCheck,
+  Ban,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  FileCheck2,
+  FileText,
+  Link2,
+  Plus,
+  RefreshCw,
+  Search,
+  Send,
+  X,
+  XCircle,
+} from "lucide-react";
 import {
   DataTable,
   EmptyState,
@@ -65,9 +80,9 @@ function statusBadgeClass(status: string): string {
       return "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300";
     case "Rejected":
     case "Cancelled":
-      return "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300";
+      return "bg-red-50 text-red-600 dark:bg-red-900/50 dark:text-red-200";
     default:
-      return "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300";
+      return "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200";
   }
 }
 
@@ -100,18 +115,20 @@ function CustomerPickerField({
             <button
               type="button"
               onClick={onClear}
-              className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               aria-label="Bỏ chọn khách hàng"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
+              <span>Xoá chọn</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={onPick}
-              className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300"
+              className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Đổi
+              <RefreshCw className="h-3 w-3" />
+              <span>Đổi</span>
             </button>
           )}
         </div>
@@ -119,9 +136,10 @@ function CustomerPickerField({
         <button
           type="button"
           onClick={onPick}
-          className="rounded-lg border border-dashed border-slate-300 px-3 py-2 text-left text-sm text-slate-500 hover:border-blue-400 hover:text-blue-600 dark:border-slate-600 dark:text-slate-400"
+          className="inline-flex items-center gap-2 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-left text-sm text-slate-500 transition-colors hover:border-blue-400 hover:text-blue-600 dark:border-slate-600 dark:text-slate-400 dark:hover:border-blue-400 dark:hover:text-blue-300"
         >
-          {placeholder}
+          <Search className="h-4 w-4 shrink-0" />
+          <span>{placeholder}</span>
         </button>
       )}
     </div>
@@ -305,8 +323,10 @@ export default function AdminInsurancePoliciesPage() {
         header: "Mã yêu cầu",
         cell: ({ row }) => (
           <div>
-            <div className="font-medium">{row.original.policyNumber}</div>
-            <div className="text-xs text-slate-500">
+            <div className="font-medium text-slate-900 dark:text-slate-100">
+              {row.original.policyNumber}
+            </div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">
               {formatDateVi(row.original.startDate)} –{" "}
               {formatDateVi(row.original.endDate)}
             </div>
@@ -324,9 +344,10 @@ export default function AdminInsurancePoliciesPage() {
                 href={row.original.documentUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-blue-600 hover:underline"
+                className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline dark:text-blue-300"
               >
-                Xem GCN
+                <FileText className="h-3 w-3 shrink-0" />
+                <span>Xem GCN</span>
               </a>
             )}
           </div>
@@ -337,10 +358,10 @@ export default function AdminInsurancePoliciesPage() {
         header: "Khách / Xe",
         cell: ({ row }) => (
           <div>
-            <div className="font-medium">
+            <div className="font-medium text-slate-900 dark:text-slate-100">
               {row.original.ownerFullName || row.original.userID}
             </div>
-            <div className="text-xs text-slate-500">
+            <div className="text-xs text-slate-500 dark:text-slate-400">
               {row.original.vehicleInfo || "—"}
             </div>
           </div>
@@ -351,8 +372,10 @@ export default function AdminInsurancePoliciesPage() {
         header: "Gói",
         cell: ({ row }) => (
           <div>
-            <div className="font-medium">{row.original.packageName || "—"}</div>
-            <div className="text-xs text-slate-500">
+            <div className="font-medium text-slate-900 dark:text-slate-100">
+              {row.original.packageName || "—"}
+            </div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">
               {[
                 row.original.companyName,
                 packageTypeLabel(row.original.packageType),
@@ -386,15 +409,16 @@ export default function AdminInsurancePoliciesPage() {
                     href={row.original.paymentUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-blue-600 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline dark:text-blue-300"
                   >
-                    Link thanh toán
+                    <ExternalLink className="h-3 w-3 shrink-0" />
+                    <span>Link thanh toán</span>
                   </a>
                 </div>
               )}
               {(eff === "Cancelled" || eff === "Rejected") &&
                 row.original.cancelReason && (
-                  <div className="max-w-[200px] text-xs text-red-600">
+                  <div className="max-w-[200px] text-xs text-red-500 dark:text-red-200">
                     Lý do: {row.original.cancelReason}
                   </div>
                 )}
@@ -451,10 +475,11 @@ export default function AdminInsurancePoliciesPage() {
                     <button
                       key={act}
                       type="button"
-                      className="rounded-lg border border-blue-300 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50 dark:border-blue-700 dark:text-blue-300"
+                      className="inline-flex items-center gap-1 rounded-lg border border-blue-300 px-2.5 py-1 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-50 dark:border-blue-400/60 dark:text-blue-300 dark:hover:bg-blue-900/50"
                       onClick={() => openActionModal(act, p)}
                     >
-                      Gửi link thanh toán
+                      <Link2 className="h-3.5 w-3.5 shrink-0" />
+                      <span>Gửi link thanh toán</span>
                     </button>
                   );
                 }
@@ -463,10 +488,11 @@ export default function AdminInsurancePoliciesPage() {
                     <button
                       key={act}
                       type="button"
-                      className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700"
+                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                       onClick={() => openActionModal(act, p)}
                     >
-                      Phát hành
+                      <FileCheck2 className="h-3.5 w-3.5 shrink-0" />
+                      <span>Phát hành</span>
                     </button>
                   );
                 }
@@ -475,10 +501,11 @@ export default function AdminInsurancePoliciesPage() {
                     <button
                       key={act}
                       type="button"
-                      className="rounded-lg border border-amber-300 px-2.5 py-1 text-xs font-medium text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300"
+                      className="inline-flex items-center gap-1 rounded-lg border border-amber-300 px-2.5 py-1 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-50 dark:border-amber-500/60 dark:text-amber-300 dark:hover:bg-amber-900/40"
                       onClick={() => openActionModal(act, p)}
                     >
-                      Hãng từ chối
+                      <Ban className="h-3.5 w-3.5 shrink-0" />
+                      <span>Hãng từ chối</span>
                     </button>
                   );
                 }
@@ -487,10 +514,11 @@ export default function AdminInsurancePoliciesPage() {
                     <button
                       key={act}
                       type="button"
-                      className="rounded-lg border border-red-300 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-700 dark:text-red-400"
+                      className="inline-flex items-center gap-1 rounded-lg border border-red-300 px-2.5 py-1 text-xs font-medium text-red-500 transition-colors hover:bg-red-50 dark:border-red-400/60 dark:text-red-200 dark:hover:bg-red-900/60"
                       onClick={() => openActionModal(act, p)}
                     >
-                      Huỷ
+                      <XCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span>Huỷ</span>
                     </button>
                   );
                 }
@@ -499,10 +527,11 @@ export default function AdminInsurancePoliciesPage() {
                     <button
                       key={act}
                       type="button"
-                      className="rounded-lg border border-emerald-300 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-300"
+                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 px-2.5 py-1 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-50 dark:border-emerald-500/60 dark:text-emerald-300 dark:hover:bg-emerald-900/40"
                       onClick={() => openActionModal(act, p)}
                     >
-                      Đã nhận hoa hồng
+                      <BadgeCheck className="h-3.5 w-3.5 shrink-0" />
+                      <span>Đã nhận hoa hồng</span>
                     </button>
                   );
                 }
@@ -671,10 +700,11 @@ export default function AdminInsurancePoliciesPage() {
           </div>
           <button
             type="button"
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
             onClick={openCreate}
           >
-            Tạo yêu cầu hộ khách
+            <Plus className="h-4 w-4" />
+            <span>Tạo yêu cầu hộ khách</span>
           </button>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -709,7 +739,7 @@ export default function AdminInsurancePoliciesPage() {
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/40 dark:text-red-200">
           Không lấy được danh sách hợp đồng bảo hiểm. Vui lòng thử lại.
         </div>
       ) : policies.length === 0 && !isLoading ? (
@@ -735,19 +765,21 @@ export default function AdminInsurancePoliciesPage() {
         <div className="flex gap-2">
           <button
             type="button"
-            className="rounded-lg border px-3 py-1.5 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             disabled={page <= 1}
             onClick={() => setPage(page - 1)}
           >
-            Trước
+            <ChevronLeft className="h-4 w-4" />
+            <span>Trước</span>
           </button>
           <button
             type="button"
-            className="rounded-lg border px-3 py-1.5 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             disabled={(data?.data.length ?? 0) < 20}
             onClick={() => setPage(page + 1)}
           >
-            Sau
+            <span>Sau</span>
+            <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -762,18 +794,20 @@ export default function AdminInsurancePoliciesPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="rounded-lg border px-4 py-2 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
               onClick={() => setCreateOpen(false)}
             >
-              Huỷ
+              <X className="h-4 w-4" />
+              <span>Huỷ</span>
             </button>
             <button
               type="button"
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
               onClick={() => void saveCreate()}
               disabled={createPolicy.isPending || !canSaveCreate}
             >
-              {createPolicy.isPending ? "Đang tạo..." : "Tạo yêu cầu"}
+              <Plus className="h-4 w-4" />
+              <span>{createPolicy.isPending ? "Đang tạo..." : "Tạo yêu cầu"}</span>
             </button>
           </div>
         }
@@ -844,7 +878,7 @@ export default function AdminInsurancePoliciesPage() {
           )}
 
           {selectedPackage && (
-            <div className="md:col-span-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm dark:border-blue-800 dark:bg-blue-950/40">
+            <div className="md:col-span-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm dark:border-blue-800 dark:bg-blue-900/40">
               {quoteLoading ? (
                 <span className="text-blue-700 dark:text-blue-300">
                   Đang tính báo giá...
@@ -879,19 +913,21 @@ export default function AdminInsurancePoliciesPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="rounded-lg border px-4 py-2 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
               onClick={() => setPaymentLinkTarget(null)}
               disabled={sendPaymentLink.isPending}
             >
-              Huỷ
+              <X className="h-4 w-4" />
+              <span>Huỷ</span>
             </button>
             <button
               type="button"
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
               onClick={() => void submitPaymentLink()}
               disabled={sendPaymentLink.isPending}
             >
-              {sendPaymentLink.isPending ? "Đang gửi..." : "Gửi link"}
+              <Send className="h-4 w-4" />
+              <span>{sendPaymentLink.isPending ? "Đang gửi..." : "Gửi link"}</span>
             </button>
           </div>
         }
@@ -927,19 +963,21 @@ export default function AdminInsurancePoliciesPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="rounded-lg border px-4 py-2 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
               onClick={() => setIssueTarget(null)}
               disabled={issuePolicy.isPending}
             >
-              Huỷ
+              <X className="h-4 w-4" />
+              <span>Huỷ</span>
             </button>
             <button
               type="button"
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-500"
               onClick={() => void submitIssue()}
               disabled={issuePolicy.isPending}
             >
-              {issuePolicy.isPending ? "Đang phát hành..." : "Phát hành"}
+              <FileCheck2 className="h-4 w-4" />
+              <span>{issuePolicy.isPending ? "Đang phát hành..." : "Phát hành"}</span>
             </button>
           </div>
         }
@@ -986,7 +1024,7 @@ export default function AdminInsurancePoliciesPage() {
             </span>
             <input
               type="file"
-              className="text-sm"
+              className="text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200 dark:text-slate-200 dark:file:bg-slate-700 dark:file:text-slate-100 dark:hover:file:bg-slate-600"
               onChange={(e) => setIssueDocument(e.target.files?.[0] ?? null)}
             />
           </label>
@@ -1006,23 +1044,31 @@ export default function AdminInsurancePoliciesPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="rounded-lg border px-4 py-2 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
               onClick={() => setReasonAction(null)}
               disabled={rejectPolicy.isPending || cancelPolicy.isPending}
             >
-              Đóng
+              <X className="h-4 w-4" />
+              <span>Đóng</span>
             </button>
             <button
               type="button"
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-600 disabled:opacity-50 dark:bg-red-500 dark:hover:bg-red-400"
               onClick={() => void submitReasonAction()}
               disabled={rejectPolicy.isPending || cancelPolicy.isPending}
             >
-              {rejectPolicy.isPending || cancelPolicy.isPending
-                ? "Đang xử lý..."
-                : reasonAction?.mode === "reject"
-                  ? "Xác nhận từ chối"
-                  : "Xác nhận huỷ"}
+              {reasonAction?.mode === "reject" ? (
+                <Ban className="h-4 w-4" />
+              ) : (
+                <XCircle className="h-4 w-4" />
+              )}
+              <span>
+                {rejectPolicy.isPending || cancelPolicy.isPending
+                  ? "Đang xử lý..."
+                  : reasonAction?.mode === "reject"
+                    ? "Xác nhận từ chối"
+                    : "Xác nhận huỷ"}
+              </span>
             </button>
           </div>
         }
@@ -1053,7 +1099,9 @@ export default function AdminInsurancePoliciesPage() {
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
             {reasonError && (
-              <span className="text-xs text-red-600">{reasonError}</span>
+              <span className="text-xs text-red-500 dark:text-red-200">
+                {reasonError}
+              </span>
             )}
           </div>
         </div>
@@ -1068,21 +1116,25 @@ export default function AdminInsurancePoliciesPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="rounded-lg border px-4 py-2 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
               onClick={() => setCommissionTarget(null)}
               disabled={markCommissionReceived.isPending}
             >
-              Huỷ
+              <X className="h-4 w-4" />
+              <span>Huỷ</span>
             </button>
             <button
               type="button"
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-500"
               onClick={() => void confirmCommissionReceived()}
               disabled={markCommissionReceived.isPending}
             >
-              {markCommissionReceived.isPending
-                ? "Đang lưu..."
-                : "Xác nhận đã nhận"}
+              <BadgeCheck className="h-4 w-4" />
+              <span>
+                {markCommissionReceived.isPending
+                  ? "Đang lưu..."
+                  : "Xác nhận đã nhận"}
+              </span>
             </button>
           </div>
         }

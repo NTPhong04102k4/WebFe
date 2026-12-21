@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import {
   DataTable,
   EmptyState,
@@ -183,17 +184,19 @@ export default function AdminInsurancePackagesPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="rounded-lg border px-3 py-1.5 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               onClick={() => openEdit(row.original)}
             >
-              Sửa
+              <Pencil className="h-3.5 w-3.5" />
+              <span>Sửa</span>
             </button>
             <button
               type="button"
-              className="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-600"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-500 transition-colors hover:bg-red-50 dark:border-red-400/60 dark:bg-transparent dark:text-red-200 dark:hover:bg-red-900/60"
               onClick={() => setDeleteTarget(row.original)}
             >
-              Xoá
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Xoá</span>
             </button>
           </div>
         ),
@@ -289,10 +292,11 @@ export default function AdminInsurancePackagesPage() {
           </div>
           <button
             type="button"
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
             onClick={openCreate}
           >
-            Tạo gói
+            <Plus className="h-4 w-4" />
+            <span>Tạo gói</span>
           </button>
         </div>
         <SelectField
@@ -306,7 +310,7 @@ export default function AdminInsurancePackagesPage() {
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/40 dark:text-red-200">
           Không lấy được danh sách gói bảo hiểm.
         </div>
       ) : packages.length === 0 && !isLoading ? (
@@ -334,18 +338,20 @@ export default function AdminInsurancePackagesPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="rounded-lg border px-4 py-2 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
               onClick={() => setOpen(false)}
             >
-              Huỷ
+              <X className="h-4 w-4" />
+              <span>Huỷ</span>
             </button>
             <button
               type="button"
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
               onClick={() => void save()}
               disabled={createPackage.isPending || updatePackage.isPending}
             >
-              Lưu
+              <Save className="h-4 w-4" />
+              <span>Lưu</span>
             </button>
           </div>
         }
@@ -502,7 +508,7 @@ export default function AdminInsurancePackagesPage() {
               onChange={(event) =>
                 setForm({ ...form, isCompulsory: event.target.checked })
               }
-              className="h-4 w-4 rounded border-slate-300"
+              className="h-4 w-4 rounded border-slate-300 accent-blue-600 dark:border-slate-600"
             />
             Bảo hiểm bắt buộc
           </label>
@@ -525,19 +531,21 @@ export default function AdminInsurancePackagesPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="rounded-lg border px-4 py-2 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
               onClick={() => setDeleteTarget(null)}
               disabled={deletePackage.isPending}
             >
-              Huỷ
+              <X className="h-4 w-4" />
+              <span>Huỷ</span>
             </button>
             <button
               type="button"
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-600 disabled:opacity-50 dark:bg-red-500 dark:hover:bg-red-400"
               onClick={() => void confirmDelete()}
               disabled={deletePackage.isPending}
             >
-              {deletePackage.isPending ? "Đang xoá..." : "Xoá"}
+              <Trash2 className="h-4 w-4" />
+              <span>{deletePackage.isPending ? "Đang xoá..." : "Xoá"}</span>
             </button>
           </div>
         }

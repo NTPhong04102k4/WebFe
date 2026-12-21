@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
+import { ExternalLink, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import {
   DataTable,
   EmptyState,
@@ -116,8 +117,10 @@ export default function AdminInsuranceCompaniesPage() {
               ) : null}
             </div>
             <div>
-              <div className="font-semibold">{row.original.companyName}</div>
-              <div className="text-xs text-slate-500">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
+                {row.original.companyName}
+              </div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 Mã: {row.original.companyCode}
               </div>
               {row.original.website && (
@@ -125,9 +128,10 @@ export default function AdminInsuranceCompaniesPage() {
                   href={row.original.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs text-blue-600 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline dark:text-blue-300"
                 >
-                  {row.original.website}
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                  <span>{row.original.website}</span>
                 </a>
               )}
             </div>
@@ -146,16 +150,21 @@ export default function AdminInsuranceCompaniesPage() {
           const { claimHotline, claimUrl } = row.original;
           if (!claimHotline && !claimUrl) return "—";
           return (
-            <div className="text-xs space-y-0.5">
-              {claimHotline && <div>Hotline: {claimHotline}</div>}
+            <div className="space-y-0.5 text-xs">
+              {claimHotline && (
+                <div className="text-slate-700 dark:text-slate-200">
+                  Hotline: {claimHotline}
+                </div>
+              )}
               {claimUrl && (
                 <a
                   href={claimUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
+                  className="inline-flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-300"
                 >
-                  Cổng bồi thường
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                  <span>Cổng bồi thường</span>
                 </a>
               )}
             </div>
@@ -170,7 +179,17 @@ export default function AdminInsuranceCompaniesPage() {
       {
         accessorKey: "isActive",
         header: "Trạng thái",
-        cell: ({ row }) => (row.original.isActive ? "Đang dùng" : "Tạm dừng"),
+        cell: ({ row }) => (
+          <span
+            className={`inline-block rounded-md px-2 py-0.5 text-xs font-medium ${
+              row.original.isActive
+                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
+                : "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300"
+            }`}
+          >
+            {row.original.isActive ? "Đang dùng" : "Tạm dừng"}
+          </span>
+        ),
       },
       {
         id: "actions",
@@ -180,17 +199,19 @@ export default function AdminInsuranceCompaniesPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="rounded-lg border px-3 py-1.5 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               onClick={() => openEdit(row.original)}
             >
-              Sửa
+              <Pencil className="h-3.5 w-3.5" />
+              <span>Sửa</span>
             </button>
             <button
               type="button"
-              className="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-600"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-500 transition-colors hover:bg-red-50 dark:border-red-400/60 dark:bg-transparent dark:text-red-200 dark:hover:bg-red-900/60"
               onClick={() => setDeleteTarget(row.original)}
             >
-              Xoá
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Xoá</span>
             </button>
           </div>
         ),
@@ -267,10 +288,11 @@ export default function AdminInsuranceCompaniesPage() {
           </div>
           <button
             type="button"
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
             onClick={openCreate}
           >
-            Tạo công ty
+            <Plus className="h-4 w-4" />
+            <span>Tạo công ty</span>
           </button>
         </div>
         <Input
@@ -282,7 +304,7 @@ export default function AdminInsuranceCompaniesPage() {
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/40 dark:text-red-200">
           Không lấy được danh sách công ty bảo hiểm.
         </div>
       ) : filtered.length === 0 && !isLoading ? (
@@ -310,18 +332,20 @@ export default function AdminInsuranceCompaniesPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="rounded-lg border px-4 py-2 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
               onClick={() => setOpen(false)}
             >
-              Huỷ
+              <X className="h-4 w-4" />
+              <span>Huỷ</span>
             </button>
             <button
               type="button"
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
               onClick={() => void save()}
               disabled={createCompany.isPending || updateCompany.isPending}
             >
-              Lưu
+              <Save className="h-4 w-4" />
+              <span>Lưu</span>
             </button>
           </div>
         }
@@ -423,7 +447,7 @@ export default function AdminInsuranceCompaniesPage() {
             <input
               type="file"
               accept="image/*"
-              className="text-sm"
+              className="text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200 dark:text-slate-200 dark:file:bg-slate-700 dark:file:text-slate-100 dark:hover:file:bg-slate-600"
               onChange={(event) =>
                 setForm({ ...form, logo: event.target.files?.[0] ?? null })
               }
@@ -440,19 +464,21 @@ export default function AdminInsuranceCompaniesPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="rounded-lg border px-4 py-2 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
               onClick={() => setDeleteTarget(null)}
               disabled={deleteCompany.isPending}
             >
-              Huỷ
+              <X className="h-4 w-4" />
+              <span>Huỷ</span>
             </button>
             <button
               type="button"
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-600 disabled:opacity-50 dark:bg-red-500 dark:hover:bg-red-400"
               onClick={() => void confirmDelete()}
               disabled={deleteCompany.isPending}
             >
-              {deleteCompany.isPending ? "Đang xoá..." : "Xoá"}
+              <Trash2 className="h-4 w-4" />
+              <span>{deleteCompany.isPending ? "Đang xoá..." : "Xoá"}</span>
             </button>
           </div>
         }

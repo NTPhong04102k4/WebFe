@@ -2,6 +2,14 @@ import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import {
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw,
+  Save,
+  Send,
+  X,
+} from "lucide-react";
+import {
   DataTable,
   EmptyState,
   Input,
@@ -46,9 +54,9 @@ function claimBadgeClass(status: string): string {
     case "Closed":
       return "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300";
     case "Cancelled":
-      return "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300";
+      return "bg-red-50 text-red-600 dark:bg-red-900/50 dark:text-red-200";
     default:
-      return "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300";
+      return "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200";
   }
 }
 
@@ -124,7 +132,7 @@ export default function AdminInsuranceClaimsPage() {
               {row.original.policyNumber || `#${row.original.policyID}`}
             </div>
             {row.original.insurerPolicyNumber && (
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 HĐ hãng: {row.original.insurerPolicyNumber}
               </div>
             )}
@@ -138,7 +146,7 @@ export default function AdminInsuranceClaimsPage() {
           <div>
             <div>{row.original.companyName || "—"}</div>
             {row.original.companyClaimHotline && (
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 {row.original.companyClaimHotline}
               </div>
             )}
@@ -216,19 +224,21 @@ export default function AdminInsuranceClaimsPage() {
               {actions.includes("forward") && (
                 <button
                   type="button"
-                  className="rounded-lg border border-blue-300 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50 dark:border-blue-700 dark:text-blue-300"
+                  className="inline-flex items-center gap-1 rounded-lg border border-blue-300 px-2.5 py-1 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-50 dark:border-blue-400/60 dark:text-blue-300 dark:hover:bg-blue-900/50"
                   onClick={() => openForward(row.original)}
                 >
-                  Chuyển hãng
+                  <Send className="h-3.5 w-3.5 shrink-0" />
+                  <span>Chuyển hãng</span>
                 </button>
               )}
               {actions.includes("progress") && (
                 <button
                   type="button"
-                  className="rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700"
+                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
                   onClick={() => openProgress(row.original)}
                 >
-                  Cập nhật tiến độ
+                  <RefreshCw className="h-3.5 w-3.5 shrink-0" />
+                  <span>Cập nhật tiến độ</span>
                 </button>
               )}
             </div>
@@ -335,7 +345,7 @@ export default function AdminInsuranceClaimsPage() {
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/40 dark:text-red-200">
           Không lấy được danh sách yêu cầu bồi thường. Vui lòng thử lại.
         </div>
       ) : claims.length === 0 && !isLoading ? (
@@ -361,19 +371,21 @@ export default function AdminInsuranceClaimsPage() {
         <div className="flex gap-2">
           <button
             type="button"
-            className="rounded-lg border px-3 py-1.5 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             disabled={page <= 1}
             onClick={() => setPage(page - 1)}
           >
-            Trước
+            <ChevronLeft className="h-4 w-4" />
+            <span>Trước</span>
           </button>
           <button
             type="button"
-            className="rounded-lg border px-3 py-1.5 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             disabled={(data?.data.length ?? 0) < 20}
             onClick={() => setPage(page + 1)}
           >
-            Sau
+            <span>Sau</span>
+            <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -387,19 +399,23 @@ export default function AdminInsuranceClaimsPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="rounded-lg border px-4 py-2 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
               onClick={() => setForwardTarget(null)}
               disabled={forwardClaim.isPending}
             >
-              Huỷ
+              <X className="h-4 w-4" />
+              <span>Huỷ</span>
             </button>
             <button
               type="button"
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
               onClick={() => void submitForward()}
               disabled={forwardClaim.isPending}
             >
-              {forwardClaim.isPending ? "Đang lưu..." : "Xác nhận chuyển hãng"}
+              <Send className="h-4 w-4" />
+              <span>
+                {forwardClaim.isPending ? "Đang lưu..." : "Xác nhận chuyển hãng"}
+              </span>
             </button>
           </div>
         }
@@ -451,19 +467,23 @@ export default function AdminInsuranceClaimsPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              className="rounded-lg border px-4 py-2 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
               onClick={() => setProgressTarget(null)}
               disabled={updateClaimStatus.isPending}
             >
-              Huỷ
+              <X className="h-4 w-4" />
+              <span>Huỷ</span>
             </button>
             <button
               type="button"
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
               onClick={() => void submitProgress()}
               disabled={updateClaimStatus.isPending}
             >
-              {updateClaimStatus.isPending ? "Đang lưu..." : "Lưu cập nhật"}
+              <Save className="h-4 w-4" />
+              <span>
+                {updateClaimStatus.isPending ? "Đang lưu..." : "Lưu cập nhật"}
+              </span>
             </button>
           </div>
         }
