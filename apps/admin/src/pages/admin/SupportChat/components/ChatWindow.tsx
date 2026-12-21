@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  Send, Search, CheckCircle, AlertCircle, UserPlus,
+  Send, Search, CheckCircle, AlertCircle, UserPlus, Clock,
   Lock, Pin, X, ChevronUp, ChevronDown, ArrowDown, Info,
 } from "lucide-react";
 import { EmptyState, Input } from "@ntphong04102k4/core-sdk";
@@ -81,8 +81,9 @@ export function ChatWindow({
               {activeConversation.status === "Closed" ? "Đã đóng" : activeConversation.status === "Active" ? "Đang xử lý" : "Đang mở"}
             </span>
             {activeConversation.pendingStaffID && (
-              <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-950/20 dark:text-amber-400">
-                ⏳ Chờ xác nhận phân công
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                <Clock className="h-3 w-3 shrink-0" />
+                <span>Chờ xác nhận phân công</span>
               </span>
             )}
           </div>

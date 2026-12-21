@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Clock } from "lucide-react";
 
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import { Loading, EmptyState, Input, Select } from "@ntphong04102k4/core-sdk";
@@ -99,7 +100,10 @@ export default function CustomerServicesPage() {
               )}
 
               <div className="mt-4 flex items-center justify-between text-sm text-slate-500">
-                <span>⏱ {svc.estimatedDuration_minutes} phút</span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5 shrink-0" />
+                  <span>{svc.estimatedDuration_minutes} phút</span>
+                </span>
                 {svc.requiredSkills && svc.requiredSkills.length > 0 && (
                   <span className="rounded bg-slate-100 px-2 py-0.5 text-xs">
                     {svc.requiredSkills.join(", ")}

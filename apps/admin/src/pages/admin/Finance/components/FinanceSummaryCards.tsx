@@ -1,4 +1,5 @@
 import {
+  Check,
   TrendingUp,
   TrendingDown,
   DollarSign,
@@ -8,6 +9,7 @@ import {
   ClipboardList,
   Wallet,
   Landmark,
+  X,
 } from "lucide-react";
 import { fmt } from "../financeHelpers";
 
@@ -109,7 +111,18 @@ export function FinanceSummaryCards({
     {
       label: "Lợi nhuận gộp",
       value: isLoading ? "…" : fmt(grossProfit),
-      sub: grossProfit >= 0 ? "Dương ✓" : "Âm ✗",
+      sub:
+        grossProfit >= 0 ? (
+          <span className="inline-flex items-center gap-1">
+            <span>Dương</span>
+            <Check className="h-3.5 w-3.5 text-emerald-500" />
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1">
+            <span>Âm</span>
+            <X className="h-3.5 w-3.5 text-rose-500" />
+          </span>
+        ),
       icon: grossProfit >= 0 ? TrendingUp : TrendingDown,
       gradient: grossProfit >= 0 ? "from-violet-500 to-violet-600" : "from-rose-500 to-rose-600",
       text: grossProfit >= 0 ? "text-violet-600" : "text-rose-600",

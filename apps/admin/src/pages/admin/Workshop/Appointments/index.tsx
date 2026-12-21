@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus, RefreshCw, X, ClipboardCheck } from "lucide-react";
+import { AlertTriangle, Plus, RefreshCw, X, ClipboardCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import {
@@ -782,8 +782,9 @@ export default function WorkshopAppointmentsPage() {
                 {checkInTarget.locationName} · {formatDate(checkInTarget.scheduledDateTime)}
               </p>
               {checkInTarget.workOrderID && (
-                <p className="mt-1 font-semibold text-amber-600 dark:text-amber-400">
-                  ⚠ Đã có phiếu công việc #{checkInTarget.workOrderNumber}
+                <p className="mt-1 inline-flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  <span>Đã có phiếu công việc #{checkInTarget.workOrderNumber}</span>
                 </p>
               )}
             </div>

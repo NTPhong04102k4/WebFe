@@ -4,6 +4,8 @@ import {
   Car,
   Copy,
   Check,
+  CheckCircle2,
+  Info,
   Mail,
   FileText,
   Download,
@@ -213,8 +215,18 @@ export function OrderDetailPanel({ orderNumber, onClose }: Props) {
                     ? "border-green-300 bg-green-50 dark:border-green-700 dark:bg-green-900/20"
                     : "border-blue-300 bg-blue-50 dark:border-blue-700 dark:bg-blue-900/20"
                 }`}>
-                  <p className={`font-semibold ${checkResult.remaining === 0 ? "text-green-700 dark:text-green-300" : "text-blue-700 dark:text-blue-300"}`}>
-                    {checkResult.remaining === 0 ? "✓ Đã thanh toán đầy đủ" : "ℹ Chưa thanh toán đủ"}
+                  <p className={`inline-flex items-center gap-1.5 font-semibold ${checkResult.remaining === 0 ? "text-green-700 dark:text-green-300" : "text-blue-700 dark:text-blue-300"}`}>
+                    {checkResult.remaining === 0 ? (
+                      <>
+                        <CheckCircle2 className="h-4 w-4 shrink-0" />
+                        <span>Đã thanh toán đầy đủ</span>
+                      </>
+                    ) : (
+                      <>
+                        <Info className="h-4 w-4 shrink-0" />
+                        <span>Chưa thanh toán đủ</span>
+                      </>
+                    )}
                   </p>
                   <div className="flex justify-between text-slate-600 dark:text-slate-400">
                     <span>Đã thanh toán</span>

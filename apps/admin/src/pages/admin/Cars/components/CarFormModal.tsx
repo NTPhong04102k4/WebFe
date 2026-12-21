@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import { Plus, Save, X } from "lucide-react";
+import { Plus, RotateCcw, Save, X } from "lucide-react";
 
 import {
   LoadingSpinner,
@@ -342,8 +342,13 @@ export function CarFormModal({
                             : "bg-red-500 hover:bg-red-600"
                         }`}
                         title={isRemoved ? "Khôi phục ảnh" : "Xoá ảnh"}
+                        aria-label={isRemoved ? "Khôi phục ảnh" : "Xoá ảnh"}
                       >
-                        {isRemoved ? "↺" : "×"}
+                        {isRemoved ? (
+                          <RotateCcw className="h-3.5 w-3.5" />
+                        ) : (
+                          <X className="h-3.5 w-3.5" />
+                        )}
                       </button>
                     </div>
                   );

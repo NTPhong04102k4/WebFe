@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Clock } from "lucide-react";
 
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import { addDaysLocal, toLocalDateString } from "@soldcars/shared/common/utils/localDate";
@@ -334,7 +335,10 @@ function BookingModal({
                   </div>
                 ))}
                 {totalDuration > 0 && (
-                  <p className="mt-1 text-xs text-slate-400">⏱ Thời lượng dự kiến: {totalDuration} phút</p>
+                  <p className="mt-1 inline-flex items-center gap-1 text-xs text-slate-400">
+                    <Clock className="h-3.5 w-3.5 shrink-0" />
+                    <span>Thời lượng dự kiến: {totalDuration} phút</span>
+                  </p>
                 )}
               </div>
             )}

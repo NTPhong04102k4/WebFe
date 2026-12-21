@@ -48,14 +48,16 @@ export default function AdminReviewsPage() {
             {[1, 2, 3, 4, 5].map((s) => (
               <button
                 key={s}
+                type="button"
                 onClick={() => { h.setStarFilter(h.starFilter === s ? null : s); h.setPage(1); }}
-                className={`rounded px-2 py-1 text-xs ${
+                className={`inline-flex items-center gap-0.5 rounded px-2 py-1 text-xs ${
                   h.starFilter === s
-                    ? "bg-amber-100 font-medium text-amber-700"
-                    : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
+                    ? "bg-amber-100 font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                    : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700"
                 }`}
               >
-                {s}★
+                <span>{s}</span>
+                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
               </button>
             ))}
           </div>

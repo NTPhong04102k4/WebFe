@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import {
@@ -265,7 +266,10 @@ export default function CustomerOrderDetailPage() {
             {/* Paid */}
             {order.paymentStatus === "Paid" && (
               <div className="space-y-3">
-                <p className="text-sm font-medium text-green-700">✓ Đơn hàng đã được thanh toán đủ.</p>
+                <p className="inline-flex items-center gap-1.5 text-sm font-medium text-green-700">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <span>Đơn hàng đã được thanh toán đủ.</span>
+                </p>
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -330,7 +334,10 @@ export default function CustomerOrderDetailPage() {
                       </span>
                     </div>
                   </div>
-                  <p className="text-xs text-slate-400">⚠ Nhập đúng nội dung để hệ thống tự xác nhận.</p>
+                  <p className="inline-flex items-center gap-1 text-xs text-slate-400">
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                    <span>Nhập đúng nội dung để hệ thống tự xác nhận.</span>
+                  </p>
                 </div>
               ) : isHttpStatus(payment.error, 404) ? (
                 <p className="text-sm text-slate-600">Không còn thông tin QR.</p>
@@ -346,9 +353,12 @@ export default function CustomerOrderDetailPage() {
                   ? "bg-blue-50 text-blue-700"
                   : "bg-amber-50 text-amber-700"
               }`}>
-                {checkResult.success
-                  ? "✓ Xác nhận thanh toán thành công!"
-                  : checkResult.errorCode === "PartialPayment"
+                {checkResult.success ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>Xác nhận thanh toán thành công!</span>
+                  </span>
+                ) : checkResult.errorCode === "PartialPayment"
                   ? checkResult.message
                   : checkResult.errorCode === "NotFound"
                   ? "Chưa tìm thấy giao dịch khớp. Vui lòng thử lại sau 1-2 phút."
