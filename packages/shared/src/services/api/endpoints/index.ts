@@ -160,6 +160,10 @@ export const API = {
     all: "/accessories",
     create: "/accessories",
     edit: (id: string | number) => `/accessories/${id}`,
+    /** GET /accessories/inactive — Admin/SuperAdmin: phụ kiện đã ngừng bán */
+    inactive: "/accessories/inactive",
+    /** PATCH /accessories/{id}/status — Admin/SuperAdmin: khôi phục / ngừng bán */
+    status: (id: string | number) => `/accessories/${id}/status`,
   },
   category: {
     all: "/categories",

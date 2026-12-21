@@ -8,6 +8,7 @@ import {
 import {
   AccessoryDetailResponse,
   AccessoryListResponse,
+  InactiveAccessoryListResponse,
 } from "@soldcars/shared/shared/types/Reponse/accessories/accessory";
 import type { OperationResult } from "@soldcars/shared/services/types/common.types";
 import type { ApiRequestOptions } from "../../../requestOptions";
@@ -106,6 +107,24 @@ export const accessoryRouteFn = {
 
   delete: async (id: number) => {
     const response = await apiClient.delete(accessoryRoute.delete(id));
+    return response.data;
+  },
+
+  /** Admin/SuperAdmin: phụ kiện đã ngừng bán, mới xoá nhất trước. */
+  getInactive: async (page: number, pageSize: number, options?: ApiRequestOptions) => {
+    const response = await apiClient.get<InactiveAccessoryListResponse>(
+      accessoryRoute.inactive,
+      withSignal({ params: { page, pageSize } }, options)
+    );
+    return response.data;
+  },
+
+  /** Admin/SuperAdmin: true = khôi phục, false = ngừng bán. */
+  changeStatus: async (id: number, isActive: boolean) => {
+    const response = await apiClient.patch<OperationResult<{ accessoryID: number; isActive: boolean }>>(
+      accessoryRoute.status(id),
+      { isActive }
+    );
     return response.data;
   },
 };

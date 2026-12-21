@@ -29,6 +29,16 @@ export function useAccessoryDetail(id: number | null) {
   });
 }
 
+/** Admin/SuperAdmin: phụ kiện đã ngừng bán. Chỉ bật khi `enabled` (tab đang mở, người dùng là admin). */
+export function useInactiveAccessories(page: number, pageSize: number, enabled: boolean) {
+  return useQuery({
+    queryKey: accessoryKeys.inactive(page, pageSize),
+    queryFn: ({ signal }) => accessoryRouteFn.getInactive(page, pageSize, { signal }),
+    enabled,
+    staleTime: LIST_STALE_MS,
+  });
+}
+
 export function useAccessoryMutations() {
   const qc = useQueryClient();
   const invalidate = () => qc.invalidateQueries({ queryKey: accessoryKeys.all });
@@ -45,6 +55,11 @@ export function useAccessoryMutations() {
     }),
     deleteAccessory: useMutation({
       mutationFn: (id: number) => accessoryRouteFn.delete(id),
+      onSuccess: invalidate,
+    }),
+    // Làm mới cả danh sách đang bán lẫn danh sách đã ngừng bán (cùng prefix accessoryKeys.all).
+    restoreAccessory: useMutation({
+      mutationFn: (id: number) => accessoryRouteFn.changeStatus(id, true),
       onSuccess: invalidate,
     }),
   };
