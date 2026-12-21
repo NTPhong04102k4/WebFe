@@ -162,6 +162,18 @@ export function useOrderLifecycleAction(orderNumber: string) {
   });
 }
 
+/** Khách chọn lịch xem/lái thử xe cho đơn đã được duyệt. */
+export function useScheduleViewing(orderNumber: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (startAt: string) => orderApi.scheduleViewing(orderNumber, startAt),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: orderKeys.detail(orderNumber) });
+      queryClient.invalidateQueries({ queryKey: ["customer-orders"] });
+    },
+  });
+}
+
 /** Lịch trả góp; chỉ gọi khi đơn là trả góp (enabled). */
 export function useInstallmentSchedule(orderNumber: string | null, enabled = true) {
   return useQuery({

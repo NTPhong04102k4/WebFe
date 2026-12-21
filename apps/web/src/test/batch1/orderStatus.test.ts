@@ -52,6 +52,24 @@ describe("isAwaitingPayment", () => {
   });
 });
 
+describe("isAwaitingPayment — đơn có xe", () => {
+  it("đơn xe chờ duyệt chưa nhận tiền", () => {
+    expect(isAwaitingPayment({ paymentStatus: "Pending", orderStatus: "Pending", orderType: "Car" })).toBe(false);
+  });
+  it("đơn xe đã duyệt nhưng chưa xem xe chưa nhận tiền", () => {
+    expect(isAwaitingPayment({ paymentStatus: "Pending", orderStatus: "Approved", orderType: "Car" })).toBe(false);
+  });
+  it("đơn xe đã xem xe thì chờ đặt cọc", () => {
+    expect(isAwaitingPayment({ paymentStatus: "Pending", orderStatus: "Viewed", orderType: "Car" })).toBe(true);
+  });
+  it("đơn xe đã cọc thì chờ phần còn lại", () => {
+    expect(isAwaitingPayment({ paymentStatus: "PartialPaid", orderStatus: "Deposited", orderType: "Mixed" })).toBe(true);
+  });
+  it("đơn chỉ có phụ kiện chờ thanh toán ngay", () => {
+    expect(isAwaitingPayment({ paymentStatus: "Pending", orderStatus: "Pending", orderType: "Accessory" })).toBe(true);
+  });
+});
+
 describe("shouldPollOrder", () => {
   it("polls before data arrives", () => {
     expect(shouldPollOrder(undefined)).toBe(true);

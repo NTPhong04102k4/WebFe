@@ -100,6 +100,8 @@ export const API = {
     viewed: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/viewed`,
     /** POST — Sales,SalesManager: gia hạn giữ xe 7 ngày làm việc (tối đa 2 lần, bắt buộc lý do) */
     extendHold: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/hold/extend`,
+    /** POST — Customer: chọn lịch xem xe (đơn Approved) */
+    viewing: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/viewing`,
     /** GET — đăng nhập: lịch trả góp (khách chỉ xem đơn của mình) */
     installments: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/installments`,
     /** POST — Staff,SalesManager: thu tiền kỳ trả góp (phân bổ FIFO) */

@@ -30,6 +30,7 @@ import {
   isAwaitingPayment,
   shouldPollOrder,
 } from "@/lib/orderStatus";
+import { CustomerInstallmentSchedule, OrderJourney, isCarOrder } from "./OrderJourney";
 
 const POLL_TIMEOUT_MS = 5 * 60 * 1000;
 
@@ -233,6 +234,9 @@ export default function CustomerOrderDetailPage() {
               </div>
             )}
 
+            {/* ── Tiến trình mua xe: duyệt → xem xe → cọc → thanh toán đủ ── */}
+            {isCarOrder(order) && <OrderJourney order={order} />}
+
             {/* ── Thông tin trả góp ── */}
             {order.isInstallment && (
               <div className="rounded-xl border border-blue-100 bg-blue-50 p-5">
@@ -255,6 +259,7 @@ export default function CustomerOrderDetailPage() {
                     </div>
                   )}
                 </div>
+                <CustomerInstallmentSchedule orderNumber={order.orderNumber} />
               </div>
             )}
           </div>

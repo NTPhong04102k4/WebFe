@@ -508,6 +508,12 @@ export const orderApi = {
     return res.data;
   },
 
+  /** Khách chọn lịch xem xe. startAt: giờ địa phương dạng "YYYY-MM-DDTHH:mm:00" (backend không đổi múi giờ). */
+  scheduleViewing: async (orderNumber: string, startAt: string) => {
+    const res = await apiClient.post<OperationResult>(API.ordersPayment.viewing(orderNumber), { startAt });
+    return res.data;
+  },
+
   installments: async (orderNumber: string, options?: ApiRequestOptions) => {
     const res = await apiClient.get<OperationResult<InstallmentSchedule>>(
       API.ordersPayment.installments(orderNumber),

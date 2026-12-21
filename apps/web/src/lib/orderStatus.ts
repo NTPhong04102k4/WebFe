@@ -57,18 +57,25 @@ export function getOrderTypeLabel(type: string | null | undefined): string {
   return ORDER_TYPE_LABELS[type] ?? "Khác";
 }
 
+/** Đơn có xe (Car/Mixed) chỉ nhận tiền sau khi khách đã xem xe — khớp OrderStages.AcceptsPayment ở backend. */
+const CAR_ORDER_TYPES = new Set(["car", "mixed"]);
+const CAR_PAYABLE_STATUSES = new Set(["Viewed", "Deposited"]);
+
 export function isAwaitingPayment(o: {
   paymentStatus?: string | null;
   orderStatus?: string | null;
+  orderType?: string | null;
 }): boolean {
-  return (
-    (o.paymentStatus === "Pending" || o.paymentStatus === "PartialPaid") &&
-    o.orderStatus !== "Cancelled"
-  );
+  if (o.paymentStatus !== "Pending" && o.paymentStatus !== "PartialPaid") return false;
+  if (o.orderStatus === "Cancelled") return false;
+  // Đơn xe đang chờ duyệt / chờ xem xe: chưa có thông tin chuyển khoản, không hiện khung thanh toán.
+  if (o.orderType && CAR_ORDER_TYPES.has(o.orderType.toLowerCase()))
+    return CAR_PAYABLE_STATUSES.has(o.orderStatus ?? "");
+  return true;
 }
 
 export function shouldPollOrder(
-  o: { paymentStatus?: string | null; orderStatus?: string | null } | undefined,
+  o: { paymentStatus?: string | null; orderStatus?: string | null; orderType?: string | null } | undefined,
 ): boolean {
   if (!o) return true;
   if (o.orderStatus === "Cancelled") return false;
