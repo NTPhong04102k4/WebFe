@@ -84,6 +84,20 @@ export const API = {
     installmentPlans: "/orders/payment/installment-plans",
     /** POST /orders/payment/promo/apply — Public */
     promoApply: "/orders/payment/promo/apply",
+
+    // ─── Vòng đời đơn có xe: Pending → Approved → Viewed → Deposited → Confirmed ───
+    /** POST — Sales,SalesManager: duyệt đơn (không duyệt đơn của chính mình) */
+    approve: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/approve`,
+    /** POST — Sales,SalesManager: từ chối đơn chưa có tiền (bắt buộc lý do) */
+    reject: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/reject`,
+    /** POST — Sales,SalesManager: xác nhận khách đã xem/lái thử xe */
+    viewed: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/viewed`,
+    /** POST — Sales,SalesManager: gia hạn giữ xe 7 ngày làm việc (tối đa 2 lần, bắt buộc lý do) */
+    extendHold: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/hold/extend`,
+    /** GET — đăng nhập: lịch trả góp (khách chỉ xem đơn của mình) */
+    installments: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/installments`,
+    /** POST — Staff,SalesManager: thu tiền kỳ trả góp (phân bổ FIFO) */
+    payInstallment: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/installments/pay`,
   },
 
   finance: {

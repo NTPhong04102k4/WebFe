@@ -4,6 +4,7 @@ import {
   orderApi,
   type AdminOrderListParams,
   type RecordCashInput,
+  type OrderStaffActionInput,
 } from "@soldcars/shared/services/api/functions/orders/order.api";
 import { downloadPdfBlob, openPdfInNewTab } from "@soldcars/shared/common/utils/pdfBlob";
 import { orderKeys } from "./keys";
@@ -128,5 +129,56 @@ export function useRevenue(
     queryFn: ({ signal }) => orderApi.revenue(params, { signal }),
     staleTime: 5 * 60_000,
     enabled: options.enabled ?? true,
+  });
+}
+
+// ─── Vòng đời đơn có xe ────────────────────────────────────────────────────
+
+export type OrderLifecycleAction = "approve" | "reject" | "viewed" | "extendHold";
+
+/**
+ * Thao tác của Sales/SalesManager trên đơn có xe: duyệt, từ chối, xác nhận đã xem xe, gia hạn giữ xe.
+ * Thành công thì làm mới cả danh sách lẫn chi tiết đơn.
+ */
+export function useOrderLifecycleAction(orderNumber: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ action, body }: { action: OrderLifecycleAction; body: OrderStaffActionInput }) => {
+      switch (action) {
+        case "approve":
+          return orderApi.approve(orderNumber, body);
+        case "reject":
+          return orderApi.reject(orderNumber, body);
+        case "viewed":
+          return orderApi.markViewed(orderNumber, body);
+        case "extendHold":
+          return orderApi.extendHold(orderNumber, body);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: orderKeys.all });
+    },
+  });
+}
+
+/** Lịch trả góp; chỉ gọi khi đơn là trả góp (enabled). */
+export function useInstallmentSchedule(orderNumber: string | null, enabled = true) {
+  return useQuery({
+    queryKey: orderKeys.installments(orderNumber ?? ""),
+    queryFn: ({ signal }) => orderApi.installments(orderNumber!, { signal }),
+    enabled: Boolean(orderNumber) && enabled,
+    retry: false,
+  });
+}
+
+/** Nhân viên thu tiền kỳ trả góp (tiền mặt, phân bổ FIFO). */
+export function usePayInstallment(orderNumber: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: RecordCashInput) => orderApi.payInstallment(orderNumber, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: orderKeys.installments(orderNumber) });
+      queryClient.invalidateQueries({ queryKey: orderKeys.detail(orderNumber) });
+    },
   });
 }

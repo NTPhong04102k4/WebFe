@@ -10,4 +10,6 @@ export const orderKeys = {
   paymentInfo: (orderNumber: string) =>
     [...orderKeys.all, "payment-info", orderNumber] as const,
   revenue: (params: object) => [...orderKeys.all, "revenue", params] as const,
+  installments: (orderNumber: string) =>
+    [...orderKeys.all, "installments", orderNumber] as const,
 };

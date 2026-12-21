@@ -12,7 +12,6 @@ import {
   RefreshCw,
   Banknote,
   ClipboardEdit,
-  CreditCard,
 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -25,6 +24,8 @@ import { notify, Loading } from "@ntphong04102k4/core-sdk";
 import type { CheckPaymentResult } from "@soldcars/shared/services/api/functions/orders/order.api";
 import { UpdateStatusModal } from "./modals/UpdateStatusModal";
 import { RecordCashModal } from "./modals/RecordCashModal";
+import { OrderLifecycleSection, isCarOrder } from "./OrderLifecycleSection";
+import { InstallmentSection } from "./InstallmentSection";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import {
   ORDER_STATUS_COLORS,
@@ -173,28 +174,15 @@ export function OrderDetailPanel({ orderNumber, onClose }: Props) {
                 </section>
               )}
 
+              {isCarOrder(order) && <OrderLifecycleSection order={order} />}
+
               {order.isInstallment && (
-                <section>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Trả góp</h3>
-                  <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-700 dark:bg-blue-900/20 space-y-1.5 text-sm">
-                    <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300 mb-1">
-                      <CreditCard className="h-4 w-4" />
-                      <span className="font-medium">{order.installmentMonths} tháng</span>
-                    </div>
-                    {order.downPayment != null && (
-                      <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                        <span>Tiền đặt cọc</span>
-                        <span className="font-medium">{fmt(order.downPayment)}</span>
-                      </div>
-                    )}
-                    {order.monthlyPayment != null && (
-                      <div className="flex justify-between border-t border-blue-200 dark:border-blue-700 pt-1.5">
-                        <span className="font-semibold text-slate-700 dark:text-slate-300">Mỗi tháng trả</span>
-                        <span className="font-bold text-blue-700 dark:text-blue-300">{fmt(order.monthlyPayment)}</span>
-                      </div>
-                    )}
-                  </div>
-                </section>
+                <InstallmentSection
+                  orderNumber={order.orderNumber}
+                  monthlyPayment={order.monthlyPayment}
+                  installmentMonths={order.installmentMonths}
+                  downPayment={order.downPayment}
+                />
               )}
 
               <section className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">

@@ -94,6 +94,15 @@ export interface OrderViewModel {
   notes?: string | null;
   createdDate?: string;
   updatedDate?: string;
+  /** Vòng đời đơn có xe (null với đơn chỉ có phụ kiện hoặc chưa tới bước đó). */
+  approvedAt?: string | null;
+  viewingAt?: string | null;
+  viewingLocationID?: number | null;
+  viewedAt?: string | null;
+  /** Tiền cọc tối thiểu tính lúc duyệt: 10% giá xe, ≥ 50 triệu, ≤ giá xe. */
+  depositRequired?: number | null;
+  holdExpiresAt?: string | null;
+  holdExtensions?: number;
   cars: OrderCarDetail[];
   accessories: OrderAccessoryDetail[];
 }
@@ -254,6 +263,40 @@ export interface RevenueReport {
   data: RevenueDataPoint[];
 }
 
+/** Lý do/ghi chú cho thao tác của nhân viên trên đơn (≤ 500 ký tự). */
+export interface OrderStaffActionInput {
+  reason?: string;
+}
+
+export interface InstallmentPeriod {
+  periodNumber: number;
+  dueDate: string;
+  principalAmount: number;
+  interestAmount: number;
+  totalAmount: number;
+  paidAmount: number;
+  paidDate?: string | null;
+  status: string;
+}
+
+export interface InstallmentSchedule {
+  orderNumber: string;
+  isInstallment: boolean;
+  installmentMonths: number;
+  monthlyPayment: number;
+  downPayment: number;
+  totalPrincipal: number;
+  totalInterest: number;
+  totalRepayment: number;
+  totalPaid: number;
+  remaining: number;
+  periodsPaid: number;
+  periodsTotal: number;
+  nextDueDate?: string | null;
+  isCompleted: boolean;
+  periods: InstallmentPeriod[];
+}
+
 export const orderApi = {
   list: async (params: AdminOrderListParams, options?: ApiRequestOptions) => {
     const res = await apiClient.get<OrderListResult>(
@@ -410,5 +453,39 @@ export const orderApi = {
       withSignal({ params }, options)
     );
     return unwrap(res.data) as RevenueReport;
+  },
+
+  // ─── Vòng đời đơn có xe ─────────────────────────────────────────────────
+  approve: async (orderNumber: string, body: OrderStaffActionInput = {}) => {
+    const res = await apiClient.post<OperationResult>(API.ordersPayment.approve(orderNumber), body);
+    return res.data;
+  },
+
+  reject: async (orderNumber: string, body: OrderStaffActionInput) => {
+    const res = await apiClient.post<OperationResult>(API.ordersPayment.reject(orderNumber), body);
+    return res.data;
+  },
+
+  markViewed: async (orderNumber: string, body: OrderStaffActionInput = {}) => {
+    const res = await apiClient.post<OperationResult>(API.ordersPayment.viewed(orderNumber), body);
+    return res.data;
+  },
+
+  extendHold: async (orderNumber: string, body: OrderStaffActionInput) => {
+    const res = await apiClient.post<OperationResult>(API.ordersPayment.extendHold(orderNumber), body);
+    return res.data;
+  },
+
+  installments: async (orderNumber: string, options?: ApiRequestOptions) => {
+    const res = await apiClient.get<OperationResult<InstallmentSchedule>>(
+      API.ordersPayment.installments(orderNumber),
+      withSignal({}, options)
+    );
+    return unwrap(res.data) as InstallmentSchedule;
+  },
+
+  payInstallment: async (orderNumber: string, body: RecordCashInput) => {
+    const res = await apiClient.post<OperationResult>(API.ordersPayment.payInstallment(orderNumber), body);
+    return res.data;
   },
 };
