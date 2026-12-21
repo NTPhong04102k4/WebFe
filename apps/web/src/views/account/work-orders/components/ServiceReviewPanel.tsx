@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Star } from "lucide-react";
+import { Send, Star, Trash2, X } from "lucide-react";
 
 import {
   useServiceReviewByWorkOrder,
   useReviewMutations,
 } from "@soldcars/shared/query/review/useReviewQueries";
-import { notify, LoadingSpinner, Checkbox } from "@ntphong04102k4/core-sdk";
+import { notify, LoadingSpinner, Checkbox, Modal } from "@ntphong04102k4/core-sdk";
 
 import { StarPicker } from "./StarPicker";
 import shell from "../../account-shell.module.scss";
@@ -27,6 +27,7 @@ export function ServiceReviewPanel({ workOrderId, technicianId, locationId }: Pr
   const [content, setContent] = useState("");
   const [wouldRecommend, setWouldRecommend] = useState(true);
   const [submitted, setSubmitted] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   if (isLoading) return <LoadingSpinner size="sm" />;
 
@@ -54,17 +55,54 @@ export function ServiceReviewPanel({ workOrderId, technicianId, locationId }: Pr
           </div>
         )}
         <button
-          className="mt-3 rounded border border-red-300 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50"
+          type="button"
+          className="mt-3 inline-flex items-center gap-1.5 rounded border border-red-300 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50"
           disabled={deleteServiceReview.isPending}
-          onClick={() => {
-            if (!window.confirm("Xóa đánh giá này?")) return;
-            deleteServiceReview.mutate(existing.reviewID, {
-              onSuccess: () => notify.success("Đã xóa đánh giá"),
-            });
-          }}
+          onClick={() => setConfirmDeleteOpen(true)}
         >
+          <Trash2 className="h-3.5 w-3.5" />
           Xóa đánh giá
         </button>
+
+        <Modal
+          open={confirmDeleteOpen}
+          onClose={() => setConfirmDeleteOpen(false)}
+          title="Xác nhận xóa đánh giá"
+          size="sm"
+          footer={
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
+                disabled={deleteServiceReview.isPending}
+                onClick={() => setConfirmDeleteOpen(false)}
+              >
+                <X className="h-4 w-4" />
+                Hủy
+              </button>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                disabled={deleteServiceReview.isPending}
+                onClick={() => {
+                  deleteServiceReview.mutate(existing.reviewID, {
+                    onSuccess: () => {
+                      notify.success("Đã xóa đánh giá");
+                      setConfirmDeleteOpen(false);
+                    },
+                  });
+                }}
+              >
+                <Trash2 className="h-4 w-4" />
+                {deleteServiceReview.isPending ? "Đang xóa..." : "Xóa đánh giá"}
+              </button>
+            </div>
+          }
+        >
+          <p className="text-sm text-slate-600">
+            Bạn có chắc muốn xóa đánh giá dịch vụ này không?
+          </p>
+        </Modal>
       </div>
     );
   }
@@ -134,10 +172,11 @@ export function ServiceReviewPanel({ workOrderId, technicianId, locationId }: Pr
 
       <button
         type="button"
-        className={`${shell.btn} ${shell.primary}`}
+        className={`${shell.btn} ${shell.primary} inline-flex items-center gap-1.5`}
         disabled={createServiceReview.isPending}
         onClick={submit}
       >
+        <Send className="h-4 w-4" />
         {createServiceReview.isPending ? "Đang gửi…" : "Gửi đánh giá"}
       </button>
     </div>

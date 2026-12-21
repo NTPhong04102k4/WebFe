@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import apiClient from "@soldcars/shared/services/api";
 import type { CustomerVehicleListResult, CustomerVehicleViewModel } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
 
 interface VehicleAutocompleteProps {
   value?: string | number;
   onSelect: (vehicle: CustomerVehicleViewModel) => void;
+  onClear?: () => void;
   required?: boolean;
   label?: string;
   placeholder?: string;
@@ -13,6 +15,7 @@ interface VehicleAutocompleteProps {
 export function VehicleAutocomplete({
   value,
   onSelect,
+  onClear,
   required = false,
   label = "Chọn xe khách hàng",
   placeholder = "Nhập biển số, tên khách hàng, dòng xe, hoặc số VIN...",
@@ -24,6 +27,16 @@ export function VehicleAutocomplete({
   const [selectedVehicle, setSelectedVehicle] = useState<CustomerVehicleViewModel | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // Reset local state when parent clears value
+  useEffect(() => {
+    if (!value) {
+      setSelectedVehicle(null);
+      setKeyword("");
+      setResults([]);
+      setOpen(false);
+    }
+  }, [value]);
 
   // Load initial vehicle info if value (ID) is provided
   useEffect(() => {
@@ -140,6 +153,7 @@ export function VehicleAutocomplete({
     setKeyword("");
     setResults([]);
     setOpen(false);
+    onClear?.();
   };
 
   return (
@@ -160,10 +174,11 @@ export function VehicleAutocomplete({
           <button
             type="button"
             onClick={handleClear}
-            className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
             title="Xóa lựa chọn"
+            aria-label="Xóa lựa chọn"
           >
-            ×
+            <X className="h-4 w-4" />
           </button>
         )}
       </div>

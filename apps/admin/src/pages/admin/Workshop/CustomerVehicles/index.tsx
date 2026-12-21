@@ -1,6 +1,18 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus, Search } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Gauge,
+  History,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Save,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useQuery } from "@tanstack/react-query";
 
@@ -73,6 +85,7 @@ export default function CustomerVehiclesPage() {
   const [historyId, setHistoryId] = useState<number | null>(null);
   const [mileageVehicle, setMileageVehicle] = useState<CustomerVehicleViewModel | null>(null);
   const [mileage, setMileage] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<CustomerVehicleViewModel | null>(null);
 
   const pageSize = 20;
   const { data, isLoading, isError, error } = useCustomerVehicles({
@@ -170,11 +183,12 @@ export default function CustomerVehiclesPage() {
     }
   };
 
-  const removeVehicle = async (id: number) => {
-    if (!window.confirm("Xóa mềm xe này?")) return;
+  const confirmRemoveVehicle = async () => {
+    if (!deleteTarget) return;
     try {
-      await mutations.deleteVehicle.mutateAsync(id);
+      await mutations.deleteVehicle.mutateAsync(deleteTarget.customerVehicleID);
       notify.success("Đã xóa xe");
+      setDeleteTarget(null);
     } catch {
       // interceptor đã hiện toast lỗi
     }
@@ -186,8 +200,8 @@ export default function CustomerVehiclesPage() {
         header: "Xe",
         cell: ({ row }) => (
           <div>
-            <div className="font-medium">{row.original.brandName ?? `Brand #${row.original.brandID}`} {row.original.modelName}</div>
-            <div className="text-xs text-slate-500">{row.original.modelYear} - {row.original.color ?? "-"}</div>
+            <div className="font-medium">{row.original.brandName ?? `Hãng #${row.original.brandID}`} {row.original.modelName}</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">{row.original.modelYear} · {row.original.color ?? "-"}</div>
           </div>
         ),
       },
@@ -202,7 +216,7 @@ export default function CustomerVehiclesPage() {
         header: "Trạng thái",
         cell: ({ row }) => (
           <Badge tone={row.original.isActive ? "green" : "slate"}>
-            {row.original.isActive ? "Active" : "Inactive"}
+            {row.original.isActive ? "Hoạt động" : "Ngừng hoạt động"}
           </Badge>
         ),
       },
@@ -211,13 +225,25 @@ export default function CustomerVehiclesPage() {
         enableSorting: false,
         cell: ({ row }) => (
           <div className="flex flex-wrap gap-2">
-            <ActionButton onClick={() => openEdit(row.original)}>Sửa</ActionButton>
+            <ActionButton onClick={() => openEdit(row.original)}>
+              <Pencil className="mr-1.5 h-4 w-4" />
+              Sửa
+            </ActionButton>
             <ActionButton onClick={() => {
               setMileageVehicle(row.original);
               setMileage(String(row.original.currentMileage));
-            }}>Km</ActionButton>
-            <ActionButton onClick={() => setHistoryId(row.original.customerVehicleID)}>Lịch sử</ActionButton>
-            <ActionButton variant="danger" onClick={() => removeVehicle(row.original.customerVehicleID)}>Xóa</ActionButton>
+            }}>
+              <Gauge className="mr-1.5 h-4 w-4" />
+              Km
+            </ActionButton>
+            <ActionButton onClick={() => setHistoryId(row.original.customerVehicleID)}>
+              <History className="mr-1.5 h-4 w-4" />
+              Lịch sử
+            </ActionButton>
+            <ActionButton variant="danger" onClick={() => setDeleteTarget(row.original)}>
+              <Trash2 className="mr-1.5 h-4 w-4" />
+              Xóa
+            </ActionButton>
           </div>
         ),
       },
@@ -244,10 +270,10 @@ export default function CustomerVehiclesPage() {
 
       <div className="mb-4 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-[1fr_auto]">
         <Input
-          label="Lọc theo userId"
+          label="Lọc theo mã khách hàng"
           value={userFilter}
           onChange={(event) => setUserFilter(event.target.value)}
-          placeholder="Guid khách hàng"
+          placeholder="UUID khách hàng"
         />
         <div className="flex items-end gap-2">
           <ActionButton
@@ -257,21 +283,23 @@ export default function CustomerVehiclesPage() {
               setAppliedUserId(userFilter.trim() || undefined);
             }}
           >
-            <Search className="mr-2 h-4 w-4" /> Lọc
+            <Search className="mr-1.5 h-4 w-4" /> Lọc
           </ActionButton>
           <ActionButton onClick={() => {
             setUserFilter("");
             setAppliedUserId(undefined);
             setPage(1);
-          }}>Xóa</ActionButton>
+          }}>
+            <RotateCcw className="mr-1.5 h-4 w-4" /> Xóa lọc
+          </ActionButton>
         </div>
       </div>
 
       {isError && (
-        <div className="mb-4 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/20 dark:text-red-400">
+        <div className="mb-4 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/40 dark:text-red-200">
           {is401
-            ? "Không có quyền truy cập danh sách xe khách hàng. Backend yêu cầu claim đặc biệt — vui lòng liên hệ kỹ thuật để kiểm tra endpoint /workshop/customer-vehicles."
-            : `Lỗi tải dữ liệu: ${(error as any)?.message ?? "Unknown error"}`}
+            ? "Không có quyền truy cập danh sách xe khách hàng. Vui lòng kiểm tra quyền tài khoản."
+            : `Lỗi tải dữ liệu: ${(error as any)?.message ?? "Không xác định"}`}
         </div>
       )}
 
@@ -287,16 +315,20 @@ export default function CustomerVehiclesPage() {
       <div className="mt-4 flex items-center justify-between text-sm text-slate-600 dark:text-slate-300">
         <span>Tổng {data?.totalCount ?? 0} xe</span>
         <div className="flex gap-2">
-          <ActionButton disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Trước</ActionButton>
+          <ActionButton disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+            <ChevronLeft className="mr-1 h-4 w-4" /> Trước
+          </ActionButton>
           <span className="px-2 py-2">Trang {page}/{totalPages}</span>
-          <ActionButton disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Sau</ActionButton>
+          <ActionButton disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+            Sau <ChevronRight className="ml-1 h-4 w-4" />
+          </ActionButton>
         </div>
       </div>
 
       <Modal open={vehicleFormOpen} onClose={closeForm} title={editing ? "Sửa xe" : "Thêm xe"} size="xl" footer={
         <div className="flex justify-end gap-2">
-          <ActionButton onClick={closeForm}>Hủy</ActionButton>
-          <ActionButton variant="primary" type="submit" onClick={handleSubmit(saveVehicle)} disabled={mutations.createVehicle.isPending || mutations.updateVehicle.isPending}>Lưu</ActionButton>
+          <ActionButton onClick={closeForm}><X className="mr-1.5 h-4 w-4" /> Hủy</ActionButton>
+          <ActionButton variant="primary" type="submit" onClick={handleSubmit(saveVehicle)} disabled={mutations.createVehicle.isPending || mutations.updateVehicle.isPending}><Save className="mr-1.5 h-4 w-4" /> Lưu</ActionButton>
         </div>
       }>
         <VehicleFields register={register} errors={errors} brands={brands} />
@@ -304,11 +336,30 @@ export default function CustomerVehiclesPage() {
 
       <Modal open={mileageVehicle !== null} onClose={() => setMileageVehicle(null)} title="Cập nhật số km" footer={
         <div className="flex justify-end gap-2">
-          <ActionButton onClick={() => setMileageVehicle(null)}>Hủy</ActionButton>
-          <ActionButton variant="primary" onClick={updateMileage} disabled={mutations.patchMileage.isPending}>Lưu</ActionButton>
+          <ActionButton onClick={() => setMileageVehicle(null)}><X className="mr-1.5 h-4 w-4" /> Hủy</ActionButton>
+          <ActionButton variant="primary" onClick={updateMileage} disabled={mutations.patchMileage.isPending}><Save className="mr-1.5 h-4 w-4" /> Lưu</ActionButton>
         </div>
       }>
         <Input label="Số km hiện tại" type="number" min={0} value={mileage} onChange={(event) => setMileage(event.target.value)} />
+      </Modal>
+
+      <Modal open={deleteTarget !== null} onClose={() => setDeleteTarget(null)} title="Xác nhận xóa xe" footer={
+        <div className="flex justify-end gap-2">
+          <ActionButton onClick={() => setDeleteTarget(null)} disabled={mutations.deleteVehicle.isPending}>
+            <X className="mr-1.5 h-4 w-4" /> Hủy
+          </ActionButton>
+          <ActionButton variant="danger" onClick={confirmRemoveVehicle} disabled={mutations.deleteVehicle.isPending}>
+            <Trash2 className="mr-1.5 h-4 w-4" /> {mutations.deleteVehicle.isPending ? "Đang xóa..." : "Xóa xe"}
+          </ActionButton>
+        </div>
+      }>
+        <p className="text-sm text-slate-600 dark:text-slate-300">
+          Bạn có chắc muốn xóa mềm xe{" "}
+          <span className="font-semibold text-slate-900 dark:text-slate-100">
+            {deleteTarget?.brandName} {deleteTarget?.modelName} ({deleteTarget?.licensePlate || deleteTarget?.vin})
+          </span>
+          ?
+        </p>
       </Modal>
 
       <Modal open={historyId !== null} onClose={() => setHistoryId(null)} title="Lịch sử bảo dưỡng" size="xl">

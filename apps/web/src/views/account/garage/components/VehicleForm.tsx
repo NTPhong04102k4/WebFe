@@ -1,4 +1,5 @@
 import type { UseFormReturn } from "react-hook-form";
+import { Plus, Save, X } from "lucide-react";
 
 import { Input, Select, type SelectOption } from "@ntphong04102k4/core-sdk";
 import type { FormValues } from "../useGarageHandler";
@@ -68,7 +69,14 @@ export function VehicleForm({
             label="Năm SX"
             required
             type="number"
-            {...register("modelYear", { valueAsNumber: true })}
+            min={1900}
+            max={new Date().getFullYear() + 1}
+            error={errors.modelYear?.message}
+            {...register("modelYear", {
+              valueAsNumber: true,
+              min: { value: 1900, message: "Năm sản xuất từ 1900" },
+              max: { value: new Date().getFullYear() + 1, message: "Năm sản xuất không hợp lệ" },
+            })}
           />
           <Input
             label="Màu"
@@ -78,23 +86,30 @@ export function VehicleForm({
             label="Km hiện tại"
             required
             type="number"
-            {...register("currentMileage", { valueAsNumber: true })}
+            min={0}
+            error={errors.currentMileage?.message}
+            {...register("currentMileage", {
+              valueAsNumber: true,
+              min: { value: 0, message: "Số km không được âm" },
+            })}
           />
         </div>
         <div className={shell.btnRow}>
           <button
             type="submit"
-            className={`${shell.btn} ${shell.primary}`}
+            className={`${shell.btn} ${shell.primary} inline-flex items-center gap-1.5`}
             disabled={isPending}
           >
+            {editingId != null ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
             {editingId != null ? "Lưu thay đổi" : "Thêm xe"}
           </button>
           {editingId != null && (
             <button
               type="button"
-              className={`${shell.btn} ${shell.secondary}`}
+              className={`${shell.btn} ${shell.secondary} inline-flex items-center gap-1.5`}
               onClick={cancelEdit}
             >
+              <X className="h-4 w-4" />
               Hủy sửa
             </button>
           )}

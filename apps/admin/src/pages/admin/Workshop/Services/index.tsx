@@ -1,6 +1,16 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus, Search } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Pencil,
+  Plus,
+  Power,
+  RotateCcw,
+  Save,
+  Search,
+  X,
+} from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { useServiceCategoryList } from "@soldcars/shared/query/service-category/useServiceCategoryQueries";
@@ -204,9 +214,11 @@ export default function ServiceCatalogPage() {
         cell: ({ row }) => (
           <div className="flex flex-wrap gap-2">
             <ActionButton onClick={() => openEdit(row.original)}>
+              <Pencil className="mr-1.5 h-4 w-4" />
               Sửa
             </ActionButton>
             <ActionButton onClick={() => toggleStatus(row.original)}>
+              <Power className="mr-1.5 h-4 w-4" />
               {row.original.isActive ? "Tắt" : "Bật"}
             </ActionButton>
           </div>
@@ -226,10 +238,10 @@ export default function ServiceCatalogPage() {
     <div>
       <PageHeader
         title="Danh mục dịch vụ"
-        description="Quản lý core.services để appointment và work order có danh sách dịch vụ chính thức."
+        description="Quản lý danh mục dịch vụ xưởng cho lịch hẹn và phiếu công việc."
         action={
           <ActionButton variant="primary" onClick={openCreate}>
-            <Plus className="mr-2 h-4 w-4" /> Thêm dịch vụ
+            <Plus className="mr-1.5 h-4 w-4" /> Thêm dịch vụ
           </ActionButton>
         }
       />
@@ -278,7 +290,7 @@ export default function ServiceCatalogPage() {
         </label>
         <div className="flex items-end gap-2">
           <ActionButton variant="primary" onClick={applyFilter}>
-            <Search className="mr-2 h-4 w-4" /> Lọc
+            <Search className="mr-1.5 h-4 w-4" /> Lọc
           </ActionButton>
           <ActionButton
             onClick={() => {
@@ -286,7 +298,7 @@ export default function ServiceCatalogPage() {
               setQuery({ page: 1, pageSize: 20, isActive: true });
             }}
           >
-            Xóa
+            <RotateCcw className="mr-1.5 h-4 w-4" /> Xóa lọc
           </ActionButton>
         </div>
       </div>
@@ -307,7 +319,7 @@ export default function ServiceCatalogPage() {
             disabled={(query.page ?? 1) <= 1}
             onClick={() => setQuery((q) => ({ ...q, page: (q.page ?? 1) - 1 }))}
           >
-            Trước
+            <ChevronLeft className="mr-1 h-4 w-4" /> Trước
           </ActionButton>
           <span className="px-2 py-2">
             Trang {query.page ?? 1}/{totalPages}
@@ -316,7 +328,7 @@ export default function ServiceCatalogPage() {
             disabled={(query.page ?? 1) >= totalPages}
             onClick={() => setQuery((q) => ({ ...q, page: (q.page ?? 1) + 1 }))}
           >
-            Sau
+            Sau <ChevronRight className="ml-1 h-4 w-4" />
           </ActionButton>
         </div>
       </div>
@@ -329,7 +341,9 @@ export default function ServiceCatalogPage() {
         closeOnBackdrop={false}
         footer={
           <div className="flex justify-end gap-2">
-            <ActionButton onClick={closeForm}>Hủy</ActionButton>
+            <ActionButton onClick={closeForm}>
+              <X className="mr-1.5 h-4 w-4" /> Hủy
+            </ActionButton>
             <ActionButton
               variant="primary"
               onClick={handleSubmit(saveService)}
@@ -338,7 +352,7 @@ export default function ServiceCatalogPage() {
                 mutations.updateService.isPending
               }
             >
-              Lưu
+              <Save className="mr-1.5 h-4 w-4" /> Lưu
             </ActionButton>
           </div>
         }

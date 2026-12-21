@@ -3,7 +3,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Clock } from "lucide-react";
+import {
+  Clock,
+  Eye,
+  Plus,
+  Trash2,
+  Wrench,
+  X,
+  XCircle,
+} from "lucide-react";
 
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import { addDaysLocal, toLocalDateString } from "@soldcars/shared/common/utils/localDate";
@@ -360,8 +368,8 @@ function BookingModal({
                 Xe của bạn <span className="text-red-500">*</span>
               </span>
               Bạn chưa có xe nào.{" "}
-              <Link href="/profile" className="font-medium underline">
-                Thêm xe trong hồ sơ
+              <Link href="/account/garage" className="font-medium underline">
+                Thêm xe tại Xe của tôi
               </Link>
             </div>
           ) : (
@@ -541,6 +549,7 @@ export default function CustomerAppointmentsPage() {
     : null;
 
   const [bookingOpen, setBookingOpen] = useState(!!preselectedServiceID);
+  const [cancelTargetId, setCancelTargetId] = useState<number | null>(null);
 
   const user = useAuthStore((s) => s.user);
   const accessToken = useAuthStore((s) => s.accessToken);
@@ -565,17 +574,19 @@ export default function CustomerAppointmentsPage() {
         <div className="flex gap-2">
           <Link
             href="/services"
-            className="rounded-lg border border-blue-200 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50"
           >
+            <Wrench className="h-4 w-4" />
             Xem dịch vụ
           </Link>
           {canLoad && (
             <button
               type="button"
               onClick={() => setBookingOpen(true)}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
             >
-              + Tạo lịch hẹn
+              <Plus className="h-4 w-4" />
+              Tạo lịch hẹn
             </button>
           )}
         </div>
@@ -648,9 +659,10 @@ export default function CustomerAppointmentsPage() {
                     {appt.workOrderID && (
                       <button
                         type="button"
-                        className="rounded-lg border border-blue-200 px-3 py-1.5 text-sm text-blue-600 hover:bg-blue-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-blue-200 px-3 py-1.5 text-sm text-blue-600 hover:bg-blue-50"
                         onClick={() => router.push(`/account/work-orders?workOrderId=${appt.workOrderID}`)}
                       >
+                        <Eye className="h-4 w-4" />
                         Xem tiến trình
                       </button>
                     )}
@@ -659,18 +671,11 @@ export default function CustomerAppointmentsPage() {
                     ) && (
                       <button
                         type="button"
-                        className="rounded-lg border border-red-200 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
                         disabled={cancelAppointment.isPending}
-                        onClick={() =>
-                          cancelAppointment.mutate({
-                            id: appt.appointmentID,
-                            body: {
-                              status: "Cancelled",
-                              cancelReason: "Khách hàng hủy",
-                            },
-                          })
-                        }
+                        onClick={() => setCancelTargetId(appt.appointmentID)}
                       >
+                        <XCircle className="h-4 w-4" />
                         Hủy lịch
                       </button>
                     )}
@@ -688,6 +693,56 @@ export default function CustomerAppointmentsPage() {
           preselectedServiceID={preselectedServiceID}
         />
       )}
+
+      <Modal
+        open={cancelTargetId !== null}
+        onClose={() => setCancelTargetId(null)}
+        title="Xác nhận hủy lịch hẹn"
+        size="sm"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setCancelTargetId(null)}
+              disabled={cancelAppointment.isPending}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+            >
+              <X className="h-4 w-4" />
+              Giữ lịch
+            </button>
+            <button
+              type="button"
+              disabled={cancelAppointment.isPending}
+              onClick={() => {
+                if (cancelTargetId == null) return;
+                cancelAppointment.mutate(
+                  {
+                    id: cancelTargetId,
+                    body: {
+                      status: "Cancelled",
+                      cancelReason: "Khách hàng hủy",
+                    },
+                  },
+                  {
+                    onSuccess: () => {
+                      notify.success("Đã hủy lịch hẹn.");
+                      setCancelTargetId(null);
+                    },
+                  }
+                );
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+            >
+              <Trash2 className="h-4 w-4" />
+              {cancelAppointment.isPending ? "Đang hủy..." : "Xác nhận hủy"}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-sm text-slate-600">
+          Bạn có chắc muốn hủy lịch hẹn này không?
+        </p>
+      </Modal>
     </div>
   );
 }

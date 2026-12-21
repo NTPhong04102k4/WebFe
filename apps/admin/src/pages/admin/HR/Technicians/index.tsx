@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
+import { ChevronLeft, ChevronRight, Pencil, Plus, Save, X } from "lucide-react";
 import {
   notify,
   EmptyState,
@@ -111,9 +112,11 @@ export default function AdminTechniciansPage() {
         cell: ({ row }) => (
           <div className="flex justify-end gap-2">
             <button
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+              type="button"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               onClick={() => openEdit(row.original)}
             >
+              <Pencil className="h-4 w-4" />
               Sửa
             </button>
             {/* Đã ẩn nút xóa kỹ thuật viên (xóa mềm - IsActive=false) */}
@@ -214,9 +217,11 @@ export default function AdminTechniciansPage() {
             </p>
           </div>
           <button
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white"
+            type="button"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
             onClick={openCreate}
           >
+            <Plus className="h-4 w-4" />
             Tạo kỹ thuật viên
           </button>
         </div>
@@ -256,24 +261,28 @@ export default function AdminTechniciansPage() {
         />
       )}
 
-      <div className="flex items-center justify-between rounded-xl border border-slate-300 bg-white p-3 text-sm dark:border-slate-600 dark:bg-slate-900">
+      <div className="flex items-center justify-between rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300">
         <span>
           Trang {data?.page ?? page} — {data?.totalCount ?? 0} kỹ thuật viên
         </span>
         <div className="flex gap-2">
           <button
-            className="rounded-lg border px-3 py-1.5 disabled:opacity-50"
+            type="button"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
             disabled={page <= 1}
             onClick={() => setPage(page - 1)}
           >
+            <ChevronLeft className="h-4 w-4" />
             Trước
           </button>
           <button
-            className="rounded-lg border px-3 py-1.5 disabled:opacity-50"
+            type="button"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
             disabled={(data?.data.length ?? 0) < 20}
             onClick={() => setPage(page + 1)}
           >
             Sau
+            <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -285,18 +294,22 @@ export default function AdminTechniciansPage() {
         footer={
           <div className="flex justify-end gap-2">
             <button
-              className="rounded-lg border px-4 py-2 text-sm"
+              type="button"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
               onClick={() => setOpen(false)}
             >
+              <X className="h-4 w-4" />
               Huỷ
             </button>
             <button
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white"
+              type="button"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-60"
               onClick={save}
               disabled={
                 createTechnician.isPending || updateTechnician.isPending
               }
             >
+              <Save className="h-4 w-4" />
               Lưu
             </button>
           </div>

@@ -1,10 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus, Star, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Filter,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  Star,
+  X,
+} from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { VehicleAutocomplete } from "../VehicleAutocomplete";
+import { useLocationList } from "@soldcars/shared/query/location/useLocationQueries";
 import {
   useWorkOrderDetail,
   useWorkOrderPaymentInfo,
@@ -171,6 +183,7 @@ export default function WorkOrdersPage() {
   const mutations = useWorkshopMutations();
   const { data: techRes } = useHrTechniciansSearch({ page: 1, pageSize: 200 });
   const { data: serviceRes } = useServiceCatalog({ page: 1, pageSize: 200, isActive: true });
+  const { data: locationList = [] } = useLocationList();
   const technicians = techRes?.data ?? [];
   const services = serviceRes?.data ?? [];
   const createForm = useForm<CreateForm>({ defaultValues: createDefaults });
@@ -216,7 +229,7 @@ export default function WorkOrdersPage() {
       { header: "Số phiếu", accessorKey: "workOrderNumber" },
       {
         header: "Xe",
-        cell: ({ row }) => row.original.vehicleInfo ?? `Vehicle #${row.original.customerVehicleID}`,
+        cell: ({ row }) => row.original.vehicleInfo ?? `Xe #${row.original.customerVehicleID}`,
       },
       { header: "KTV chính", accessorKey: "primaryTechnicianName" },
       {
@@ -268,9 +281,15 @@ export default function WorkOrdersPage() {
 
           return (
             <div className="flex flex-wrap items-center gap-2">
-              <ActionButton onClick={() => setDetailId(wo.workOrderID)}>Xem</ActionButton>
+              <ActionButton onClick={() => setDetailId(wo.workOrderID)}>
+                <Eye className="mr-1.5 h-4 w-4" />
+                Xem
+              </ActionButton>
               {canChangeStatus(wo.status) && (
-                <ActionButton onClick={() => setAction({ type: "status", workOrder: wo })}>Status</ActionButton>
+                <ActionButton onClick={() => setAction({ type: "status", workOrder: wo })}>
+                  <RefreshCw className="mr-1.5 h-4 w-4" />
+                  Trạng thái
+                </ActionButton>
               )}
               <ActionMenu items={menuItems} />
             </div>
@@ -294,16 +313,28 @@ export default function WorkOrdersPage() {
 
       <div className="mb-4 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900 md:grid-cols-5">
         <Select label="Trạng thái" value={draft.status} onChange={(value) => setDraft((s) => ({ ...s, status: value }))} options={workStatuses.map(s => ({ value: s, label: STATUS_LABELS[s] ?? s }))} />
-        <Select label="KTV" value={draft.technicianID} onChange={(value) => setDraft((s) => ({ ...s, technicianID: value }))} options={technicians.map((t) => ({ value: String(t.technicianID), label: t.staffFullName ?? `Tech #${t.technicianID}` }))} />
-        <Input label="CustomerVehicleID" type="number" min={1} value={draft.customerVehicleID} onChange={(e) => setDraft((s) => ({ ...s, customerVehicleID: e.target.value }))} />
+        <Select label="KTV" value={draft.technicianID} onChange={(value) => setDraft((s) => ({ ...s, technicianID: value }))} options={technicians.map((t) => ({ value: String(t.technicianID), label: t.staffFullName ?? `KTV #${t.technicianID}` }))} />
+        <VehicleAutocomplete
+          label="Xe khách hàng"
+          value={draft.customerVehicleID}
+          placeholder="Tìm biển số, tên khách, dòng xe..."
+          onSelect={(veh) => setDraft((s) => ({ ...s, customerVehicleID: String(veh.customerVehicleID) }))}
+          onClear={() => setDraft((s) => ({ ...s, customerVehicleID: "" }))}
+        />
         <Input label="Từ ngày" type="date" value={draft.fromDate} onChange={(e) => setDraft((s) => ({ ...s, fromDate: e.target.value }))} />
         <Input label="Đến ngày" type="date" value={draft.toDate} onChange={(e) => setDraft((s) => ({ ...s, toDate: e.target.value }))} />
         <div className="flex gap-2 md:col-span-5">
-          <ActionButton variant="primary" onClick={applyFilter}>Lọc</ActionButton>
+          <ActionButton variant="primary" onClick={applyFilter}>
+            <Filter className="mr-1.5 h-4 w-4" />
+            Lọc
+          </ActionButton>
           <ActionButton onClick={() => {
             setDraft({ status: "", technicianID: "", customerVehicleID: "", fromDate: "", toDate: "" });
             setQuery({ page: 1, pageSize: 20 });
-          }}>Xóa lọc</ActionButton>
+          }}>
+            <RotateCcw className="mr-1.5 h-4 w-4" />
+            Xóa lọc
+          </ActionButton>
         </div>
       </div>
 
@@ -312,20 +343,32 @@ export default function WorkOrdersPage() {
       <div className="mt-4 flex items-center justify-between text-sm text-slate-600 dark:text-slate-300">
         <span>Tổng {data?.totalCount ?? 0} phiếu</span>
         <div className="flex gap-2">
-          <ActionButton disabled={(query.page ?? 1) <= 1} onClick={() => setQuery((q) => ({ ...q, page: (q.page ?? 1) - 1 }))}>Trước</ActionButton>
+          <ActionButton disabled={(query.page ?? 1) <= 1} onClick={() => setQuery((q) => ({ ...q, page: (q.page ?? 1) - 1 }))}>
+            <ChevronLeft className="mr-1 h-4 w-4" />
+            Trước
+          </ActionButton>
           <span className="px-2 py-2">Trang {query.page ?? 1}/{totalPages}</span>
-          <ActionButton disabled={(query.page ?? 1) >= totalPages} onClick={() => setQuery((q) => ({ ...q, page: (q.page ?? 1) + 1 }))}>Sau</ActionButton>
+          <ActionButton disabled={(query.page ?? 1) >= totalPages} onClick={() => setQuery((q) => ({ ...q, page: (q.page ?? 1) + 1 }))}>
+            Sau
+            <ChevronRight className="ml-1 h-4 w-4" />
+          </ActionButton>
         </div>
       </div>
 
       {/* Modal tạo phiếu */}
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Tạo phiếu công việc" size="xl" closeOnBackdrop={false} footer={
         <div className="flex justify-end gap-2">
-          <ActionButton onClick={() => setCreateOpen(false)}>Hủy</ActionButton>
-          <ActionButton variant="primary" onClick={handleSubmit(createWorkOrder)} disabled={mutations.createWorkOrder.isPending}>Tạo phiếu</ActionButton>
+          <ActionButton onClick={() => setCreateOpen(false)}>
+            <X className="mr-1.5 h-4 w-4" />
+            Hủy
+          </ActionButton>
+          <ActionButton variant="primary" onClick={handleSubmit(createWorkOrder)} disabled={mutations.createWorkOrder.isPending}>
+            <Save className="mr-1.5 h-4 w-4" />
+            Tạo phiếu
+          </ActionButton>
         </div>
       }>
-        <CreateFields register={register} setValue={setValue} watchVehicleId={watchVehicleId} watchLocationId={watchLocationId} technicians={technicians} />
+        <CreateFields register={register} setValue={setValue} watchVehicleId={watchVehicleId} watchLocationId={watchLocationId} technicians={technicians} locations={locationList} />
       </Modal>
 
       {/* Modal chi tiết */}
@@ -531,22 +574,25 @@ function CreateFields({
   watchVehicleId,
   watchLocationId,
   technicians,
+  locations,
 }: {
   register: ReturnType<typeof useForm<CreateForm>>["register"];
   setValue: ReturnType<typeof useForm<CreateForm>>["setValue"];
   watchVehicleId: string;
   watchLocationId: string;
   technicians: Array<{ technicianID: number; staffFullName?: string | null; locationID: number }>;
+  locations: Array<{ locationID: number; locationName: string; city?: string }>;
 }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Input label="Mã hẹn (AppointmentID)" type="number" min={1} {...register("appointmentID")} />
+      <Input label="Mã lịch hẹn (nếu có)" type="number" min={1} {...register("appointmentID")} />
       <div>
         <VehicleAutocomplete
           value={watchVehicleId}
           onSelect={(veh) => {
             setValue("customerVehicleID", String(veh.customerVehicleID));
           }}
+          onClear={() => setValue("customerVehicleID", "")}
           required
           label="Xe khách hàng"
         />
@@ -555,14 +601,24 @@ function CreateFields({
           {...register("customerVehicleID", { required: true })}
         />
       </div>
-      <Input label="Chi nhánh (LocationID)" type="number" min={1} required {...register("locationID", { required: true })} />
+      <label className="space-y-1">
+        <span className="block text-sm font-medium text-slate-800 dark:text-slate-100">Chi nhánh *</span>
+        <select className="w-full rounded-lg border-2 border-slate-400 bg-white px-3 py-2 text-sm dark:border-slate-500 dark:bg-slate-900" {...register("locationID", { required: true })}>
+          <option value="">Chọn chi nhánh</option>
+          {locations.map((loc) => (
+            <option key={loc.locationID} value={loc.locationID}>
+              {loc.locationName}{loc.city ? ` (${loc.city})` : ""}
+            </option>
+          ))}
+        </select>
+      </label>
       <label className="space-y-1">
         <span className="block text-sm font-medium text-slate-800 dark:text-slate-100">KTV chính *</span>
         <select className="w-full rounded-lg border-2 border-slate-400 bg-white px-3 py-2 text-sm dark:border-slate-500 dark:bg-slate-900" {...register("primaryTechnicianID", { required: true })}>
           <option value="">Chọn KTV</option>
           {technicians
             .filter((t) => !watchLocationId || t.locationID === Number(watchLocationId))
-            .map((t) => <option key={t.technicianID} value={t.technicianID}>{t.staffFullName ?? `Tech #${t.technicianID}`}</option>)}
+            .map((t) => <option key={t.technicianID} value={t.technicianID}>{t.staffFullName ?? `KTV #${t.technicianID}`}</option>)}
         </select>
       </label>
       <Input label="Cố vấn dịch vụ (ServiceAdvisorID)" type="number" min={1} {...register("serviceAdvisorID")} />
@@ -837,30 +893,26 @@ function WorkOrderDetail({
   mutations: ReturnType<typeof useWorkshopMutations>;
 }) {
   const qc = useQueryClient();
+  const [confirmRemove, setConfirmRemove] = useState<{ type: "service" | "part"; id: number; label: string } | null>(null);
 
-  const handleDeleteService = async (workOrderServiceID: number) => {
-    if (!window.confirm("Xóa dịch vụ này khỏi phiếu?")) return;
+  const handleConfirmRemove = async () => {
+    if (!confirmRemove) return;
     try {
-      await mutations.deleteWorkOrderService.mutateAsync({
-        workOrderId: workOrder.workOrderID,
-        workOrderServiceId: workOrderServiceID,
-      });
+      if (confirmRemove.type === "service") {
+        await mutations.deleteWorkOrderService.mutateAsync({
+          workOrderId: workOrder.workOrderID,
+          workOrderServiceId: confirmRemove.id,
+        });
+        notify.success("Đã xóa dịch vụ");
+      } else {
+        await mutations.deleteWorkOrderPart.mutateAsync({
+          workOrderId: workOrder.workOrderID,
+          workOrderPartId: confirmRemove.id,
+        });
+        notify.success("Đã xóa phụ tùng");
+      }
       await qc.invalidateQueries({ queryKey: workshopKeys.workOrder(workOrder.workOrderID) });
-      notify.success("Đã xóa dịch vụ");
-    } catch {
-      // interceptor đã hiện toast lỗi
-    }
-  };
-
-  const handleDeletePart = async (workOrderPartID: number) => {
-    if (!window.confirm("Xóa phụ tùng này khỏi phiếu?")) return;
-    try {
-      await mutations.deleteWorkOrderPart.mutateAsync({
-        workOrderId: workOrder.workOrderID,
-        workOrderPartId: workOrderPartID,
-      });
-      await qc.invalidateQueries({ queryKey: workshopKeys.workOrder(workOrder.workOrderID) });
-      notify.success("Đã xóa phụ tùng");
+      setConfirmRemove(null);
     } catch {
       // interceptor đã hiện toast lỗi
     }
@@ -901,11 +953,19 @@ function WorkOrderDetail({
               <td>{formatMoney(s.totalPrice ?? s.lineTotal)}</td>
               <td>
                 <button
-                  onClick={() => handleDeleteService(s.workOrderServiceID)}
-                  className="rounded p-1 text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30"
+                  type="button"
+                  onClick={() =>
+                    setConfirmRemove({
+                      type: "service",
+                      id: s.workOrderServiceID,
+                      label: s.serviceName ?? `Dịch vụ #${s.serviceID}`,
+                    })
+                  }
+                  className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:text-red-200 dark:hover:bg-red-900/40"
                   title="Xóa dịch vụ"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-3.5 w-3.5" />
+                  Xóa
                 </button>
               </td>
             </tr>
@@ -925,17 +985,58 @@ function WorkOrderDetail({
               <td>{p.installedByTechnicianName ?? p.installedByTechnicianID ?? "-"}</td>
               <td>
                 <button
-                  onClick={() => handleDeletePart(p.workOrderPartID)}
-                  className="rounded p-1 text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30"
+                  type="button"
+                  onClick={() =>
+                    setConfirmRemove({
+                      type: "part",
+                      id: p.workOrderPartID,
+                      label: p.accessoryName ?? `Phụ tùng #${p.accessoryID}`,
+                    })
+                  }
+                  className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:text-red-200 dark:hover:bg-red-900/40"
                   title="Xóa phụ tùng"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-3.5 w-3.5" />
+                  Xóa
                 </button>
               </td>
             </tr>
           ))}
         </Table>
       </Section>
+
+      <Modal
+        open={confirmRemove !== null}
+        onClose={() => setConfirmRemove(null)}
+        title={confirmRemove?.type === "service" ? "Xác nhận xóa dịch vụ" : "Xác nhận xóa phụ tùng"}
+        size="sm"
+        footer={
+          <div className="flex justify-end gap-2">
+            <ActionButton
+              onClick={() => setConfirmRemove(null)}
+              disabled={mutations.deleteWorkOrderService.isPending || mutations.deleteWorkOrderPart.isPending}
+            >
+              <X className="mr-1.5 h-4 w-4" />
+              Hủy
+            </ActionButton>
+            <ActionButton
+              variant="danger"
+              onClick={handleConfirmRemove}
+              disabled={mutations.deleteWorkOrderService.isPending || mutations.deleteWorkOrderPart.isPending}
+            >
+              Xóa khỏi phiếu
+            </ActionButton>
+          </div>
+        }
+      >
+        <p className="text-sm text-slate-600 dark:text-slate-300">
+          Bạn có chắc muốn xóa{" "}
+          <span className="font-semibold text-slate-900 dark:text-slate-100">
+            {confirmRemove?.label}
+          </span>{" "}
+          khỏi phiếu công việc này?
+        </p>
+      </Modal>
 
       {/* Lịch sử thanh toán */}
       {(workOrder.payments ?? []).length > 0 && (

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
+import { CheckCircle2 } from "lucide-react";
 import { notify } from "@ntphong04102k4/core-sdk";
 import { usePayrolls, usePayrollMutations } from "@soldcars/shared/query/hr/useHrQueries";
 import type { PayrollRequest, PayrollViewModel } from "@soldcars/shared/services/api/functions/hr/hr.types";
@@ -7,21 +8,30 @@ import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import { toLocalDateString } from "@soldcars/shared/common/utils/localDate";
 import { validatePayrollForm, type PayrollFormField } from "@/common/validation/adminForms";
 
-const currentMonth = toLocalDateString(new Date()).slice(0, 7);
-
-export const emptyForm: PayrollRequest = {
-  staffID: 0,
-  payPeriod: `${currentMonth}-01`,
-  baseSalary: 0,
-  workingHours: 0,
-  overtimeHours: 0,
-  jobsCompleted: 0,
-  commissionAmount: 0,
-  bonusAmount: 0,
-  deductionAmount: 0,
-  taxAmount: 0,
-  notes: "",
+const PAYROLL_STATUS_LABEL: Record<string, string> = {
+  Draft: "Nháp",
+  Pending: "Chờ thanh toán",
+  Approved: "Đã duyệt",
+  Paid: "Đã thanh toán",
 };
+
+export function createEmptyPayrollForm(now: Date = new Date()): PayrollRequest {
+  return {
+    staffID: 0,
+    payPeriod: `${toLocalDateString(now).slice(0, 7)}-01`,
+    baseSalary: 0,
+    workingHours: 0,
+    overtimeHours: 0,
+    jobsCompleted: 0,
+    commissionAmount: 0,
+    bonusAmount: 0,
+    deductionAmount: 0,
+    taxAmount: 0,
+    notes: "",
+  };
+}
+
+export const emptyForm: PayrollRequest = createEmptyPayrollForm();
 
 export function usePayrollHandler() {
   const [page, setPage] = useState(1);
@@ -29,7 +39,7 @@ export function usePayrollHandler() {
   const [period, setPeriod] = useState("");
   const [open, setOpen] = useState(false);
   const [payOpen, setPayOpen] = useState<PayrollViewModel | null>(null);
-  const [form, setForm] = useState<PayrollRequest>(emptyForm);
+  const [form, setForm] = useState<PayrollRequest>(() => createEmptyPayrollForm());
   const [formErrors, setFormErrors] = useState<Partial<Record<PayrollFormField, string>>>({});
 
   const { data, isLoading, error } = usePayrolls({
@@ -46,10 +56,7 @@ export function usePayrollHandler() {
   };
 
   const openCreate = () => {
-    setForm({
-      ...emptyForm,
-      payPeriod: `${toLocalDateString(new Date()).slice(0, 7)}-01`,
-    });
+    setForm(createEmptyPayrollForm());
     setFormErrors({});
     setOpen(true);
   };
@@ -96,7 +103,7 @@ export function usePayrollHandler() {
       {
         accessorKey: "staffFullName",
         header: "Nhân sự",
-        cell: ({ row }) => row.original.staffFullName || `Staff #${row.original.staffID}`,
+        cell: ({ row }) => row.original.staffFullName || `Nhân sự #${row.original.staffID}`,
       },
       {
         accessorKey: "payPeriod",
@@ -105,30 +112,37 @@ export function usePayrollHandler() {
       },
       {
         accessorKey: "baseSalary",
-        header: "Lương CB",
+        header: "Lương cơ bản",
         cell: ({ getValue }) => formatCurrency(Number(getValue() || 0)),
       },
       {
         id: "commission",
-        header: "Hoa hồng (theo job)",
+        header: "Hoa hồng (theo việc)",
         cell: ({ row }) => (
           <div className="text-right">
             <div>{formatCurrency(Number(row.original.commissionAmount || 0))}</div>
-            <div className="text-xs text-slate-400">{row.original.jobsCompleted || 0} job</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">{row.original.jobsCompleted || 0} việc</div>
           </div>
         ),
       },
       {
         accessorKey: "grossSalary",
-        header: "Gross",
+        header: "Lương gộp",
         cell: ({ getValue }) => formatCurrency(Number(getValue() || 0)),
       },
       {
         accessorKey: "netSalary",
-        header: "Net",
+        header: "Thực lĩnh",
         cell: ({ getValue }) => formatCurrency(Number(getValue() || 0)),
       },
-      { accessorKey: "paymentStatus", header: "Thanh toán" },
+      {
+        accessorKey: "paymentStatus",
+        header: "Trạng thái",
+        cell: ({ getValue }) => {
+          const st = String(getValue() || "");
+          return PAYROLL_STATUS_LABEL[st] ?? st;
+        },
+      },
       {
         id: "actions",
         header: "Hành động",
@@ -138,10 +152,12 @@ export function usePayrollHandler() {
           return (
             <div className="flex justify-end gap-2">
               <button
-                className="rounded-lg border border-emerald-300 px-3 py-1.5 text-sm text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                type="button"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 px-3 py-1.5 text-sm text-emerald-700 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-emerald-500/60 dark:text-emerald-300 dark:hover:bg-emerald-900/40"
                 onClick={() => setPayOpen(row.original)}
                 disabled={isPaid}
               >
+                <CheckCircle2 className="h-4 w-4" />
                 {isPaid ? "Đã thanh toán" : "Thanh toán"}
               </button>
             </div>

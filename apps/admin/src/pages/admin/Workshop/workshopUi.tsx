@@ -150,7 +150,7 @@ export function ActionMenu({
                   item.onClick();
                 }}
                 className={`block w-full px-3 py-2 text-left transition hover:bg-slate-100 dark:hover:bg-slate-800 ${
-                  item.danger ? "text-red-600 dark:text-red-400" : "text-slate-700 dark:text-slate-200"
+                  item.danger ? "text-red-600 dark:text-red-200" : "text-slate-700 dark:text-slate-200"
                 }`}
               >
                 {item.label}

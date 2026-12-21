@@ -1,3 +1,4 @@
+import { Pencil } from "lucide-react";
 import type { CustomerVehicleViewModel } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
 import shell from "../../account-shell.module.scss";
 
@@ -18,14 +19,15 @@ export function VehicleCard({ vehicle: v, onEdit }: Props) {
         {v.licensePlate ? ` · ${v.licensePlate}` : ""}
       </p>
       <p style={{ margin: "0.35rem 0 0", fontSize: "0.85rem" }}>
-        {v.currentMileage.toLocaleString()} km
+        {v.currentMileage.toLocaleString("vi-VN")} km
       </p>
       <div className={shell.btnRow}>
         <button
           type="button"
-          className={`${shell.btn} ${shell.secondary}`}
+          className={`${shell.btn} ${shell.secondary} inline-flex items-center gap-1.5`}
           onClick={() => onEdit(v)}
         >
+          <Pencil className="h-4 w-4" />
           Sửa
         </button>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Save } from "lucide-react";
 
 import { notify, EmptyState, LoadingSpinner, MultiCombobox } from "@ntphong04102k4/core-sdk";
 import { useHrTechnicianMutations, useMyTechnician } from "@soldcars/shared/query/hr/useHrQueries";
@@ -150,10 +151,12 @@ export default function MyTechnicianProfilePage() {
         </div>
         <div className="flex justify-end">
           <button
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            type="button"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
             onClick={save}
             disabled={updateTechnician.isPending}
           >
+            <Save className="h-4 w-4" />
             {updateTechnician.isPending ? "Đang lưu..." : "Lưu thay đổi"}
           </button>
         </div>

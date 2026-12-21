@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Clock } from "lucide-react";
+import { CalendarPlus, Clock, RotateCcw, Search } from "lucide-react";
 
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import { Loading, EmptyState, Input, Select } from "@ntphong04102k4/core-sdk";
@@ -67,10 +67,25 @@ export default function CustomerServicesPage() {
         <button
           type="button"
           onClick={handleSearch}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
         >
+          <Search className="h-4 w-4" />
           Tìm kiếm
         </button>
+        {(keyword || categoryID !== "" || search.keyword || search.categoryID) && (
+          <button
+            type="button"
+            onClick={() => {
+              setKeyword("");
+              setCategoryID("");
+              setSearch({});
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <RotateCcw className="h-4 w-4" />
+            Xóa lọc
+          </button>
+        )}
       </div>
 
       {/* Service grid */}
@@ -118,8 +133,9 @@ export default function CustomerServicesPage() {
                 <button
                   type="button"
                   onClick={() => handleBookService(svc.serviceID)}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
                 >
+                  <CalendarPlus className="h-4 w-4" />
                   Đặt lịch
                 </button>
               </div>

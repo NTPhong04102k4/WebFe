@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Eye, X } from "lucide-react";
 
 import { LoadingSpinner, Select, DataTable } from "@ntphong04102k4/core-sdk";
 import type { WorkOrderViewModel } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
@@ -10,13 +11,41 @@ import { useWorkOrdersHandler } from "./useWorkOrdersHandler";
 import { ServiceReviewPanel } from "./components/ServiceReviewPanel";
 import shell from "../account-shell.module.scss";
 
+export const WORK_ORDER_STATUS_LABEL: Record<string, string> = {
+  Open: "Mở",
+  InProgress: "Đang tiến hành",
+  WaitingParts: "Chờ phụ tùng",
+  QualityCheck: "Kiểm tra chất lượng",
+  Completed: "Hoàn thành",
+  AwaitingHandover: "Chờ bàn giao",
+  Delivered: "Đã giao xe",
+  Cancelled: "Đã hủy",
+};
+
+export const WORK_ORDER_PAYMENT_STATUS_LABEL: Record<string, string> = {
+  Pending: "Chờ thanh toán",
+  PartialPaid: "Thanh toán một phần",
+  Paid: "Đã thanh toán",
+  Failed: "Thất bại",
+};
+
 const PAYMENT_METHOD_LABEL: Record<string, string> = {
   Cash: "Tiền mặt",
   Transfer: "Chuyển khoản",
   Mixed: "Kết hợp",
 };
 
-function paymentMethodLabel(method?: string | null) {
+export function workOrderStatusLabel(status?: string | null) {
+  if (!status) return "—";
+  return WORK_ORDER_STATUS_LABEL[status] ?? status;
+}
+
+export function workOrderPaymentStatusLabel(status?: string | null) {
+  if (!status) return "—";
+  return WORK_ORDER_PAYMENT_STATUS_LABEL[status] ?? status;
+}
+
+export function paymentMethodLabel(method?: string | null) {
   if (!method) return "—";
   return PAYMENT_METHOD_LABEL[method] ?? method;
 }
@@ -83,7 +112,9 @@ export default function WorkOrdersPage() {
       {
         accessorKey: "status",
         header: "Trạng thái",
-        cell: ({ getValue }) => <span className={shell.badge}>{getValue<string>()}</span>,
+        cell: ({ getValue }) => (
+          <span className={shell.badge}>{workOrderStatusLabel(getValue<string>())}</span>
+        ),
       },
       {
         id: "items",
@@ -103,15 +134,19 @@ export default function WorkOrdersPage() {
       {
         id: "actions",
         header: "Chi tiết",
-        cell: ({ row }) => (
-          <button
-            type="button"
-            className={`${shell.btn} ${shell.secondary}`}
-            onClick={() => h.toggleDetail(row.original.workOrderID)}
-          >
-            {h.openId === row.original.workOrderID ? "Đóng" : "Xem"}
-          </button>
-        ),
+        cell: ({ row }) => {
+          const isOpen = h.openId === row.original.workOrderID;
+          return (
+            <button
+              type="button"
+              className={`${shell.btn} ${shell.secondary} inline-flex items-center gap-1.5`}
+              onClick={() => h.toggleDetail(row.original.workOrderID)}
+            >
+              {isOpen ? <X className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              {isOpen ? "Đóng" : "Xem"}
+            </button>
+          );
+        },
       },
     ],
     [h.openId, h.toggleDetail]
@@ -135,6 +170,7 @@ export default function WorkOrdersPage() {
       <DataTable
         data={h.rows}
         columns={columns}
+        getRowId={(row) => String(row.workOrderID)}
         loading={h.isLoading}
         emptyTitle="Chưa có phiếu sửa chữa"
         emptyDescription="Phiếu sẽ xuất hiện sau khi bạn đặt lịch hẹn."
@@ -149,7 +185,7 @@ export default function WorkOrdersPage() {
                 <strong>{h.detailData.workOrderNumber}</strong> · {h.detailData.vehicleInfo ?? "—"}
               </p>
               <p style={{ fontSize: "0.9rem", color: "#475569" }}>
-                Thanh toán: {h.detailData.paymentStatus} · {h.detailData.totalAmount?.toLocaleString("vi-VN")} ₫
+                Thanh toán: {workOrderPaymentStatusLabel(h.detailData.paymentStatus)} · {h.detailData.totalAmount?.toLocaleString("vi-VN")} ₫
               </p>
 
               {h.detailData.status === "Completed" && (

@@ -1,6 +1,19 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { AlertTriangle, Plus, RefreshCw, X, ClipboardCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardCheck,
+  Eye,
+  Filter,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  X,
+} from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import {
@@ -369,7 +382,7 @@ export default function WorkshopAppointmentsPage() {
       {
         header: "Xe",
         cell: ({ row }) =>
-          row.original.vehicleInfo ?? `Vehicle #${row.original.customerVehicleID}`,
+          row.original.vehicleInfo ?? `Xe #${row.original.customerVehicleID}`,
       },
       {
         header: "Thời gian",
@@ -410,15 +423,19 @@ export default function WorkshopAppointmentsPage() {
 
           return (
             <div className="flex flex-wrap items-center gap-2">
-              <ActionButton onClick={() => setDetailId(appt.appointmentID)}>Xem</ActionButton>
+              <ActionButton onClick={() => setDetailId(appt.appointmentID)}>
+                <Eye className="mr-1.5 h-4 w-4" />
+                Xem
+              </ActionButton>
               {canConfirm && (
                 <ActionButton onClick={() => confirmAppointment(appt.appointmentID)}>
+                  <Check className="mr-1.5 h-4 w-4" />
                   Xác nhận
                 </ActionButton>
               )}
               {canCheckIn && (
                 <ActionButton variant="primary" onClick={() => openCheckIn(appt)}>
-                  <ClipboardCheck className="mr-1 h-3.5 w-3.5" />
+                  <ClipboardCheck className="mr-1.5 h-4 w-4" />
                   Check-in
                 </ActionButton>
               )}
@@ -503,6 +520,7 @@ export default function WorkshopAppointmentsPage() {
         />
         <div className="flex gap-2 md:col-span-5">
           <ActionButton variant="primary" onClick={applyFilter}>
+            <Filter className="mr-1.5 h-4 w-4" />
             Lọc
           </ActionButton>
           <ActionButton
@@ -517,6 +535,7 @@ export default function WorkshopAppointmentsPage() {
               setQuery({ page: 1, pageSize: 20 });
             }}
           >
+            <RotateCcw className="mr-1.5 h-4 w-4" />
             Xóa lọc
           </ActionButton>
         </div>
@@ -538,6 +557,7 @@ export default function WorkshopAppointmentsPage() {
             disabled={(query.page ?? 1) <= 1}
             onClick={() => setQuery((q) => ({ ...q, page: (q.page ?? 1) - 1 }))}
           >
+            <ChevronLeft className="mr-1 h-4 w-4" />
             Trước
           </ActionButton>
           <span className="px-2 py-2">
@@ -548,6 +568,7 @@ export default function WorkshopAppointmentsPage() {
             onClick={() => setQuery((q) => ({ ...q, page: (q.page ?? 1) + 1 }))}
           >
             Sau
+            <ChevronRight className="ml-1 h-4 w-4" />
           </ActionButton>
         </div>
       </div>
@@ -686,7 +707,7 @@ export default function WorkshopAppointmentsPage() {
               }
             />
             <Info label="Ghi chú khách" value={detail.data.customerNote ?? "-"} />
-            <Info label="Ghi chú staff" value={detail.data.staffNote ?? "-"} />
+            <Info label="Ghi chú nhân viên" value={detail.data.staffNote ?? "-"} />
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="text-left text-xs uppercase text-slate-500">
@@ -718,7 +739,10 @@ export default function WorkshopAppointmentsPage() {
         title="Cập nhật trạng thái"
         footer={
           <div className="flex justify-end gap-2">
-            <ActionButton onClick={() => setStatusTarget(null)}>Hủy</ActionButton>
+            <ActionButton onClick={() => setStatusTarget(null)}>
+              <X className="mr-1.5 h-4 w-4" />
+              Hủy
+            </ActionButton>
             <ActionButton
               variant="primary"
               onClick={saveStatus}
@@ -727,6 +751,7 @@ export default function WorkshopAppointmentsPage() {
                 mutations.cancelAppointment.isPending
               }
             >
+              <Save className="mr-1.5 h-4 w-4" />
               Lưu
             </ActionButton>
           </div>
