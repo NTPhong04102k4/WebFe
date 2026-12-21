@@ -29,9 +29,7 @@ import type {
   WorkOrderViewModel,
 } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
 
-function isoDate(date: Date) {
-  return date.toISOString().slice(0, 10);
-}
+import { monthRangeLocal, toLocalDateString } from "@soldcars/shared/common/utils/localDate";
 
 function formatDateTime(value?: string | null) {
   if (!value) return "-";
@@ -245,9 +243,8 @@ export default function AdminDashboardPage() {
   const canReadStaff = role === "Admin" || role === "SuperAdmin";
 
   const now = new Date();
-  const today = isoDate(now);
-  const monthStart = isoDate(new Date(now.getFullYear(), now.getMonth(), 1));
-  const monthEnd = isoDate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+  const today = toLocalDateString(now);
+  const { from: monthStart, to: monthEnd } = monthRangeLocal(now);
 
   const todayAppointments = useAppointments({ page: 1, pageSize: 200, fromDate: today, toDate: today });
   const recentAppointments = useAppointments({ page: 1, pageSize: 5, fromDate: today, toDate: monthEnd });

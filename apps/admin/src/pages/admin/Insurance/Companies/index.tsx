@@ -10,6 +10,10 @@ import type {
   InsuranceCompanyRequest,
   InsuranceCompanyViewModel,
 } from "@soldcars/shared/services/api/functions/insurance/insurance.types";
+import {
+  validateInsuranceCompanyForm,
+  type InsuranceCompanyFormField,
+} from "@/common/validation/adminForms";
 
 const emptyForm: InsuranceCompanyRequest = {
   companyCode: "",
@@ -28,6 +32,7 @@ export default function AdminInsuranceCompaniesPage() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<InsuranceCompanyViewModel | null>(null);
   const [form, setForm] = useState<InsuranceCompanyRequest>(emptyForm);
+  const [formErrors, setFormErrors] = useState<Partial<Record<InsuranceCompanyFormField, string>>>({});
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -74,9 +79,14 @@ export default function AdminInsuranceCompaniesPage() {
     []
   );
 
+  const clearFieldError = (field: InsuranceCompanyFormField) => {
+    setFormErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  };
+
   const openCreate = () => {
     setEditing(null);
     setForm(emptyForm);
+    setFormErrors({});
     setOpen(true);
   };
 
@@ -91,16 +101,35 @@ export default function AdminInsuranceCompaniesPage() {
       logo: null,
       isActive: company.isActive,
     });
+    setFormErrors({});
     setOpen(true);
   };
 
   const save = async () => {
+    const errors = validateInsuranceCompanyForm({
+      companyCode: form.companyCode,
+      companyName: form.companyName,
+      email: form.email,
+      hotline: form.hotline,
+    });
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+    setFormErrors({});
+    const payload: InsuranceCompanyRequest = {
+      ...form,
+      companyCode: form.companyCode.trim(),
+      companyName: form.companyName.trim(),
+      email: (form.email ?? "").trim(),
+      hotline: (form.hotline ?? "").trim(),
+    };
     try {
       if (editing) {
-        await updateCompany.mutateAsync({ id: editing.companyID, body: form });
+        await updateCompany.mutateAsync({ id: editing.companyID, body: payload });
         notify.success("Cập nhật công ty bảo hiểm thành công");
       } else {
-        await createCompany.mutateAsync(form);
+        await createCompany.mutateAsync(payload);
         notify.success("Tạo công ty bảo hiểm thành công");
       }
       setOpen(false);
@@ -149,10 +178,44 @@ export default function AdminInsuranceCompaniesPage() {
         </div>
       }>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Input label="Mã công ty" value={form.companyCode} disabled={Boolean(editing)} onChange={(event) => setForm({ ...form, companyCode: event.target.value })} />
-          <Input label="Tên công ty" value={form.companyName} onChange={(event) => setForm({ ...form, companyName: event.target.value })} />
-          <Input label="Hotline" value={form.hotline ?? ""} onChange={(event) => setForm({ ...form, hotline: event.target.value })} />
-          <Input label="Email" type="email" value={form.email ?? ""} onChange={(event) => setForm({ ...form, email: event.target.value })} />
+          <Input
+            label="Mã công ty"
+            value={form.companyCode}
+            error={formErrors.companyCode}
+            disabled={Boolean(editing)}
+            onChange={(event) => {
+              setForm({ ...form, companyCode: event.target.value });
+              clearFieldError("companyCode");
+            }}
+          />
+          <Input
+            label="Tên công ty"
+            value={form.companyName}
+            error={formErrors.companyName}
+            onChange={(event) => {
+              setForm({ ...form, companyName: event.target.value });
+              clearFieldError("companyName");
+            }}
+          />
+          <Input
+            label="Hotline"
+            value={form.hotline ?? ""}
+            error={formErrors.hotline}
+            onChange={(event) => {
+              setForm({ ...form, hotline: event.target.value });
+              clearFieldError("hotline");
+            }}
+          />
+          <Input
+            label="Email"
+            type="email"
+            value={form.email ?? ""}
+            error={formErrors.email}
+            onChange={(event) => {
+              setForm({ ...form, email: event.target.value });
+              clearFieldError("email");
+            }}
+          />
           <Input className="md:col-span-2" label="Địa chỉ" value={form.address ?? ""} onChange={(event) => setForm({ ...form, address: event.target.value })} />
           <SelectField label="Trạng thái" value={form.isActive ? "true" : "false"} options={[{ label: "Đang dùng", value: "true" }, { label: "Tạm dừng", value: "false" }]} onChange={(event) => setForm({ ...form, isActive: event.target.value !== "false" })} />
           <label className="flex flex-col gap-1">

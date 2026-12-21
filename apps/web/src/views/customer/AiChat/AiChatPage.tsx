@@ -9,6 +9,7 @@ import { aiApi } from "@soldcars/shared/services/api/functions/ai/ai.api";
 import type { ChatMessage, AiIntent, AiMetadata, BookingPromptMetadata } from "@soldcars/shared/services/api/functions/ai/ai.api";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import { useMySubscription } from "@soldcars/shared/query/premium/usePremiumQueries";
+import { toLocalDateString } from "@soldcars/shared/common/utils/localDate";
 import PremiumGateModal from "@/views/customer/Premium/components/PremiumGateModal";
 import { SessionSearch } from "./SessionSearch";
 import { MetadataRenderer } from "./MetadataRenderer";
@@ -20,7 +21,7 @@ const AI_COUNT_KEY = "ai-free-count";
 function getFreeMsgCount(): number {
   try {
     const stored = JSON.parse(localStorage.getItem(AI_COUNT_KEY) ?? "null") as { date: string; count: number } | null;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = toLocalDateString(new Date());
     if (stored?.date === today) return stored.count;
   } catch {
     // Corrupted or unavailable storage counts as no messages used
@@ -30,7 +31,7 @@ function getFreeMsgCount(): number {
 
 function incrementFreeMsgCount(): void {
   const count = getFreeMsgCount();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toLocalDateString(new Date());
   localStorage.setItem(AI_COUNT_KEY, JSON.stringify({ date: today, count: count + 1 }));
 }
 

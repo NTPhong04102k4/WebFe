@@ -14,3 +14,22 @@ export const VIEW_TABS: { key: StaffView; label: string }[] = [
   { key: "pending",    label: "Chờ tiếp nhận" },
   { key: "mine",       label: "Tôi phụ trách" },
 ];
+
+export function findMatchingMessageIds(
+  messages: { messageID: number; content?: string | null }[],
+  query: string
+): number[] {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return [];
+  return messages
+    .filter((m) => typeof m.content === "string" && m.content.toLowerCase().includes(normalized))
+    .map((m) => m.messageID);
+}
+
+export function sameIds(a: number[], b: number[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}

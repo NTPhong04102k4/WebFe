@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
+import { addDaysLocal, toLocalDateString } from "@soldcars/shared/common/utils/localDate";
 import {
   WorkflowStepper,
   notify,
@@ -380,7 +381,7 @@ function BookingModal({
               required
               type="date"
               value={date}
-              min={new Date(Date.now() + 86_400_000).toISOString().split("T")[0]}
+              min={toLocalDateString(addDaysLocal(new Date(), 1))}
               onChange={(e) => setDate(e.target.value)}
             />
             <Input

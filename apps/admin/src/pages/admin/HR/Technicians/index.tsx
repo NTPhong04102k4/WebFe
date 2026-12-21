@@ -21,6 +21,11 @@ import type {
   TechnicianRequest,
   TechnicianViewModel,
 } from "@soldcars/shared/services/api/functions/hr/hr.types";
+import { dateOnlyFromApi, toLocalDateString } from "@soldcars/shared/common/utils/localDate";
+import {
+  validateTechnicianForm,
+  type TechnicianFormField,
+} from "@/common/validation/adminForms";
 
 function parseCertifications(json?: string | null): string[] {
   if (!json) return [];
@@ -34,21 +39,22 @@ function parseCertifications(json?: string | null): string[] {
   }
 }
 
-const emptyForm: TechnicianRequest = {
+const createEmptyForm = (): TechnicianRequest => ({
   staffID: 0,
   levelID: 0,
-  hireDate: new Date().toISOString().slice(0, 10),
+  hireDate: toLocalDateString(new Date()),
   certifications: "",
   notes: "",
   isActive: true,
-};
+});
 
 export default function AdminTechniciansPage() {
   const [page, setPage] = useState(1);
   const [available, setAvailable] = useState("");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<TechnicianViewModel | null>(null);
-  const [form, setForm] = useState<TechnicianRequest>(emptyForm);
+  const [form, setForm] = useState<TechnicianRequest>(createEmptyForm);
+  const [formErrors, setFormErrors] = useState<Partial<Record<TechnicianFormField, string>>>({});
   const [certifications, setCertifications] = useState<string[]>([]);
   const [staffPickerOpen, setStaffPickerOpen] = useState(false);
   // const [confirmDelete, setConfirmDelete] =
@@ -124,9 +130,14 @@ export default function AdminTechniciansPage() {
     [],
   );
 
+  const clearFieldError = (field: TechnicianFormField) => {
+    setFormErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  };
+
   const openCreate = () => {
     setEditing(null);
-    setForm(emptyForm);
+    setForm(createEmptyForm());
+    setFormErrors({});
     setCertifications([]);
     setOpen(true);
   };
@@ -136,16 +147,27 @@ export default function AdminTechniciansPage() {
     setForm({
       staffID: tech.staffID,
       levelID: tech.levelID,
-      hireDate: tech.hireDate?.slice(0, 10) || emptyForm.hireDate,
+      hireDate: dateOnlyFromApi(tech.hireDate) || toLocalDateString(new Date()),
       certifications: tech.certifications ?? "",
       notes: tech.notes ?? "",
       isActive: tech.isActive,
     });
+    setFormErrors({});
     setCertifications(parseCertifications(tech.certifications));
     setOpen(true);
   };
 
   const save = async () => {
+    const errors = validateTechnicianForm({
+      staffID: form.staffID,
+      levelID: form.levelID,
+      hireDate: form.hireDate,
+    });
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+    setFormErrors({});
     try {
       const payload = {
         ...form,
@@ -294,7 +316,11 @@ export default function AdminTechniciansPage() {
               </label>
               <button
                 type="button"
-                className="flex w-full items-center justify-between rounded-lg border-2 border-slate-400 bg-white px-3 py-1.5 text-left text-sm dark:border-slate-500 dark:bg-slate-900"
+                className={`flex w-full items-center justify-between rounded-lg border-2 bg-white px-3 py-1.5 text-left text-sm dark:bg-slate-900 ${
+                  formErrors.staffID
+                    ? "border-red-500 dark:border-red-500"
+                    : "border-slate-400 dark:border-slate-500"
+                }`}
                 onClick={() => setStaffPickerOpen(true)}
               >
                 <span
@@ -307,27 +333,36 @@ export default function AdminTechniciansPage() {
                     : "Chọn nhân viên..."}
                 </span>
               </button>
+              {formErrors.staffID ? (
+                <p className="mt-1 text-xs text-red-600" role="alert">
+                  {formErrors.staffID}
+                </p>
+              ) : null}
             </div>
           )}
           <SelectField
             label="Cấp bậc"
             value={String(form.levelID || "")}
             placeholder="Chọn cấp bậc"
+            error={formErrors.levelID}
             options={levels.map((level) => ({
               label: level.levelName,
               value: String(level.levelID),
             }))}
-            onChange={(event) =>
-              setForm({ ...form, levelID: Number(event.target.value) })
-            }
+            onChange={(event) => {
+              setForm({ ...form, levelID: Number(event.target.value) });
+              clearFieldError("levelID");
+            }}
           />
           <Input
             label="Ngày vào làm"
             type="date"
             value={form.hireDate.slice(0, 10)}
-            onChange={(event) =>
-              setForm({ ...form, hireDate: event.target.value })
-            }
+            error={formErrors.hireDate}
+            onChange={(event) => {
+              setForm({ ...form, hireDate: event.target.value });
+              clearFieldError("hireDate");
+            }}
           />
           {editing && (
             <div className="space-y-1">
@@ -375,6 +410,7 @@ export default function AdminTechniciansPage() {
         selected={form.staffID ? [form.staffID] : []}
         onConfirm={(ids) => {
           setForm({ ...form, staffID: ids[0] ?? 0 });
+          clearFieldError("staffID");
           setStaffPickerOpen(false);
         }}
         onClose={() => setStaffPickerOpen(false)}

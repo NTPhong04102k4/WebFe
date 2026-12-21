@@ -9,6 +9,7 @@ import {
   type ProfileEditValues,
 } from "@soldcars/shared/query/user/useProfileQuery";
 import { notify } from "@ntphong04102k4/core-sdk";
+import { dateOnlyFromApi, toLocalDateString } from "@soldcars/shared/common/utils/localDate";
 
 import { AvatarSection } from "./components/AvatarSection";
 import { InfoSection } from "./components/InfoSection";
@@ -87,9 +88,11 @@ export default function ProfilePage() {
     gender: (["Male", "Female", "Other"].includes(profile?.gender ?? "")
       ? profile?.gender
       : undefined) as "Male" | "Female" | "Other" | undefined,
-    dateOfBirth: profile?.dateOfBirth
-      ? new Date(profile.dateOfBirth).toISOString().split("T")[0]
-      : undefined,
+    dateOfBirth:
+      (profile?.dateOfBirth instanceof Date
+        ? toLocalDateString(profile.dateOfBirth)
+        : dateOnlyFromApi(profile?.dateOfBirth ? String(profile.dateOfBirth) : null)) ||
+      undefined,
   };
 
   const isProfilePending = profileQuery.isPending;

@@ -9,7 +9,10 @@ import {
 } from "@soldcars/shared/services/api/functions/chat/chat.api";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import { useChatHub } from "@soldcars/shared/hooks/useChatHub";
-import { getCustomerDisplayName } from "./supportChatHelpers";
+import { findMatchingMessageIds, getCustomerDisplayName, sameIds } from "./supportChatHelpers";
+
+const EMPTY_CONVERSATIONS: ConversationViewModel[] = [];
+const EMPTY_MESSAGES: MessageViewModel[] = [];
 
 export interface AssignmentNotification {
   conversationId: number;
@@ -141,8 +144,8 @@ export function useSupportChatHandler(): SupportChatHandler {
     refetchInterval: selectedId != null ? 30_000 : undefined,
   });
 
-  const conversationList = conversations.data?.data ?? [];
-  const messages = messagesQuery.data?.messages ?? [];
+  const conversationList = conversations.data?.data ?? EMPTY_CONVERSATIONS;
+  const messages = messagesQuery.data?.messages ?? EMPTY_MESSAGES;
   const pinnedMessage = (messagesQuery.data?.pinnedMessages ?? [])[0] ?? null;
   const activeConversation = conversationList.find((c) => c.conversationID === selectedId) ?? null;
 
@@ -195,16 +198,10 @@ export function useSupportChatHandler(): SupportChatHandler {
   }, [selectedId, messages.length, qc]);
 
   useEffect(() => {
-    if (!chatSearchQuery.trim()) {
-      setMatchingMessageIds([]);
-      setCurrentMatchIndex(-1);
-      return;
-    }
-    const matched = messages
-      .filter((m) => m.content?.toLowerCase().includes(chatSearchQuery.toLowerCase()))
-      .map((m) => m.messageID);
-    setMatchingMessageIds(matched);
-    setCurrentMatchIndex(matched.length > 0 ? 0 : -1);
+    const matched = findMatchingMessageIds(messages, chatSearchQuery);
+    setMatchingMessageIds((prev) => (sameIds(prev, matched) ? prev : matched));
+    const nextIndex = matched.length > 0 ? 0 : -1;
+    setCurrentMatchIndex((prev) => (prev === nextIndex ? prev : nextIndex));
   }, [chatSearchQuery, messages]);
 
   useEffect(() => {

@@ -1,13 +1,15 @@
+import { monthRangeLocal, toLocalDateString } from "@soldcars/shared/common/utils/localDate";
+
 export const fmt = (v: number | null | undefined) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(v ?? 0);
 
 export function toISO(d: Date) {
-  return d.toISOString().slice(0, 10);
+  return toLocalDateString(d);
 }
 
-const now = new Date();
-export const DEFAULT_FROM = toISO(new Date(now.getFullYear(), now.getMonth(), 1));
-export const DEFAULT_TO = toISO(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+const defaultRange = monthRangeLocal(new Date());
+export const DEFAULT_FROM = defaultRange.from;
+export const DEFAULT_TO = defaultRange.to;
 
 export function groupByFromRange(from: string, to: string): "Day" | "Month" {
   const days = (new Date(to).getTime() - new Date(from).getTime()) / 86400_000;

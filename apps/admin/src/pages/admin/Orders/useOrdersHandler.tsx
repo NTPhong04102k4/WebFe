@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useAdminOrders, useRevenue } from "@soldcars/shared/query/order/useOrderQueries";
+import { monthRangeLocal } from "@soldcars/shared/common/utils/localDate";
 
 const fmt = (v: number | null | undefined) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(v ?? 0);
 
-const now = new Date();
-export const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-export const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
+const currentMonthRange = monthRangeLocal(new Date());
+export const monthStart = currentMonthRange.from;
+export const monthEnd = currentMonthRange.to;
 
 export const ORDER_STATUS_COLORS: Record<string, string> = {
   Pending: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",

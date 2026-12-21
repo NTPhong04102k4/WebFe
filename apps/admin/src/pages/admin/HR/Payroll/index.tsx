@@ -65,11 +65,56 @@ export default function AdminPayrollPage() {
         }
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <Input label="Staff ID" type="number" value={h.form.staffID} onChange={(e) => h.setForm({ ...h.form, staffID: Number(e.target.value) })} />
-          <Input label="Kỳ lương" type="date" value={h.form.payPeriod.slice(0, 10)} onChange={(e) => h.setForm({ ...h.form, payPeriod: e.target.value })} />
-          <Input label="Lương cơ bản" type="number" value={h.form.baseSalary} onChange={(e) => h.setForm({ ...h.form, baseSalary: Number(e.target.value) })} />
-          <Input label="Giờ làm" type="number" value={h.form.workingHours} onChange={(e) => h.setForm({ ...h.form, workingHours: Number(e.target.value) })} />
-          <Input label="Tăng ca" type="number" value={h.form.overtimeHours} onChange={(e) => h.setForm({ ...h.form, overtimeHours: Number(e.target.value) })} />
+          <Input
+            label="Staff ID"
+            type="number"
+            value={h.form.staffID}
+            error={h.formErrors.staffID}
+            onChange={(e) => {
+              h.setForm({ ...h.form, staffID: Number(e.target.value) });
+              h.clearFieldError("staffID");
+            }}
+          />
+          <Input
+            label="Kỳ lương"
+            type="date"
+            value={h.form.payPeriod.slice(0, 10)}
+            error={h.formErrors.payPeriod}
+            onChange={(e) => {
+              h.setForm({ ...h.form, payPeriod: e.target.value });
+              h.clearFieldError("payPeriod");
+            }}
+          />
+          <Input
+            label="Lương cơ bản"
+            type="number"
+            value={h.form.baseSalary}
+            error={h.formErrors.baseSalary}
+            onChange={(e) => {
+              h.setForm({ ...h.form, baseSalary: Number(e.target.value) });
+              h.clearFieldError("baseSalary");
+            }}
+          />
+          <Input
+            label="Giờ làm"
+            type="number"
+            value={h.form.workingHours}
+            error={h.formErrors.workingHours}
+            onChange={(e) => {
+              h.setForm({ ...h.form, workingHours: Number(e.target.value) });
+              h.clearFieldError("workingHours");
+            }}
+          />
+          <Input
+            label="Tăng ca"
+            type="number"
+            value={h.form.overtimeHours}
+            error={h.formErrors.overtimeHours}
+            onChange={(e) => {
+              h.setForm({ ...h.form, overtimeHours: Number(e.target.value) });
+              h.clearFieldError("overtimeHours");
+            }}
+          />
           <Input label="Jobs" type="number" value={h.form.jobsCompleted} onChange={(e) => h.setForm({ ...h.form, jobsCompleted: Number(e.target.value) })} />
           <Input label="Commission" type="number" value={h.form.commissionAmount} onChange={(e) => h.setForm({ ...h.form, commissionAmount: Number(e.target.value) })} />
           <Input label="Bonus" type="number" value={h.form.bonusAmount} onChange={(e) => h.setForm({ ...h.form, bonusAmount: Number(e.target.value) })} />

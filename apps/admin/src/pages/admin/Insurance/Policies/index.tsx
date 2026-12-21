@@ -20,23 +20,28 @@ import type {
 } from "@soldcars/shared/services/api/functions/insurance/insurance.types";
 import type { UserProfile } from "@soldcars/shared/shared/types/Reponse/auth/user";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
+import { addDaysLocal, toLocalDateString } from "@soldcars/shared/common/utils/localDate";
+
+const today = new Date();
 
 const emptyForm: InsurancePolicyRequest = {
   customerVehicleID: 0,
   packageID: 0,
   userID: "",
-  startDate: new Date().toISOString().slice(0, 10),
-  endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+  startDate: toLocalDateString(today),
+  endDate: toLocalDateString(addDaysLocal(today, 365)),
   premiumAmount: 0,
   soldByStaffID: null,
   document: null,
 };
 
 function addMonths(dateStr: string, months: number): string {
-  const d = new Date(dateStr);
+  const parts = dateStr.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return dateStr;
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
   if (Number.isNaN(d.getTime())) return dateStr;
   d.setMonth(d.getMonth() + months);
-  return d.toISOString().slice(0, 10);
+  return toLocalDateString(d);
 }
 
 // Ô chọn khách hàng dùng chung cho bộ lọc và form tạo hợp đồng:

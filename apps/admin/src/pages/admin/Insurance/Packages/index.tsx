@@ -12,6 +12,10 @@ import type {
   InsurancePackageViewModel,
 } from "@soldcars/shared/services/api/functions/insurance/insurance.types";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
+import {
+  validateInsurancePackageForm,
+  type InsurancePackageFormField,
+} from "@/common/validation/adminForms";
 
 const emptyForm: InsurancePackageRequest = {
   companyID: 0,
@@ -33,6 +37,7 @@ export default function AdminInsurancePackagesPage() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<InsurancePackageViewModel | null>(null);
   const [form, setForm] = useState<InsurancePackageRequest>(emptyForm);
+  const [formErrors, setFormErrors] = useState<Partial<Record<InsurancePackageFormField, string>>>({});
 
   const companyOptions = companies.map((company) => ({ label: company.companyName, value: String(company.companyID) }));
 
@@ -60,9 +65,14 @@ export default function AdminInsurancePackagesPage() {
     []
   );
 
+  const clearFieldError = (field: InsurancePackageFormField) => {
+    setFormErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  };
+
   const openCreate = () => {
     setEditing(null);
     setForm({ ...emptyForm, companyID: companyId ? Number(companyId) : 0 });
+    setFormErrors({});
     setOpen(true);
   };
 
@@ -79,16 +89,35 @@ export default function AdminInsurancePackagesPage() {
       duration_months: item.duration_months,
       isActive: item.isActive,
     });
+    setFormErrors({});
     setOpen(true);
   };
 
   const save = async () => {
+    const errors = validateInsurancePackageForm({
+      companyID: form.companyID,
+      packageCode: form.packageCode,
+      packageName: form.packageName,
+      coverageAmount: form.coverageAmount,
+      basePremium: form.basePremium,
+      duration_months: form.duration_months,
+    });
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+    setFormErrors({});
+    const payload: InsurancePackageRequest = {
+      ...form,
+      packageCode: form.packageCode.trim(),
+      packageName: form.packageName.trim(),
+    };
     try {
       if (editing) {
-        await updatePackage.mutateAsync({ id: editing.packageID, body: form });
+        await updatePackage.mutateAsync({ id: editing.packageID, body: payload });
         notify.success("Cập nhật gói bảo hiểm thành công");
       } else {
-        await createPackage.mutateAsync(form);
+        await createPackage.mutateAsync(payload);
         notify.success("Tạo gói bảo hiểm thành công");
       }
       setOpen(false);
@@ -137,13 +166,67 @@ export default function AdminInsurancePackagesPage() {
         </div>
       }>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <SelectField label="Công ty" value={String(form.companyID || "")} placeholder="Chọn công ty" options={companyOptions} onChange={(event) => setForm({ ...form, companyID: Number(event.target.value) })} />
-          <Input label="Mã gói" value={form.packageCode} disabled={Boolean(editing)} onChange={(event) => setForm({ ...form, packageCode: event.target.value })} />
-          <Input label="Tên gói" value={form.packageName} onChange={(event) => setForm({ ...form, packageName: event.target.value })} />
+          <SelectField
+            label="Công ty"
+            value={String(form.companyID || "")}
+            placeholder="Chọn công ty"
+            error={formErrors.companyID}
+            options={companyOptions}
+            onChange={(event) => {
+              setForm({ ...form, companyID: Number(event.target.value) });
+              clearFieldError("companyID");
+            }}
+          />
+          <Input
+            label="Mã gói"
+            value={form.packageCode}
+            error={formErrors.packageCode}
+            disabled={Boolean(editing)}
+            onChange={(event) => {
+              setForm({ ...form, packageCode: event.target.value });
+              clearFieldError("packageCode");
+            }}
+          />
+          <Input
+            label="Tên gói"
+            value={form.packageName}
+            error={formErrors.packageName}
+            onChange={(event) => {
+              setForm({ ...form, packageName: event.target.value });
+              clearFieldError("packageName");
+            }}
+          />
           <SelectField label="Loại" value={form.packageType} options={[{ label: "TNDS", value: "TNDS" }, { label: "Thân vỏ", value: "ThanVo" }, { label: "Tai nạn", value: "TaiNan" }, { label: "Toàn diện", value: "ToanDien" }]} onChange={(event) => setForm({ ...form, packageType: event.target.value })} />
-          <Input label="Số tiền bảo hiểm" type="number" value={form.coverageAmount} onChange={(event) => setForm({ ...form, coverageAmount: Number(event.target.value) })} />
-          <Input label="Phí cơ bản" type="number" value={form.basePremium} onChange={(event) => setForm({ ...form, basePremium: Number(event.target.value) })} />
-          <Input label="Thời hạn (tháng)" type="number" value={form.duration_months} onChange={(event) => setForm({ ...form, duration_months: Number(event.target.value) })} />
+          <Input
+            label="Số tiền bảo hiểm"
+            type="number"
+            value={form.coverageAmount}
+            error={formErrors.coverageAmount}
+            onChange={(event) => {
+              setForm({ ...form, coverageAmount: Number(event.target.value) });
+              clearFieldError("coverageAmount");
+            }}
+          />
+          <Input
+            label="Phí cơ bản"
+            type="number"
+            value={form.basePremium}
+            error={formErrors.basePremium}
+            onChange={(event) => {
+              setForm({ ...form, basePremium: Number(event.target.value) });
+              clearFieldError("basePremium");
+            }}
+          />
+          <Input
+            label="Thời hạn (tháng)"
+            type="number"
+            value={form.duration_months}
+            error={formErrors.duration_months}
+            onChange={(event) => {
+              setForm({ ...form, duration_months: Number(event.target.value) });
+              clearFieldError("duration_months");
+            }}
+          />
           <SelectField label="Trạng thái" value={form.isActive ? "true" : "false"} options={[{ label: "Đang dùng", value: "true" }, { label: "Tạm dừng", value: "false" }]} onChange={(event) => setForm({ ...form, isActive: event.target.value !== "false" })} />
           <Input className="md:col-span-3" label="Mô tả" value={form.description ?? ""} onChange={(event) => setForm({ ...form, description: event.target.value })} />
         </div>

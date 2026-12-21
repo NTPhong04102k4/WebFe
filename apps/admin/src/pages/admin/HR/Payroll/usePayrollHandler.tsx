@@ -4,8 +4,10 @@ import { notify } from "@ntphong04102k4/core-sdk";
 import { usePayrolls, usePayrollMutations } from "@soldcars/shared/query/hr/useHrQueries";
 import type { PayrollRequest, PayrollViewModel } from "@soldcars/shared/services/api/functions/hr/hr.types";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
+import { toLocalDateString } from "@soldcars/shared/common/utils/localDate";
+import { validatePayrollForm, type PayrollFormField } from "@/common/validation/adminForms";
 
-const currentMonth = new Date().toISOString().slice(0, 7);
+const currentMonth = toLocalDateString(new Date()).slice(0, 7);
 
 export const emptyForm: PayrollRequest = {
   staffID: 0,
@@ -28,6 +30,7 @@ export function usePayrollHandler() {
   const [open, setOpen] = useState(false);
   const [payOpen, setPayOpen] = useState<PayrollViewModel | null>(null);
   const [form, setForm] = useState<PayrollRequest>(emptyForm);
+  const [formErrors, setFormErrors] = useState<Partial<Record<PayrollFormField, string>>>({});
 
   const { data, isLoading, error } = usePayrolls({
     page,
@@ -38,16 +41,36 @@ export function usePayrollHandler() {
   const { createPayroll, markPayrollPaid } = usePayrollMutations();
   const payrolls = data?.data ?? [];
 
+  const clearFieldError = (field: PayrollFormField) => {
+    setFormErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  };
+
   const openCreate = () => {
-    setForm(emptyForm);
+    setForm({
+      ...emptyForm,
+      payPeriod: `${toLocalDateString(new Date()).slice(0, 7)}-01`,
+    });
+    setFormErrors({});
     setOpen(true);
   };
 
   const save = async () => {
+    const errors = validatePayrollForm({
+      staffID: form.staffID,
+      payPeriod: form.payPeriod,
+      baseSalary: form.baseSalary,
+      workingHours: form.workingHours,
+      overtimeHours: form.overtimeHours,
+    });
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+    setFormErrors({});
     try {
       const payload = { ...form, payPeriod: new Date(form.payPeriod).toISOString() };
       await createPayroll.mutateAsync(payload);
-      notify.success("Tao bang luong thanh cong");
+      notify.success("Tạo bảng lương thành công");
       setOpen(false);
     } catch {
       // interceptor đã hiện toast lỗi
@@ -61,7 +84,7 @@ export function usePayrollHandler() {
         id: payOpen.payrollID,
         body: { paymentStatus: "Paid", paidDate: new Date().toISOString() },
       });
-      notify.success("Da danh dau da thanh toan");
+      notify.success("Đã đánh dấu đã thanh toán");
       setPayOpen(null);
     } catch {
       // interceptor đã hiện toast lỗi
@@ -72,22 +95,22 @@ export function usePayrollHandler() {
     () => [
       {
         accessorKey: "staffFullName",
-        header: "Nhan su",
+        header: "Nhân sự",
         cell: ({ row }) => row.original.staffFullName || `Staff #${row.original.staffID}`,
       },
       {
         accessorKey: "payPeriod",
-        header: "Ky luong",
+        header: "Kỳ lương",
         cell: ({ getValue }) => String(getValue()).slice(0, 7),
       },
       {
         accessorKey: "baseSalary",
-        header: "Luong CB",
+        header: "Lương CB",
         cell: ({ getValue }) => formatCurrency(Number(getValue() || 0)),
       },
       {
         id: "commission",
-        header: "Hoa hong (theo job)",
+        header: "Hoa hồng (theo job)",
         cell: ({ row }) => (
           <div className="text-right">
             <div>{formatCurrency(Number(row.original.commissionAmount || 0))}</div>
@@ -105,10 +128,10 @@ export function usePayrollHandler() {
         header: "Net",
         cell: ({ getValue }) => formatCurrency(Number(getValue() || 0)),
       },
-      { accessorKey: "paymentStatus", header: "Thanh toan" },
+      { accessorKey: "paymentStatus", header: "Thanh toán" },
       {
         id: "actions",
-        header: "Hanh dong",
+        header: "Hành động",
         enableSorting: false,
         cell: ({ row }) => {
           const isPaid = row.original.paymentStatus === "Paid";
@@ -119,7 +142,7 @@ export function usePayrollHandler() {
                 onClick={() => setPayOpen(row.original)}
                 disabled={isPaid}
               >
-                {isPaid ? "Da thanh toan" : "Pay"}
+                {isPaid ? "Đã thanh toán" : "Thanh toán"}
               </button>
             </div>
           );
@@ -137,6 +160,8 @@ export function usePayrollHandler() {
     open, setOpen,
     payOpen, setPayOpen,
     form, setForm,
+    formErrors,
+    clearFieldError,
     data, isLoading, error,
     payrolls,
     columns,

@@ -8,6 +8,7 @@ import type {
   SkillViewModel,
 } from "@soldcars/shared/services/api/functions/hr/hr.types";
 import { SKILL_CATEGORY_OPTIONS } from "@/common/utils/const";
+import { validateSkillForm, type SkillFormField } from "@/common/validation/adminForms";
 
 const emptyForm: SkillRequest = {
   skillCode: "",
@@ -23,6 +24,7 @@ export default function AdminHrSkillsPage() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<SkillViewModel | null>(null);
   const [form, setForm] = useState<SkillRequest>(emptyForm);
+  const [formErrors, setFormErrors] = useState<Partial<Record<SkillFormField, string>>>({});
   const [search, setSearch] = useState("");
 
   // Danh mục nhóm chuẩn dùng chung với BE: Web/Common/SkillCategories.cs
@@ -77,9 +79,14 @@ export default function AdminHrSkillsPage() {
     [],
   );
 
+  const clearFieldError = (field: SkillFormField) => {
+    setFormErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  };
+
   const openCreate = () => {
     setEditing(null);
     setForm({ ...emptyForm, category: categoryOptions[0]?.value ?? "" });
+    setFormErrors({});
     setOpen(true);
   };
 
@@ -92,12 +99,22 @@ export default function AdminHrSkillsPage() {
       category: skill.category || (categoryOptions[0]?.value ?? ""),
       isActive: skill.isActive,
     });
+    setFormErrors({});
     setOpen(true);
   };
 
   const close = () => setOpen(false);
 
   const save = async () => {
+    const errors = validateSkillForm({
+      skillCode: form.skillCode,
+      skillName: form.skillName,
+    });
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+    setFormErrors({});
     try {
       const payload = {
         ...form,
@@ -200,17 +217,21 @@ export default function AdminHrSkillsPage() {
           <Input
             label="Mã kỹ năng"
             value={form.skillCode}
-            onChange={(event) =>
-              setForm({ ...form, skillCode: event.target.value })
-            }
+            error={formErrors.skillCode}
+            onChange={(event) => {
+              setForm({ ...form, skillCode: event.target.value });
+              clearFieldError("skillCode");
+            }}
             disabled={Boolean(editing)}
           />
           <Input
             label="Tên kỹ năng"
             value={form.skillName}
-            onChange={(event) =>
-              setForm({ ...form, skillName: event.target.value })
-            }
+            error={formErrors.skillName}
+            onChange={(event) => {
+              setForm({ ...form, skillName: event.target.value });
+              clearFieldError("skillName");
+            }}
           />
           <SelectField
             label="Nhóm"

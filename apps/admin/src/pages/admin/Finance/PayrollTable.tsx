@@ -6,6 +6,7 @@ import {
   useFinancePayrollMutations,
 } from "@soldcars/shared/query/finance/useFinanceQueries";
 import type { PayrollViewModel } from "@soldcars/shared/services/api/functions/hr/hr.types";
+import { monthRangeLocal, toLocalDateString } from "@soldcars/shared/common/utils/localDate";
 import { PayrollFormModal } from "./PayrollFormModal";
 
 const fmt = (v: number) =>
@@ -27,14 +28,11 @@ type Props = {
 
 function monthToRange(month: string) {
   const [y, m] = month.split("-").map(Number);
-  return {
-    from: `${month}-01`,
-    to: new Date(y, m, 0).toISOString().slice(0, 10),
-  };
+  return monthRangeLocal(new Date(y, m - 1, 1));
 }
 
 export function PayrollTable({ totalExpense, fromDate: fromProp, toDate: toProp }: Props) {
-  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [month, setMonth] = useState(() => toLocalDateString(new Date()).slice(0, 7));
   const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -79,7 +77,7 @@ export function PayrollTable({ totalExpense, fromDate: fromProp, toDate: toProp 
   const handleMarkPaid = (payroll: PayrollViewModel) => {
     if (!window.confirm(`Đánh dấu đã trả lương cho ${payroll.staffFullName}?`)) return;
     markPaid.mutate(
-      { id: payroll.payrollID, body: { paymentStatus: "Paid", paidDate: new Date().toISOString().slice(0, 10) } },
+      { id: payroll.payrollID, body: { paymentStatus: "Paid", paidDate: toLocalDateString(new Date()) } },
       {
         onSuccess: () => notify.success("Đã đánh dấu đã trả lương"),
       }

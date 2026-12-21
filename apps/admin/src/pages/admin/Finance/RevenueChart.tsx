@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useFinanceRevenue } from "@soldcars/shared/query/finance/useFinanceQueries";
 import type { FinanceTimelinePoint } from "@soldcars/shared/services/api/functions/finance/finance.api";
+import { addDaysLocal, toLocalDateString } from "@soldcars/shared/common/utils/localDate";
 
 type Period = "7d" | "30d" | "3m" | "12m";
 
@@ -10,10 +11,6 @@ const PERIOD_CONFIG: Record<Period, { label: string; groupBy: "Day" | "Month"; d
   "3m":  { label: "3 tháng",  groupBy: "Month", days: 90 },
   "12m": { label: "12 tháng", groupBy: "Month", days: 365 },
 };
-
-function toISO(d: Date) {
-  return d.toISOString().slice(0, 10);
-}
 
 function fmtShort(v: number) {
   if (v >= 1_000_000_000) return `${(v / 1_000_000_000).toFixed(1)}B`;
@@ -69,8 +66,8 @@ export function RevenueChart({
   const cfg = PERIOD_CONFIG[period];
 
   const standaloneNow = new Date();
-  const standaloneFrom = toISO(new Date(standaloneNow.getTime() - cfg.days * 86400_000));
-  const standaloneTo   = toISO(standaloneNow);
+  const standaloneFrom = toLocalDateString(addDaysLocal(standaloneNow, -cfg.days));
+  const standaloneTo   = toLocalDateString(standaloneNow);
 
   const isControlled = !!propFrom;
   const fromDate = isControlled ? propFrom! : standaloneFrom;
