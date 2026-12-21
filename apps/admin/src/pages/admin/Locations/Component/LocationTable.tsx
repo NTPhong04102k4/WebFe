@@ -28,7 +28,7 @@ export function LocationTable({ locations }: LocationTableProps) {
               <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                 {location.locationName}
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-300">Code: {location.locationCode}</div>
+              <div className="text-xs text-slate-600 dark:text-slate-300">Mã: {location.locationCode}</div>
             </div>
           );
         },
@@ -82,9 +82,9 @@ export function LocationTable({ locations }: LocationTableProps) {
           const { latitude, longitude, postalCode } = row.original;
           const content = (
             <div className="space-y-1">
-              <div>Latitude: {latitude || "-"}</div>
-              <div>Longitude: {longitude || "-"}</div>
-              <div>Postal: {postalCode || "-"}</div>
+              <div>Vĩ độ: {latitude || "-"}</div>
+              <div>Kinh độ: {longitude || "-"}</div>
+              <div>Mã bưu chính: {postalCode || "-"}</div>
             </div>
           );
 
@@ -92,10 +92,11 @@ export function LocationTable({ locations }: LocationTableProps) {
             <HoverInfo content={content}>
               <button
                 type="button"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-slate-400 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-slate-400 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
                 aria-label="Thông tin tọa độ"
               >
-                <Info className="h-4 w-4" />
+                <Info className="h-3.5 w-3.5" />
+                <span>Xem</span>
               </button>
             </HoverInfo>
           );

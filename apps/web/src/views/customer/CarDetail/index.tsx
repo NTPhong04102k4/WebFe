@@ -4,6 +4,11 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  PenLine,
+  RefreshCw,
   ShoppingCart,
   Star,
   ShieldCheck,
@@ -18,6 +23,7 @@ import {
 import { LoadingSpinner, notify } from "@ntphong04102k4/core-sdk";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import { useCarDetail, useCarTechSpec } from "@soldcars/shared/query/car/useCarQueries";
+import { useCarInspection } from "@soldcars/shared/query/car/useCarInspectionQuery";
 import { carKeys } from "@soldcars/shared/query/car/keys";
 import {
   useCarReviews,
@@ -35,6 +41,7 @@ import { toFriendlyErrorMessage } from "@/lib/errorMessage";
 import type { CarDetailResponse } from "@soldcars/shared/shared/types/Reponse/Car";
 import type { CarDetailView } from "@soldcars/shared/services/api/functions/Cars/Routes.Fn";
 import { CarInquiryForm } from "./components/CarInquiryForm";
+import { CarInspectionCard } from "./components/CarInspectionCard";
 
 function parseImages(raw: unknown): string[] {
   if (!raw) return [];
@@ -545,8 +552,9 @@ function ReviewSection({ carId }: { carId: number }) {
         </h2>
         <Link
           href={`/reviews/${carId}`}
-          className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-700 hover:bg-amber-100"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-700 hover:bg-amber-100"
         >
+          <PenLine className="h-4 w-4" />
           Viết đánh giá
         </Link>
       </div>
@@ -661,18 +669,22 @@ function ReviewSection({ carId }: { carId: number }) {
               </span>
               <div className="flex gap-2">
                 <button
+                  type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => p - 1)}
-                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
                 >
+                  <ChevronLeft className="h-4 w-4" />
                   Trước
                 </button>
                 <button
+                  type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => p + 1)}
-                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
                 >
                   Sau
+                  <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -735,6 +747,7 @@ export default function CustomerCarDetailPage({
 
   const carDetail = useCarDetail(carId);
   const techSpec = useCarTechSpec(carId, true, true);
+  const inspection = useCarInspection(carId);
 
   const car = carDetail.data;
   const images = parseImages(car?.imagePaths);
@@ -761,9 +774,10 @@ export default function CustomerCarDetailPage({
       <div className="mb-4">
         <Link
           href="/cars"
-          className="text-sm font-medium text-blue-700 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:underline"
         >
-          ← Quay lại danh sách
+          <ArrowLeft className="h-4 w-4" />
+          Quay lại danh sách
         </Link>
       </div>
 
@@ -782,8 +796,9 @@ export default function CustomerCarDetailPage({
           <button
             type="button"
             onClick={() => void carDetail.refetch()}
-            className="self-start rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 sm:self-auto"
+            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 sm:self-auto"
           >
+            <RefreshCw className="h-4 w-4" />
             Thử lại
           </button>
         </div>
@@ -807,6 +822,11 @@ export default function CustomerCarDetailPage({
             />
           </div>
 
+          <CarInspectionCard
+            carId={carId}
+            inspection={inspection.data}
+            isLoading={inspection.isLoading}
+          />
           <TechSpecSection techSpec={techSpec} />
           <ReviewSection carId={carId} />
         </div>

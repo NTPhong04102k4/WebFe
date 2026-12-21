@@ -75,21 +75,23 @@ export function AccessoryTable({ accessories, onEdit, onDelete }: AccessoryTable
             <HoverInfo content="Chỉnh sửa phụ kiện">
               <button
                 type="button"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-slate-400 bg-white text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600/30 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-slate-400 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600/30 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
                 onClick={() => onEdit(row.original)}
                 aria-label="Chỉnh sửa phụ kiện"
               >
                 <Edit className="h-4 w-4" />
+                <span>Sửa</span>
               </button>
             </HoverInfo>
             <HoverInfo content="Xóa phụ kiện">
               <button
                 type="button"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-red-400 bg-white text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-400/30 dark:border-red-500 dark:bg-slate-900 dark:text-red-400 dark:hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-red-400 bg-white px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-400/30 dark:border-red-400/60 dark:bg-slate-900 dark:text-red-200 dark:hover:bg-red-900/60"
                 onClick={() => onDelete(row.original)}
                 aria-label="Xóa phụ kiện"
               >
                 <Trash2 className="h-4 w-4" />
+                <span>Xóa</span>
               </button>
             </HoverInfo>
           </div>

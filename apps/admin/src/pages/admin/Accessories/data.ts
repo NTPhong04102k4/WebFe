@@ -10,8 +10,8 @@ import type { CategoryResponse } from "@soldcars/shared/shared/types/Reponse/cat
 
 export const ACCESSORY_SORT_OPTIONS = [
   { label: "Mặc định", value: "" },
-  { label: "Tên: A → Z", value: "accessoryName:asc" },
-  { label: "Tên: Z → A", value: "accessoryName:desc" },
+  { label: "Tên: A - Z", value: "accessoryName:asc" },
+  { label: "Tên: Z - A", value: "accessoryName:desc" },
   { label: "Giá: Tăng dần", value: "price:asc" },
   { label: "Giá: Giảm dần", value: "price:desc" },
   { label: "Tồn kho: Tăng dần", value: "stockQuantity:asc" },

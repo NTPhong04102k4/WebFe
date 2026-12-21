@@ -15,6 +15,7 @@ export type BrandFormValues = {
   countryOrigin: string;
   website: string;
   description: string;
+  isActive: boolean;
   logo: File | null;
 };
 
@@ -24,6 +25,7 @@ const emptyForm: BrandFormValues = {
   countryOrigin: "",
   website: "",
   description: "",
+  isActive: true,
   logo: null,
 };
 
@@ -34,6 +36,7 @@ function formFromBrand(brand: BrandCarResponse): BrandFormValues {
     countryOrigin: brand.countryOrigin ?? "",
     website: brand.website ?? "",
     description: brand.description ?? "",
+    isActive: (brand as BrandCarResponse & { isActive?: boolean }).isActive !== false,
     logo: null,
   };
 }
@@ -45,6 +48,7 @@ function toPayload(values: BrandFormValues, editingBrand: BrandCarResponse | nul
     countryOrigin: values.countryOrigin.trim(),
     website: values.website.trim(),
     description: values.description.trim(),
+    isActive: values.isActive,
     logo: values.logo,
     logoPath: editingBrand?.logoPath ?? null,
   };

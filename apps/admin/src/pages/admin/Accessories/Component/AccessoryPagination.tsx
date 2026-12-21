@@ -1,3 +1,5 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
 type AccessoryPaginationProps = {
   page: number;
   totalPages: number;
@@ -13,19 +15,21 @@ export function AccessoryPagination({ page, totalPages, onPageChange }: Accessor
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="rounded-lg border-2 border-slate-400 px-3 py-1.5 text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-500 dark:text-slate-100 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1 rounded-lg border-2 border-slate-400 px-3 py-1.5 text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-500 dark:text-slate-100 dark:hover:bg-slate-800"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
+          <ChevronLeft className="h-4 w-4" />
           Trước
         </button>
         <button
           type="button"
-          className="rounded-lg border-2 border-slate-400 px-3 py-1.5 text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-500 dark:text-slate-100 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1 rounded-lg border-2 border-slate-400 px-3 py-1.5 text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-500 dark:text-slate-100 dark:hover:bg-slate-800"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
         >
           Sau
+          <ChevronRight className="h-4 w-4" />
         </button>
       </div>
     </div>

@@ -11,6 +11,7 @@ export type BrandCarPayload = {
   description?: string | null;
   countryOrigin?: string | null;
   website?: string | null;
+  isActive?: boolean;
 };
 
 function unwrapBrandCars(
@@ -34,6 +35,9 @@ function toBrandFormData(data: BrandCarPayload) {
   form.append("Website", data.website ?? "");
   if (data.logo instanceof File) form.append("Logo", data.logo);
   if (typeof data.logoPath === "string") form.append("LogoPath", data.logoPath);
+  if (typeof data.isActive === "boolean") {
+    form.append("isActive", String(data.isActive));
+  }
   return form;
 }
 

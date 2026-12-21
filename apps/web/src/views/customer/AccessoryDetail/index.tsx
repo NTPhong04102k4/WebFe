@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { ArrowLeft, ShoppingCart } from "lucide-react";
 
 import { LoadingSpinner } from "@ntphong04102k4/core-sdk";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
@@ -72,8 +73,9 @@ export default function CustomerAccessoryDetailPage({
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Link
         href="/accessories"
-        className="text-sm font-medium text-blue-700 hover:underline"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:underline"
       >
+        <ArrowLeft className="h-4 w-4" />
         Quay lại phụ kiện
       </Link>
 
@@ -155,7 +157,7 @@ export default function CustomerAccessoryDetailPage({
               <button
                 type="button"
                 disabled={!isInStock || isAddingAccessory || inCart}
-                className="mt-6 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
                 onClick={() =>
                   void addAccessory({
                     accessoryId: data.accessoryID,
@@ -166,6 +168,7 @@ export default function CustomerAccessoryDetailPage({
                   })
                 }
               >
+                <ShoppingCart className="h-4 w-4" />
                 {isAddingAccessory
                   ? "Đang thêm..."
                   : inCart

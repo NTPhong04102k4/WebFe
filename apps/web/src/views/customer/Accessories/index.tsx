@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight, Eye, RotateCcw, ShoppingCart } from "lucide-react";
 
 import { useAccessoryList } from "@soldcars/shared/query/accessory/useAccessoryQueries";
 import { accessoryKeys } from "@soldcars/shared/query/accessory/keys";
@@ -11,7 +12,7 @@ import { useAuthRevalidateSeededQueries } from "@/hooks/useAuthRevalidateSeededQ
 import { useCart } from "@/hooks/useCart";
 import { useHydrated } from "@/hooks/useHydrated";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
-import { SelectField } from "@ntphong04102k4/core-sdk";
+import { EmptyState, SelectField } from "@ntphong04102k4/core-sdk";
 
 export interface AccessoriesInitialFilters {
   page?: number;
@@ -105,6 +106,22 @@ export default function CustomerAccessoriesPage({
             Mua phụ kiện, phụ tùng và thêm vào giỏ hàng.
           </p>
         </div>
+        {(categoryID || brandAccessoryID || priceFrom || priceTo) && (
+          <button
+            type="button"
+            onClick={() => {
+              setCategoryID("");
+              setBrandAccessoryID("");
+              setPriceFrom("");
+              setPriceTo("");
+              setPage(1);
+            }}
+            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 sm:self-auto"
+          >
+            <RotateCcw className="h-4 w-4" />
+            Xóa lọc
+          </button>
+        )}
       </div>
 
       <div className="mb-6 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-4">
@@ -158,6 +175,13 @@ export default function CustomerAccessoriesPage({
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           Lỗi: {error.message}
         </div>
+      ) : items.length === 0 ? (
+        <div className="rounded-xl border border-slate-200 bg-white">
+          <EmptyState
+            title="Không tìm thấy phụ kiện"
+            description="Thử điều chỉnh danh mục, thương hiệu hoặc khoảng giá."
+          />
+        </div>
       ) : (
         <>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -177,7 +201,7 @@ export default function CustomerAccessoriesPage({
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center text-sm text-slate-400">
-                        No image
+                        Không có ảnh
                       </div>
                     )}
                   </div>
@@ -197,14 +221,15 @@ export default function CustomerAccessoriesPage({
                       </div>
                       <div className="flex items-center gap-2">
                         <Link
-                          className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium hover:bg-slate-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium hover:bg-slate-50"
                           href={`/accessories/${item.accessoryID}`}
                         >
+                          <Eye className="h-4 w-4" />
                           Chi tiết
                         </Link>
                         <button
                           type="button"
-                          className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
                           disabled={item.stockQuantity <= 0 || inCart}
                           onClick={() =>
                             void addAccessory({
@@ -216,6 +241,7 @@ export default function CustomerAccessoriesPage({
                             })
                           }
                         >
+                          <ShoppingCart className="h-4 w-4" />
                           {inCart ? "Trong giỏ" : "Thêm"}
                         </button>
                       </div>
@@ -229,10 +255,11 @@ export default function CustomerAccessoriesPage({
           <div className="mt-8 flex items-center justify-between">
             <button
               type="button"
-              className="rounded-lg border px-3 py-2 text-sm disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
               disabled={page <= 1}
               onClick={() => setPage((value) => value - 1)}
             >
+              <ChevronLeft className="h-4 w-4" />
               Trước
             </button>
             <span className="text-sm text-slate-600">
@@ -240,11 +267,12 @@ export default function CustomerAccessoriesPage({
             </span>
             <button
               type="button"
-              className="rounded-lg border px-3 py-2 text-sm disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
               disabled={page >= totalPages}
               onClick={() => setPage((value) => value + 1)}
             >
               Sau
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </>

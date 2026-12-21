@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Pencil } from "lucide-react";
 
 import { DataTable } from "@ntphong04102k4/core-sdk";
 import type { BrandCarResponse } from "@soldcars/shared/shared/types/Reponse/Car";
@@ -27,7 +28,7 @@ export function BrandTable({ brands, onEdit }: BrandTableProps) {
               </div>
               <div className="min-w-0">
                 <div className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{brand.brandName}</div>
-                <div className="truncate text-xs text-slate-600 dark:text-slate-300">Code: {brand.brandCode}</div>
+                <div className="truncate text-xs text-slate-600 dark:text-slate-300">Mã: {brand.brandCode}</div>
               </div>
             </div>
           );
@@ -53,9 +54,10 @@ export function BrandTable({ brands, onEdit }: BrandTableProps) {
           <div className="flex justify-end">
             <button
               type="button"
-              className="rounded-lg border-2 border-slate-400 bg-white px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600/30 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 dark:focus:ring-blue-300/30"
+              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-slate-400 bg-white px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600/30 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 dark:focus:ring-blue-300/30"
               onClick={() => onEdit(row.original)}
             >
+              <Pencil className="h-4 w-4" />
               Sửa
             </button>
           </div>

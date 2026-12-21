@@ -81,7 +81,7 @@ export function CategoryTreeTable({ categories, onEdit }: CategoryTreeTableProps
   return (
     <div className="overflow-hidden rounded-xl border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900">
       {/* Header */}
-      <div className="grid grid-cols-[1fr_1.5fr_72px_72px_64px] gap-0 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-700 dark:bg-slate-800/60">
+      <div className="grid grid-cols-[1fr_1.5fr_72px_84px_92px] gap-0 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-700 dark:bg-slate-800/60">
         {["Danh mục", "Mô tả", "Thứ tự", "Trạng thái", "Hành động"].map((h, i) => (
           <div
             key={h}
@@ -106,7 +106,7 @@ export function CategoryTreeTable({ categories, onEdit }: CategoryTreeTableProps
             <div
               key={node.categoryID}
               className={cn(
-                "grid grid-cols-[1fr_1.5fr_72px_72px_64px] items-center border-b border-slate-100 px-4 py-2.5 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/40",
+                "grid grid-cols-[1fr_1.5fr_72px_84px_92px] items-center border-b border-slate-100 px-4 py-2.5 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/40",
                 node.depth > 0 && "bg-slate-50/60 dark:bg-slate-900/60",
               )}
             >
@@ -183,10 +183,11 @@ export function CategoryTreeTable({ categories, onEdit }: CategoryTreeTableProps
                   <button
                     type="button"
                     aria-label="Chỉnh sửa danh mục"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border-2 border-slate-400 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                    className="inline-flex items-center gap-1.5 rounded-lg border-2 border-slate-400 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
                     onClick={() => onEdit(node)}
                   >
                     <Edit className="h-3.5 w-3.5" />
+                    <span>Sửa</span>
                   </button>
                 </HoverInfo>
               </div>
