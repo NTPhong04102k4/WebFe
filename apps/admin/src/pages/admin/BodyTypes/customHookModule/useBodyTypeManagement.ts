@@ -96,10 +96,10 @@ export function useBodyTypeManagement() {
           bodyCode: editingBodyType.bodyCode,
           data: payload,
         });
-        notify.success("Cap nhat kieu than xe thanh cong");
+        notify.success("Cập nhật kiểu thân xe thành công");
       } else {
         await createBodyType.mutateAsync(payload);
-        notify.success("Tao kieu than xe thanh cong");
+        notify.success("Tạo kiểu thân xe thành công");
       }
 
       closeModal();

@@ -1,7 +1,7 @@
 import type { LocationResponse } from "@soldcars/shared/shared/types/Reponse/Location";
 
 export const LOCATION_TYPE_OPTIONS = [
-  { label: "Tat ca loai", value: "" },
+  { label: "Tất cả loại", value: "" },
   { label: "Store", value: "Store" },
   { label: "Workshop", value: "Workshop" },
   { label: "Warehouse", value: "Warehouse" },

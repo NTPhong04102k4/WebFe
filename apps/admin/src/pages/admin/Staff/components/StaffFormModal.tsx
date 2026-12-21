@@ -92,21 +92,21 @@ export function StaffFormModal({
           />
         ) : null}
         <Input
-          label="Ho ten"
+          label="Họ tên"
           required
           error={errors.fullName?.message}
           {...register("fullName", { required: "Bắt buộc" })}
         />
         <Input
-          label="Phone"
+          label="Số điện thoại"
           required
           error={errors.phone?.message}
           {...register("phone", { required: "Bắt buộc" })}
         />
         <Select
-          label="Location"
+          label="Chi nhánh"
           options={locationOptions}
-          placeholder="Chon location"
+          placeholder="Chọn chi nhánh"
           required
           disabled={locationsLoading}
           value={watch("locationID")}
@@ -114,9 +114,9 @@ export function StaffFormModal({
           error={errors.locationID?.message}
         />
         <Select
-          label="Role"
+          label="Vai trò"
           options={roleOptions}
-          placeholder="Chon role"
+          placeholder="Chọn vai trò"
           required
           value={watch("roleID")}
           onChange={(e) => setValue("roleID", e.target.value, { shouldValidate: true })}

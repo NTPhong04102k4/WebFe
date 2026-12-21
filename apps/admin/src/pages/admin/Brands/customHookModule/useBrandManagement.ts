@@ -100,10 +100,10 @@ export function useBrandManagement() {
           brandCode: editingBrand.brandCode,
           data: payload,
         });
-        notify.success("Cap nhat hang xe thanh cong");
+        notify.success("Cập nhật hãng xe thành công");
       } else {
         await createBrandCar.mutateAsync(payload);
-        notify.success("Tao hang xe thanh cong");
+        notify.success("Tạo hãng xe thành công");
       }
 
       closeModal();

@@ -267,8 +267,8 @@ export default function AdminLayout() {
               type="button"
               onClick={toggleTheme}
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-slate-400 text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600/30 dark:border-slate-500 dark:text-slate-100 dark:hover:bg-slate-800 dark:focus:ring-blue-300/30"
-              aria-label={isDarkTheme ? 'Chuyen sang giao dien sang' : 'Chuyen sang giao dien toi'}
-              title={isDarkTheme ? 'Sang' : 'Toi'}
+              aria-label={isDarkTheme ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+              title={isDarkTheme ? 'Sáng' : 'Tối'}
             >
               {isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>

@@ -20,9 +20,9 @@ export function LocationToolbar({
   return (
     <div className="rounded-xl border border-slate-300 bg-white p-4 dark:border-slate-600 dark:bg-slate-900">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Quan ly dia diem</h1>
+        <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Quản lý địa điểm</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Danh sach chi nhanh, xuong dich vu va kho dang duoc backend cung cap.
+          Danh sách chi nhánh, xưởng dịch vụ và kho đang được backend cung cấp.
         </p>
       </div>
 
@@ -30,14 +30,14 @@ export function LocationToolbar({
         <Input
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="Tim theo ma, ten, dia chi, quan ly..."
+          placeholder="Tìm theo mã, tên, địa chỉ, quản lý..."
         />
         <Select
           value={selectedType}
           onChange={(event) => onTypeChange(event.target.value)}
           options={[...LOCATION_TYPE_OPTIONS]}
         />
-        {isSyncing ? <span className="text-xs text-slate-600 dark:text-slate-300">Dang dong bo...</span> : null}
+        {isSyncing ? <span className="text-xs text-slate-600 dark:text-slate-300">Đang đồng bộ...</span> : null}
       </div>
     </div>
   );
