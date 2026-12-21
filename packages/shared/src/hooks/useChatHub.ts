@@ -60,23 +60,19 @@ interface UseChatHubOptions {
 
 export function useChatHub({
   activeConversationId,
-  joinStaffInbox = false,
   callbacks = {},
 }: UseChatHubOptions = {}) {
   const qc = useQueryClient();
   const { accessToken } = useAuthStore();
   const connectionRef = useRef<HubConnection | null>(null);
   const prevConvIdRef = useRef<number | null>(null);
-  // Ref luôn giữ giá trị mới nhất — tránh closure stale trong .start().then()
+  // Ref luôn giữ giá trị mới nhất — tránh closure stale trong .start().then() và event handlers
   const activeConvIdRef = useRef<number | null>(activeConversationId ?? null);
+  const callbacksRef = useRef<ChatHubCallbacks>(callbacks);
 
-  const {
-    onNewMessage,
-    onConversationUpdated,
-    onAssignmentRequested,
-    onAssignmentConfirmed,
-    onMessagePinned,
-  } = callbacks;
+  useEffect(() => {
+    callbacksRef.current = callbacks;
+  }, [callbacks]);
 
   // Giữ ref đồng bộ với prop mới nhất (chạy trước effect kết nối)
   useEffect(() => {
@@ -88,8 +84,13 @@ export function useChatHub({
   useEffect(() => {
     if (!accessToken) return;
 
+    let disposed = false;
+
     const connection = new HubConnectionBuilder()
-      .withUrl(HUB_URL, { accessTokenFactory: () => accessToken })
+      .withUrl(HUB_URL, {
+        accessTokenFactory: () =>
+          useAuthStore.getState().accessToken ?? accessToken,
+      })
       .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
       .configureLogging(LogLevel.Warning)
       .build();
@@ -99,7 +100,7 @@ export function useChatHub({
       qc.invalidateQueries({ queryKey: ["chat-messages", convId] });
       qc.invalidateQueries({ queryKey: ["chat-conversations"] });
       qc.invalidateQueries({ queryKey: ["staff-conversations"] });
-      onNewMessage?.(data);
+      callbacksRef.current.onNewMessage?.(data);
     });
 
     connection.on("ConversationUpdated", (data) => {
@@ -109,7 +110,7 @@ export function useChatHub({
       if (data.conversationId) {
         qc.invalidateQueries({ queryKey: ["chat-messages", data.conversationId] });
       }
-      onConversationUpdated?.(data);
+      callbacksRef.current.onConversationUpdated?.(data);
     });
 
     connection.on("AssignmentRequested", (data) => {
@@ -118,7 +119,7 @@ export function useChatHub({
       );
       qc.invalidateQueries({ queryKey: ["staff-conversations"] });
       qc.invalidateQueries({ queryKey: ["staff-pending-count"] });
-      onAssignmentRequested?.(data);
+      callbacksRef.current.onAssignmentRequested?.(data);
     });
 
     connection.on("AssignmentConfirmed", (data) => {
@@ -126,49 +127,53 @@ export function useChatHub({
       if (data.conversationId) {
         qc.invalidateQueries({ queryKey: ["chat-messages", data.conversationId] });
       }
-      onAssignmentConfirmed?.(data);
+      callbacksRef.current.onAssignmentConfirmed?.(data);
     });
 
     connection.on("MessagePinned", (data) => {
       const convId = data.conversationId ?? data.conversationID;
       qc.invalidateQueries({ queryKey: ["chat-messages", convId] });
-      onMessagePinned?.(data);
+      callbacksRef.current.onMessagePinned?.(data);
+    });
+
+    const joinActiveConversation = (conn: HubConnection) => {
+      const convId = activeConvIdRef.current;
+      if (convId != null) {
+        conn.invoke("JoinConversation", convId).catch(() => {});
+        prevConvIdRef.current = convId;
+      }
+    };
+
+    // Rejoin group sau reconnect — server OnConnectedAsync tự join staff-inbox/staff_{id}
+    connection.onreconnected(() => {
+      if (disposed) return;
+      joinActiveConversation(connection);
     });
 
     connection
       .start()
       .then(() => {
+        if (disposed) {
+          void connection.stop().catch(() => {});
+          return;
+        }
         connectionRef.current = connection;
-        if (joinStaffInbox) {
-          connection.invoke("JoinStaffInbox").catch(() => {});
-        }
-        // Đọc từ ref — lấy giá trị mới nhất, tránh stale closure
-        const convId = activeConvIdRef.current;
-        if (convId != null) {
-          connection.invoke("JoinConversation", convId).catch(() => {});
-          prevConvIdRef.current = convId;
-        }
+        joinActiveConversation(connection);
       })
-      .catch((err) => console.warn("[ChatHub] start failed:", err));
-
-    // Rejoin groups sau reconnect — cũng dùng ref để lấy conversation hiện tại
-    connection.onreconnected(() => {
-      if (joinStaffInbox) {
-        connection.invoke("JoinStaffInbox").catch(() => {});
-      }
-      const convId = activeConvIdRef.current;
-      if (convId != null) {
-        connection.invoke("JoinConversation", convId).catch(() => {});
-        prevConvIdRef.current = convId;
-      }
-    });
+      .catch((err) => {
+        // React StrictMode huỷ mount lần 1 khi đang negotiate → bỏ qua cảnh báo nhiễu
+        if (disposed) return;
+        console.warn("[ChatHub] start failed:", err);
+      });
 
     return () => {
-      connection.stop();
-      connectionRef.current = null;
+      disposed = true;
+      if (connectionRef.current === connection) {
+        connectionRef.current = null;
+      }
+      void connection.stop().catch(() => {});
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessToken]);
+  }, [accessToken, qc]);
 
   // ── Join / Leave conversation room khi tab thay đổi ──────────────────────
 
