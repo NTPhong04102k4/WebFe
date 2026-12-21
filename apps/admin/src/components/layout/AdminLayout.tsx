@@ -66,6 +66,7 @@ const navItems: NavItem[] = [
       { label: 'Công ty BH', to: '/admin/insurance/companies' },
       { label: 'Gói BH', to: '/admin/insurance/packages' },
       { label: 'Hợp đồng', to: '/admin/insurance/policies' },
+      { label: 'Bồi thường', to: '/admin/insurance/claims' },
     ],
   },
   {

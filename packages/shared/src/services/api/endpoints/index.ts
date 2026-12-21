@@ -221,14 +221,22 @@ export const API = {
     company: (id: string | number) => `/insurance/companies/${id}`,
     packages: "/insurance/packages",
     package: (id: string | number) => `/insurance/packages/${id}`,
+    packageQuote: "/insurance/packages/quote",
     policies: "/insurance/policies",
     policiesExpiring: "/insurance/policies/expiring",
     policy: (id: string | number) => `/insurance/policies/${id}`,
     policyCancel: (id: string | number) => `/insurance/policies/${id}/cancel`,
-    /** POST /insurance/claims — Customer */
+    policyPaymentLink: (id: string | number) =>
+      `/insurance/policies/${id}/payment-link`,
+    policyIssue: (id: string | number) => `/insurance/policies/${id}/issue`,
+    policyReject: (id: string | number) => `/insurance/policies/${id}/reject`,
+    policyCommissionReceived: (id: string | number) =>
+      `/insurance/policies/${id}/commission-received`,
+    /** GET/POST /insurance/claims — Authorized */
     claims: "/insurance/claims",
-    /** GET /insurance/claims — Authorized */
     claim: (id: string | number) => `/insurance/claims/${id}`,
+    claimCancel: (id: string | number) => `/insurance/claims/${id}/cancel`,
+    claimForward: (id: string | number) => `/insurance/claims/${id}/forward`,
     /** PATCH /insurance/claims/{id}/status — Admin,Staff */
     claimStatus: (id: string | number) => `/insurance/claims/${id}/status`,
   },

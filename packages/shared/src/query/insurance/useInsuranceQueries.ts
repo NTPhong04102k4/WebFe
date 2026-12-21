@@ -1,13 +1,22 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { SEARCH_STALE_MS } from "@soldcars/shared/query/queryClient";
 import { insuranceApi } from "@soldcars/shared/services/api/functions/insurance/insurance.api";
 import type {
-  InsuranceCompanyRequest,
+  InsuranceClaimForwardRequest,
   InsuranceClaimRequest,
   InsuranceClaimStatusRequest,
+  InsuranceCompanyRequest,
+  InsuranceIssueRequest,
   InsurancePackageRequest,
+  InsurancePaymentLinkRequest,
   InsurancePolicyRequest,
+  InsuranceReasonRequest,
 } from "@soldcars/shared/services/api/functions/insurance/insurance.types";
 
 import { insuranceKeys } from "./keys";
@@ -32,14 +41,36 @@ export function useInsurancePackages(companyId?: number) {
   });
 }
 
-export function useMyPolicies(userId: string | undefined, page = 1, pageSize = 20) {
+export function useInsuranceQuote(
+  packageID: number,
+  vehicleValue?: number | null,
+  enabled = true
+) {
+  return useQuery({
+    queryKey: insuranceKeys.quote(packageID, vehicleValue),
+    queryFn: ({ signal }) =>
+      insuranceApi.quotePackage(
+        {
+          packageID,
+          ...(vehicleValue != null ? { vehicleValue } : {}),
+        },
+        { signal }
+      ),
+    enabled: enabled && packageID > 0,
+    retry: false,
+    staleTime: 60_000,
+  });
+}
+
+export function useMyPolicies(
+  userId: string | undefined,
+  page = 1,
+  pageSize = 20
+) {
   return useQuery({
     queryKey: insuranceKeys.policies({ page, pageSize, userId }),
     queryFn: ({ signal }) =>
-      insuranceApi.listPolicies(
-        { page, pageSize, userId },
-        { signal }
-      ),
+      insuranceApi.listPolicies({ page, pageSize, userId }, { signal }),
     enabled: userId != null,
     staleTime: SEARCH_STALE_MS,
     placeholderData: keepPreviousData,
@@ -82,8 +113,13 @@ export function useInsuranceCompanyMutations() {
       onSuccess: invalidate,
     }),
     updateCompany: useMutation({
-      mutationFn: ({ id, body }: { id: number; body: InsuranceCompanyRequest }) =>
-        insuranceApi.updateCompany(id, body),
+      mutationFn: ({
+        id,
+        body,
+      }: {
+        id: number;
+        body: InsuranceCompanyRequest;
+      }) => insuranceApi.updateCompany(id, body),
       onSuccess: invalidate,
     }),
     deleteCompany: useMutation({
@@ -100,11 +136,51 @@ export function useInsuranceMutations() {
 
   return {
     createPolicy: useMutation({
-      mutationFn: (body: InsurancePolicyRequest) => insuranceApi.createPolicy(body),
+      mutationFn: (body: InsurancePolicyRequest) =>
+        insuranceApi.createPolicy(body),
+      onSuccess: invalidate,
+    }),
+    customerCancelPolicy: useMutation({
+      mutationFn: (id: number) => insuranceApi.customerCancelPolicy(id),
+      onSuccess: invalidate,
+    }),
+    sendPaymentLink: useMutation({
+      mutationFn: ({
+        id,
+        body,
+      }: {
+        id: number;
+        body: InsurancePaymentLinkRequest;
+      }) => insuranceApi.sendPaymentLink(id, body),
+      onSuccess: invalidate,
+    }),
+    issuePolicy: useMutation({
+      mutationFn: ({ id, body }: { id: number; body: InsuranceIssueRequest }) =>
+        insuranceApi.issuePolicy(id, body),
+      onSuccess: invalidate,
+    }),
+    rejectPolicy: useMutation({
+      mutationFn: ({
+        id,
+        body,
+      }: {
+        id: number;
+        body: InsuranceReasonRequest;
+      }) => insuranceApi.rejectPolicy(id, body),
       onSuccess: invalidate,
     }),
     cancelPolicy: useMutation({
-      mutationFn: (id: number) => insuranceApi.cancelPolicy(id),
+      mutationFn: ({
+        id,
+        body,
+      }: {
+        id: number;
+        body: InsuranceReasonRequest;
+      }) => insuranceApi.cancelPolicy(id, body),
+      onSuccess: invalidate,
+    }),
+    markCommissionReceived: useMutation({
+      mutationFn: (id: number) => insuranceApi.markCommissionReceived(id),
       onSuccess: invalidate,
     }),
     createPackage: useMutation({
@@ -113,8 +189,13 @@ export function useInsuranceMutations() {
       onSuccess: invalidate,
     }),
     updatePackage: useMutation({
-      mutationFn: ({ id, body }: { id: number; body: InsurancePackageRequest }) =>
-        insuranceApi.updatePackage(id, body),
+      mutationFn: ({
+        id,
+        body,
+      }: {
+        id: number;
+        body: InsurancePackageRequest;
+      }) => insuranceApi.updatePackage(id, body),
       onSuccess: invalidate,
     }),
     deletePackage: useMutation({
@@ -126,14 +207,18 @@ export function useInsuranceMutations() {
 
 // ── Claims ───────────────────────────────────────────────────────────────────
 
-export function useInsuranceClaims(params: {
-  page?: number;
-  pageSize?: number;
-  status?: string;
-} = {}) {
+export function useInsuranceClaims(
+  params: {
+    page?: number;
+    pageSize?: number;
+    status?: string;
+  } = {},
+  enabled = true
+) {
   return useQuery({
     queryKey: insuranceKeys.claims(params),
     queryFn: ({ signal }) => insuranceApi.listClaims(params, { signal }),
+    enabled,
     staleTime: SEARCH_STALE_MS,
     placeholderData: keepPreviousData,
   });
@@ -142,16 +227,36 @@ export function useInsuranceClaims(params: {
 export function useInsuranceClaimMutations() {
   const qc = useQueryClient();
   const invalidate = () =>
-    qc.invalidateQueries({ queryKey: insuranceKeys.claims() });
+    qc.invalidateQueries({ queryKey: insuranceKeys.claimsRoot() });
 
   return {
     createClaim: useMutation({
-      mutationFn: (body: InsuranceClaimRequest) => insuranceApi.createClaim(body),
+      mutationFn: (body: InsuranceClaimRequest) =>
+        insuranceApi.createClaim(body),
+      onSuccess: invalidate,
+    }),
+    customerCancelClaim: useMutation({
+      mutationFn: (id: number) => insuranceApi.customerCancelClaim(id),
+      onSuccess: invalidate,
+    }),
+    forwardClaim: useMutation({
+      mutationFn: ({
+        id,
+        body,
+      }: {
+        id: number;
+        body: InsuranceClaimForwardRequest;
+      }) => insuranceApi.forwardClaim(id, body),
       onSuccess: invalidate,
     }),
     updateClaimStatus: useMutation({
-      mutationFn: ({ id, body }: { id: number; body: InsuranceClaimStatusRequest }) =>
-        insuranceApi.updateClaimStatus(id, body),
+      mutationFn: ({
+        id,
+        body,
+      }: {
+        id: number;
+        body: InsuranceClaimStatusRequest;
+      }) => insuranceApi.updateClaimStatus(id, body),
       onSuccess: invalidate,
     }),
   };

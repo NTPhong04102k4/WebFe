@@ -38,6 +38,9 @@ const InsurancePackagesPage = lazy(
 const InsurancePoliciesPage = lazy(
   () => import("@/pages/admin/Insurance/Policies")
 );
+const InsuranceClaimsPage = lazy(
+  () => import("@/pages/admin/Insurance/Claims")
+);
 const WorkshopAppointmentsPage = lazy(
   () => import("@/pages/admin/Workshop/Appointments")
 );
@@ -181,6 +184,14 @@ export default function AppRouter() {
             element={
               <ProtectedRoute roles={["Admin", "SuperAdmin"]}>
                 <InsurancePoliciesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="insurance/claims"
+            element={
+              <ProtectedRoute roles={["Admin", "SuperAdmin"]}>
+                <InsuranceClaimsPage />
               </ProtectedRoute>
             }
           />

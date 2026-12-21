@@ -1,52 +1,76 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
+import dayjs from "dayjs";
 import { X } from "lucide-react";
-import { notify, EmptyState, Input, DataTable, SelectField } from "@ntphong04102k4/core-sdk";
+import {
+  DataTable,
+  EmptyState,
+  Input,
+  Modal,
+  SelectField,
+  notify,
+} from "@ntphong04102k4/core-sdk";
 
-import { Modal } from "@soldcars/shared/components/core/Modal";
 import { CustomerPickerModal } from "@/components/common/CustomerPickerModal";
-import { StaffPickerModal } from "@/components/common/StaffPickerModal";
 import {
   useInsuranceMutations,
   useInsurancePackages,
   useInsurancePolicies,
+  useInsuranceQuote,
 } from "@soldcars/shared/query/insurance/useInsuranceQueries";
-import { useStaffDetail } from "@soldcars/shared/query/staff/useStaffQueries";
 import { workshopApi } from "@soldcars/shared/services/api/functions/workshop/workshop.api";
-import type {
-  InsurancePolicyRequest,
-  InsurancePolicyViewModel,
-} from "@soldcars/shared/services/api/functions/insurance/insurance.types";
+import type { InsurancePolicyViewModel } from "@soldcars/shared/services/api/functions/insurance/insurance.types";
 import type { UserProfile } from "@soldcars/shared/shared/types/Reponse/auth/user";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
-import { addDaysLocal, toLocalDateString } from "@soldcars/shared/common/utils/localDate";
+import {
+  packageTypeLabel,
+  policyStaffActions,
+  policyStatusLabel,
+  pricingDescription,
+  type PolicyStaffAction,
+} from "@soldcars/shared/common/utils/insuranceStatus";
+import {
+  dateOnlyFromApi,
+  toLocalDateString,
+} from "@soldcars/shared/common/utils/localDate";
+import {
+  validateIssueForm,
+  validatePaymentLink,
+  validateReason,
+  type IssuePolicyFormField,
+} from "@/common/validation/adminForms";
 
-const today = new Date();
-
-const emptyForm: InsurancePolicyRequest = {
-  customerVehicleID: 0,
-  packageID: 0,
-  userID: "",
-  startDate: toLocalDateString(today),
-  endDate: toLocalDateString(addDaysLocal(today, 365)),
-  premiumAmount: 0,
-  soldByStaffID: null,
-  document: null,
+type CreatePolicyFormState = {
+  userID: string;
+  customerVehicleID: number;
+  packageID: number;
+  startDate: string;
+  vehicleValue: string;
 };
 
-function addMonths(dateStr: string, months: number): string {
-  const parts = dateStr.split("-").map(Number);
-  if (parts.length !== 3 || parts.some(Number.isNaN)) return dateStr;
-  const d = new Date(parts[0], parts[1] - 1, parts[2]);
-  if (Number.isNaN(d.getTime())) return dateStr;
-  d.setMonth(d.getMonth() + months);
-  return toLocalDateString(d);
+function formatDateVi(apiDate: string | null | undefined): string {
+  const d = dateOnlyFromApi(apiDate);
+  if (!d) return "—";
+  return dayjs(d).format("DD/MM/YYYY");
 }
 
-// Ô chọn khách hàng dùng chung cho bộ lọc và form tạo hợp đồng:
-// - có onClear -> hiển thị nút xoá (dùng cho bộ lọc)
-// - không có onClear -> hiển thị nút "Đổi" (dùng cho form)
+function statusBadgeClass(status: string): string {
+  switch (status) {
+    case "Active":
+      return "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300";
+    case "AwaitingPayment":
+      return "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300";
+    case "Requested":
+      return "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300";
+    case "Rejected":
+    case "Cancelled":
+      return "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300";
+    default:
+      return "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300";
+  }
+}
+
 function CustomerPickerField({
   label,
   user,
@@ -62,7 +86,9 @@ function CustomerPickerField({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{label}</span>
+      <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+        {label}
+      </span>
       {user ? (
         <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600">
           <span className="truncate">
@@ -103,17 +129,51 @@ function CustomerPickerField({
 }
 
 export default function AdminInsurancePoliciesPage() {
+  const todayStr = toLocalDateString(new Date());
+
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
-  const [filterCustomer, setFilterCustomer] = useState<UserProfile | null>(null);
+  const [filterCustomer, setFilterCustomer] = useState<UserProfile | null>(
+    null
+  );
   const [filterPickerOpen, setFilterPickerOpen] = useState(false);
 
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState<InsurancePolicyRequest>(emptyForm);
+  // Create modal
+  const [createOpen, setCreateOpen] = useState(false);
   const [formCustomer, setFormCustomer] = useState<UserProfile | null>(null);
   const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
-  const [staffPickerOpen, setStaffPickerOpen] = useState(false);
-  const [confirmCancel, setConfirmCancel] = useState<InsurancePolicyViewModel | null>(null);
+  const [form, setForm] = useState<CreatePolicyFormState>({
+    userID: "",
+    customerVehicleID: 0,
+    packageID: 0,
+    startDate: todayStr,
+    vehicleValue: "",
+  });
+
+  // Action modals
+  const [paymentLinkTarget, setPaymentLinkTarget] =
+    useState<InsurancePolicyViewModel | null>(null);
+  const [paymentUrlInput, setPaymentUrlInput] = useState("");
+  const [paymentUrlError, setPaymentUrlError] = useState<string | undefined>();
+
+  const [issueTarget, setIssueTarget] =
+    useState<InsurancePolicyViewModel | null>(null);
+  const [insurerPolicyNumber, setInsurerPolicyNumber] = useState("");
+  const [finalPremiumInput, setFinalPremiumInput] = useState("");
+  const [issueDocument, setIssueDocument] = useState<File | null>(null);
+  const [issueErrors, setIssueErrors] = useState<
+    Partial<Record<IssuePolicyFormField, string>>
+  >({});
+
+  const [reasonAction, setReasonAction] = useState<{
+    mode: "reject" | "cancel";
+    policy: InsurancePolicyViewModel;
+  } | null>(null);
+  const [reasonInput, setReasonInput] = useState("");
+  const [reasonError, setReasonError] = useState<string | undefined>();
+
+  const [commissionTarget, setCommissionTarget] =
+    useState<InsurancePolicyViewModel | null>(null);
 
   const { data, isLoading, error } = useInsurancePolicies({
     page,
@@ -122,71 +182,332 @@ export default function AdminInsurancePoliciesPage() {
     status: status || undefined,
   });
   const { data: packages = [] } = useInsurancePackages();
-  const { createPolicy, cancelPolicy } = useInsuranceMutations();
-  const policies = data?.data ?? [];
-  const packageOptions = packages.map((item) => ({ label: `${item.packageName} - ${item.companyName ?? ""}`, value: String(item.packageID) }));
+  const {
+    createPolicy,
+    sendPaymentLink,
+    issuePolicy,
+    rejectPolicy,
+    cancelPolicy,
+    markCommissionReceived,
+  } = useInsuranceMutations();
 
-  // Xe của khách hàng đang chọn trong form tạo hợp đồng
+  const policies = data?.data ?? [];
+  const activePackages = useMemo(
+    () => packages.filter((p) => p.isActive),
+    [packages]
+  );
+  const packageOptions = useMemo(
+    () =>
+      activePackages.map((item) => ({
+        label: `${item.packageName} — ${item.companyName ?? ""} (${pricingDescription(item)})`,
+        value: String(item.packageID),
+      })),
+    [activePackages]
+  );
+
+  const selectedPackage = useMemo(
+    () => packages.find((p) => p.packageID === form.packageID) ?? null,
+    [packages, form.packageID]
+  );
+
+  // Debounce 400ms cho báo giá trong form tạo hộ khách
+  const [debouncedQuote, setDebouncedQuote] = useState<{
+    packageID: number;
+    pricingMethod: string | null;
+    vehicleValue: number | null;
+  }>({ packageID: 0, pricingMethod: null, vehicleValue: null });
+
+  useEffect(() => {
+    const parsed = form.vehicleValue.trim() ? Number(form.vehicleValue) : null;
+    const validVal =
+      parsed != null && Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    const method = selectedPackage?.pricingMethod ?? null;
+    const timer = window.setTimeout(() => {
+      setDebouncedQuote({
+        packageID: form.packageID,
+        pricingMethod: method,
+        vehicleValue: method === "Rate" ? validVal : null,
+      });
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [form.packageID, form.vehicleValue, selectedPackage]);
+
+  const shouldQuote =
+    createOpen &&
+    debouncedQuote.packageID > 0 &&
+    (debouncedQuote.pricingMethod !== "Rate" ||
+      (debouncedQuote.vehicleValue != null && debouncedQuote.vehicleValue > 0));
+
+  const { data: quote, isFetching: quoteLoading } = useInsuranceQuote(
+    debouncedQuote.packageID,
+    debouncedQuote.pricingMethod === "Rate"
+      ? debouncedQuote.vehicleValue
+      : undefined,
+    shouldQuote
+  );
+
+  // Xe của khách hàng đang chọn
   const { data: vehicleData } = useQuery({
     queryKey: ["customer-vehicles", formCustomer?.userID],
-    queryFn: () => workshopApi.listCustomerVehicles({ userId: String(formCustomer!.userID), pageSize: 100 }),
-    enabled: !!formCustomer?.userID,
+    queryFn: () =>
+      workshopApi.listCustomerVehicles({
+        userId: String(formCustomer!.userID),
+        pageSize: 100,
+      }),
+    enabled: Boolean(formCustomer?.userID),
   });
   const vehicleOptions = useMemo(
     () =>
       (vehicleData?.data ?? []).map((v) => ({
         value: String(v.customerVehicleID),
-        label: `${v.brandName ? v.brandName + " " : ""}${v.modelName} - ${v.licensePlate || v.vin}`,
+        label: `${v.brandName ? `${v.brandName} ` : ""}${v.modelName} - ${v.licensePlate || v.vin}`,
       })),
-    [vehicleData],
+    [vehicleData]
   );
 
-  // Với hidePlaceholder, <select> luôn hiển thị option đầu tiên dù form.customerVehicleID
-  // chưa khớp giá trị nào -> tự đồng bộ state với xe đầu tiên để nút Lưu không bị kẹt ở trạng thái disabled.
   useEffect(() => {
     if (vehicleOptions.length === 0) return;
-    if (vehicleOptions.some((o) => o.value === String(form.customerVehicleID))) return;
-    setForm((f) => ({ ...f, customerVehicleID: Number(vehicleOptions[0].value) }));
-  }, [vehicleOptions]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (vehicleOptions.some((o) => o.value === String(form.customerVehicleID)))
+      return;
+    setForm((f) => ({
+      ...f,
+      customerVehicleID: Number(vehicleOptions[0].value),
+    }));
+  }, [vehicleOptions, form.customerVehicleID]);
 
-  // Tên nhân viên bán đang chọn trong form tạo hợp đồng
-  const { data: selectedStaff } = useStaffDetail(form.soldByStaffID ?? null);
+  const openActionModal = (
+    action: PolicyStaffAction,
+    policy: InsurancePolicyViewModel
+  ) => {
+    if (action === "paymentLink") {
+      setPaymentLinkTarget(policy);
+      setPaymentUrlInput(policy.paymentUrl ?? "");
+      setPaymentUrlError(undefined);
+    } else if (action === "issue") {
+      setIssueTarget(policy);
+      setInsurerPolicyNumber(policy.insurerPolicyNumber ?? "");
+      setFinalPremiumInput(String(policy.premiumAmount ?? ""));
+      setIssueDocument(null);
+      setIssueErrors({});
+    } else if (action === "reject" || action === "cancel") {
+      setReasonAction({ mode: action, policy });
+      setReasonInput("");
+      setReasonError(undefined);
+    } else if (action === "commissionReceived") {
+      setCommissionTarget(policy);
+    }
+  };
 
   const columns = useMemo<ColumnDef<InsurancePolicyViewModel>[]>(
     () => [
-      { accessorKey: "policyNumber", header: "Số HĐ" },
-      { accessorKey: "ownerFullName", header: "Chủ xe", cell: ({ row }) => row.original.ownerFullName || row.original.userID },
-      { accessorKey: "vehicleInfo", header: "Xe", cell: ({ getValue }) => String(getValue() || "-") },
-      { accessorKey: "packageName", header: "Gói", cell: ({ getValue }) => String(getValue() || "-") },
-      { accessorKey: "premiumAmount", header: "Phí", cell: ({ getValue }) => formatCurrency(Number(getValue() || 0)) },
       {
-        accessorKey: "status",
+        accessorKey: "policyNumber",
+        header: "Mã yêu cầu",
+        cell: ({ row }) => (
+          <div>
+            <div className="font-medium">{row.original.policyNumber}</div>
+            <div className="text-xs text-slate-500">
+              {formatDateVi(row.original.startDate)} –{" "}
+              {formatDateVi(row.original.endDate)}
+            </div>
+          </div>
+        ),
+      },
+      {
+        accessorKey: "insurerPolicyNumber",
+        header: "Số HĐ hãng",
+        cell: ({ row }) => (
+          <div>
+            <div>{row.original.insurerPolicyNumber || "—"}</div>
+            {row.original.documentUrl && (
+              <a
+                href={row.original.documentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-blue-600 hover:underline"
+              >
+                Xem GCN
+              </a>
+            )}
+          </div>
+        ),
+      },
+      {
+        id: "customerVehicle",
+        header: "Khách / Xe",
+        cell: ({ row }) => (
+          <div>
+            <div className="font-medium">
+              {row.original.ownerFullName || row.original.userID}
+            </div>
+            <div className="text-xs text-slate-500">
+              {row.original.vehicleInfo || "—"}
+            </div>
+          </div>
+        ),
+      },
+      {
+        id: "package",
+        header: "Gói",
+        cell: ({ row }) => (
+          <div>
+            <div className="font-medium">{row.original.packageName || "—"}</div>
+            <div className="text-xs text-slate-500">
+              {[
+                row.original.companyName,
+                packageTypeLabel(row.original.packageType),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </div>
+          </div>
+        ),
+      },
+      {
+        accessorKey: "premiumAmount",
+        header: "Phí",
+        cell: ({ getValue }) => formatCurrency(Number(getValue() || 0)),
+      },
+      {
+        id: "effectiveStatus",
         header: "Trạng thái",
-        cell: ({ getValue }) => {
-          const val = String(getValue() || "");
-          if (val === "Active") return "Đang hiệu lực";
-          if (val === "Cancelled") return "Đã huỷ";
-          if (val === "Expired") return "Hết hạn";
-          return val;
+        cell: ({ row }) => {
+          const eff = row.original.effectiveStatus || row.original.status;
+          return (
+            <div className="space-y-1">
+              <span
+                className={`inline-block rounded-md px-2 py-0.5 text-xs font-medium ${statusBadgeClass(eff)}`}
+              >
+                {policyStatusLabel(eff)}
+              </span>
+              {row.original.paymentUrl && eff === "AwaitingPayment" && (
+                <div>
+                  <a
+                    href={row.original.paymentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-blue-600 hover:underline"
+                  >
+                    Link thanh toán
+                  </a>
+                </div>
+              )}
+              {(eff === "Cancelled" || eff === "Rejected") &&
+                row.original.cancelReason && (
+                  <div className="max-w-[200px] text-xs text-red-600">
+                    Lý do: {row.original.cancelReason}
+                  </div>
+                )}
+            </div>
+          );
         },
       },
-      { accessorKey: "daysToExpire", header: "Còn lại (ngày)" },
+      {
+        id: "commission",
+        header: "Hoa hồng",
+        cell: ({ row }) => {
+          const { commissionAmount, commissionStatus } = row.original;
+          if (
+            commissionAmount == null &&
+            (!commissionStatus || commissionStatus === "None")
+          ) {
+            return "—";
+          }
+          return (
+            <div className="text-xs space-y-0.5">
+              {commissionAmount != null && (
+                <div className="font-medium">
+                  {formatCurrency(commissionAmount)}
+                </div>
+              )}
+              {commissionStatus === "Pending" && (
+                <span className="inline-block rounded bg-amber-100 px-1.5 py-0.5 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                  Chờ nhận
+                </span>
+              )}
+              {commissionStatus === "Received" && (
+                <span className="inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+                  Đã nhận
+                </span>
+              )}
+            </div>
+          );
+        },
+      },
       {
         id: "actions",
         header: "Hành động",
         enableSorting: false,
         cell: ({ row }) => {
-          if (row.original.status === "Cancelled") return null;
+          const p = row.original;
+          const eff = p.effectiveStatus || p.status;
+          const actions = policyStaffActions(eff, p.commissionStatus);
+          if (actions.length === 0) return null;
           return (
-            <div className="flex justify-end">
-              <button
-                className="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-600 disabled:opacity-40"
-                disabled={row.original.status === "Expired"}
-                onClick={() => setConfirmCancel(row.original)}
-                title="Huỷ hợp đồng: chuyển trạng thái sang Cancelled, không thể hoàn tác"
-              >
-                Huỷ HĐ
-              </button>
+            <div className="flex flex-wrap justify-end gap-1.5">
+              {actions.map((act) => {
+                if (act === "paymentLink") {
+                  return (
+                    <button
+                      key={act}
+                      type="button"
+                      className="rounded-lg border border-blue-300 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50 dark:border-blue-700 dark:text-blue-300"
+                      onClick={() => openActionModal(act, p)}
+                    >
+                      Gửi link thanh toán
+                    </button>
+                  );
+                }
+                if (act === "issue") {
+                  return (
+                    <button
+                      key={act}
+                      type="button"
+                      className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700"
+                      onClick={() => openActionModal(act, p)}
+                    >
+                      Phát hành
+                    </button>
+                  );
+                }
+                if (act === "reject") {
+                  return (
+                    <button
+                      key={act}
+                      type="button"
+                      className="rounded-lg border border-amber-300 px-2.5 py-1 text-xs font-medium text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300"
+                      onClick={() => openActionModal(act, p)}
+                    >
+                      Hãng từ chối
+                    </button>
+                  );
+                }
+                if (act === "cancel") {
+                  return (
+                    <button
+                      key={act}
+                      type="button"
+                      className="rounded-lg border border-red-300 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-700 dark:text-red-400"
+                      onClick={() => openActionModal(act, p)}
+                    >
+                      Huỷ
+                    </button>
+                  );
+                }
+                if (act === "commissionReceived") {
+                  return (
+                    <button
+                      key={act}
+                      type="button"
+                      className="rounded-lg border border-emerald-300 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-300"
+                      onClick={() => openActionModal(act, p)}
+                    >
+                      Đã nhận hoa hồng
+                    </button>
+                  );
+                }
+                return null;
+              })}
             </div>
           );
         },
@@ -196,34 +517,16 @@ export default function AdminInsurancePoliciesPage() {
   );
 
   const openCreate = () => {
-    const firstPkg = packages[0];
+    const firstPkg = activePackages[0];
     setFormCustomer(null);
     setForm({
-      ...emptyForm,
+      userID: "",
+      customerVehicleID: 0,
       packageID: firstPkg?.packageID ?? 0,
-      premiumAmount: firstPkg?.basePremium ?? 0,
-      endDate: firstPkg ? addMonths(emptyForm.startDate, firstPkg.duration_months) : emptyForm.endDate,
+      startDate: todayStr,
+      vehicleValue: "",
     });
-    setOpen(true);
-  };
-
-  const handlePackageChange = (packageID: number) => {
-    const pkg = packages.find((p) => p.packageID === packageID);
-    setForm((f) => ({
-      ...f,
-      packageID,
-      premiumAmount: pkg ? pkg.basePremium : f.premiumAmount,
-      endDate: pkg ? addMonths(f.startDate, pkg.duration_months) : f.endDate,
-    }));
-  };
-
-  const handleStartDateChange = (value: string) => {
-    const pkg = packages.find((p) => p.packageID === form.packageID);
-    setForm((f) => ({
-      ...f,
-      startDate: value,
-      endDate: pkg ? addMonths(value, pkg.duration_months) : f.endDate,
-    }));
+    setCreateOpen(true);
   };
 
   const handleSelectCustomer = (user: UserProfile) => {
@@ -232,41 +535,147 @@ export default function AdminInsurancePoliciesPage() {
     setCustomerPickerOpen(false);
   };
 
-  const save = async () => {
+  const isRatePackage = selectedPackage?.pricingMethod === "Rate";
+  const parsedVehicleValue = form.vehicleValue.trim()
+    ? Number(form.vehicleValue)
+    : null;
+  const canSaveCreate =
+    Boolean(form.userID) &&
+    form.customerVehicleID > 0 &&
+    form.packageID > 0 &&
+    Boolean(form.startDate) &&
+    (!isRatePackage ||
+      (parsedVehicleValue != null &&
+        Number.isFinite(parsedVehicleValue) &&
+        parsedVehicleValue > 0));
+
+  const saveCreate = async () => {
+    if (!canSaveCreate) return;
     try {
       await createPolicy.mutateAsync({
-        ...form,
-        startDate: new Date(form.startDate).toISOString(),
-        endDate: new Date(form.endDate).toISOString(),
+        customerVehicleID: form.customerVehicleID,
+        packageID: form.packageID,
+        userID: form.userID,
+        startDate: form.startDate,
+        ...(isRatePackage && parsedVehicleValue != null
+          ? { vehicleValue: parsedVehicleValue }
+          : {}),
       });
-      notify.success("Tạo hợp đồng bảo hiểm thành công");
-      setOpen(false);
+      notify.success("Tạo yêu cầu mua bảo hiểm hộ khách thành công.");
+      setCreateOpen(false);
     } catch {
       // interceptor đã hiện toast lỗi
     }
   };
 
-  const doCancel = async (policy: InsurancePolicyViewModel) => {
+  const submitPaymentLink = async () => {
+    if (!paymentLinkTarget) return;
+    const errs = validatePaymentLink(paymentUrlInput);
+    if (errs.paymentUrl) {
+      setPaymentUrlError(errs.paymentUrl);
+      return;
+    }
+    setPaymentUrlError(undefined);
     try {
-      await cancelPolicy.mutateAsync(policy.policyID);
-      notify.success("Đã huỷ hợp đồng");
-      setConfirmCancel(null);
+      await sendPaymentLink.mutateAsync({
+        id: paymentLinkTarget.policyID,
+        body: { paymentUrl: paymentUrlInput.trim() },
+      });
+      notify.success("Đã gửi link thanh toán của hãng cho khách.");
+      setPaymentLinkTarget(null);
     } catch {
       // interceptor đã hiện toast lỗi
     }
   };
 
-  const selectedPackage = packages.find((p) => p.packageID === form.packageID);
+  const submitIssue = async () => {
+    if (!issueTarget) return;
+    const parsedFinal =
+      finalPremiumInput.trim() === "" ? null : Number(finalPremiumInput);
+    const errs = validateIssueForm({
+      insurerPolicyNumber,
+      finalPremium: parsedFinal,
+    });
+    if (Object.keys(errs).length > 0) {
+      setIssueErrors(errs);
+      return;
+    }
+    setIssueErrors({});
+    try {
+      await issuePolicy.mutateAsync({
+        id: issueTarget.policyID,
+        body: {
+          insurerPolicyNumber: insurerPolicyNumber.trim(),
+          document: issueDocument,
+          finalPremium: parsedFinal,
+        },
+      });
+      notify.success("Đã phát hành hợp đồng thành công.");
+      setIssueTarget(null);
+    } catch {
+      // interceptor đã hiện toast lỗi
+    }
+  };
+
+  const submitReasonAction = async () => {
+    if (!reasonAction) return;
+    const errs = validateReason(reasonInput);
+    if (errs.reason) {
+      setReasonError(errs.reason);
+      return;
+    }
+    setReasonError(undefined);
+    try {
+      if (reasonAction.mode === "reject") {
+        await rejectPolicy.mutateAsync({
+          id: reasonAction.policy.policyID,
+          body: { reason: reasonInput.trim() },
+        });
+        notify.success("Đã ghi nhận hãng từ chối yêu cầu.");
+      } else {
+        await cancelPolicy.mutateAsync({
+          id: reasonAction.policy.policyID,
+          body: { reason: reasonInput.trim() },
+        });
+        notify.success("Đã huỷ hợp đồng bảo hiểm.");
+      }
+      setReasonAction(null);
+    } catch {
+      // interceptor đã hiện toast lỗi
+    }
+  };
+
+  const confirmCommissionReceived = async () => {
+    if (!commissionTarget) return;
+    try {
+      await markCommissionReceived.mutateAsync(commissionTarget.policyID);
+      notify.success("Đã xác nhận nhận hoa hồng từ hãng.");
+      setCommissionTarget(null);
+    } catch {
+      // interceptor đã hiện toast lỗi
+    }
+  };
 
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-slate-300 bg-white p-4 dark:border-slate-600 dark:bg-slate-900">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Hợp đồng bảo hiểm</h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Theo dõi hợp đồng, thanh toán và thời hạn</p>
+            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
+              Hợp đồng bảo hiểm
+            </h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              Theo dõi yêu cầu mua, gửi link thanh toán của hãng, phát hành hợp
+              đồng và hoa hồng
+            </p>
           </div>
-          <button className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white" onClick={openCreate}>Tạo hợp đồng</button>
+          <button
+            type="button"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white"
+            onClick={openCreate}
+          >
+            Tạo yêu cầu hộ khách
+          </button>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <CustomerPickerField
@@ -274,52 +683,101 @@ export default function AdminInsurancePoliciesPage() {
             user={filterCustomer}
             placeholder="Tìm theo email / username / SĐT..."
             onPick={() => setFilterPickerOpen(true)}
-            onClear={() => { setFilterCustomer(null); setPage(1); }}
+            onClear={() => {
+              setFilterCustomer(null);
+              setPage(1);
+            }}
           />
           <SelectField
             label="Trạng thái"
             value={status}
             placeholder="Tất cả"
             options={[
+              { label: "Chờ xử lý", value: "Requested" },
+              { label: "Chờ thanh toán cho hãng", value: "AwaitingPayment" },
               { label: "Đang hiệu lực", value: "Active" },
-              { label: "Đã huỷ", value: "Cancelled" },
               { label: "Hết hạn", value: "Expired" },
+              { label: "Đã huỷ", value: "Cancelled" },
+              { label: "Hãng từ chối", value: "Rejected" },
             ]}
-            onChange={(event) => { setStatus(event.target.value); setPage(1); }}
+            onChange={(event) => {
+              setStatus(event.target.value);
+              setPage(1);
+            }}
           />
         </div>
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">Không lấy được danh sách hợp đồng bảo hiểm. Vui lòng thử lại.</div>
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+          Không lấy được danh sách hợp đồng bảo hiểm. Vui lòng thử lại.
+        </div>
       ) : policies.length === 0 && !isLoading ? (
         <div className="rounded-xl border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900">
-          <EmptyState title="Không có hợp đồng" description="Chưa có hợp đồng bảo hiểm phù hợp với bộ lọc hiện tại." />
+          <EmptyState
+            title="Không có hợp đồng"
+            description="Chưa có hợp đồng bảo hiểm phù hợp với bộ lọc hiện tại."
+          />
         </div>
       ) : (
-        <DataTable data={policies} columns={columns} loading={isLoading} getRowId={(row) => String(row.policyID)} />
+        <DataTable
+          data={policies}
+          columns={columns}
+          loading={isLoading}
+          getRowId={(row) => String(row.policyID)}
+        />
       )}
 
       <div className="flex items-center justify-between rounded-xl border border-slate-300 bg-white p-3 text-sm dark:border-slate-600 dark:bg-slate-900">
-        <span>Trang {data?.page ?? page} — {data?.totalCount ?? 0} kết quả</span>
+        <span>
+          Trang {data?.page ?? page} — {data?.totalCount ?? 0} kết quả
+        </span>
         <div className="flex gap-2">
-          <button className="rounded-lg border px-3 py-1.5 disabled:opacity-50" disabled={page <= 1} onClick={() => setPage(page - 1)}>Trước</button>
-          <button className="rounded-lg border px-3 py-1.5 disabled:opacity-50" disabled={(data?.data.length ?? 0) < 20} onClick={() => setPage(page + 1)}>Sau</button>
+          <button
+            type="button"
+            className="rounded-lg border px-3 py-1.5 disabled:opacity-50"
+            disabled={page <= 1}
+            onClick={() => setPage(page - 1)}
+          >
+            Trước
+          </button>
+          <button
+            type="button"
+            className="rounded-lg border px-3 py-1.5 disabled:opacity-50"
+            disabled={(data?.data.length ?? 0) < 20}
+            onClick={() => setPage(page + 1)}
+          >
+            Sau
+          </button>
         </div>
       </div>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Tạo hợp đồng bảo hiểm" size="xl" footer={
-        <div className="flex justify-end gap-2">
-          <button className="rounded-lg border px-4 py-2 text-sm" onClick={() => setOpen(false)}>Huỷ</button>
-          <button
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50"
-            onClick={save}
-            disabled={createPolicy.isPending || !form.userID || !form.customerVehicleID || !form.packageID}
-          >
-            Lưu
-          </button>
-        </div>
-      }>
+      {/* Modal tạo hộ khách */}
+      <Modal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="Tạo yêu cầu mua bảo hiểm hộ khách"
+        size="lg"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              className="rounded-lg border px-4 py-2 text-sm"
+              onClick={() => setCreateOpen(false)}
+            >
+              Huỷ
+            </button>
+            <button
+              type="button"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              onClick={() => void saveCreate()}
+              disabled={createPolicy.isPending || !canSaveCreate}
+            >
+              {createPolicy.isPending ? "Đang tạo..." : "Tạo yêu cầu"}
+            </button>
+          </div>
+        }
+      >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
             <CustomerPickerField
@@ -334,10 +792,19 @@ export default function AdminInsurancePoliciesPage() {
             label="Xe của khách hàng"
             hidePlaceholder={vehicleOptions.length > 0}
             disabled={!formCustomer || vehicleOptions.length === 0}
-            value={form.customerVehicleID ? String(form.customerVehicleID) : ""}
-            placeholder={!formCustomer ? "Chọn khách hàng trước" : "Khách hàng chưa có xe"}
+            value={
+              form.customerVehicleID ? String(form.customerVehicleID) : ""
+            }
+            placeholder={
+              !formCustomer ? "Chọn khách hàng trước" : "Khách hàng chưa có xe"
+            }
             options={vehicleOptions}
-            onChange={(event) => setForm({ ...form, customerVehicleID: Number(event.target.value) })}
+            onChange={(event) =>
+              setForm({
+                ...form,
+                customerVehicleID: Number(event.target.value),
+              })
+            }
           />
 
           <SelectField
@@ -345,67 +812,295 @@ export default function AdminInsurancePoliciesPage() {
             value={String(form.packageID || "")}
             placeholder="Chọn gói"
             options={packageOptions}
-            onChange={(event) => handlePackageChange(Number(event.target.value))}
+            onChange={(event) =>
+              setForm({
+                ...form,
+                packageID: Number(event.target.value),
+                vehicleValue: "",
+              })
+            }
           />
 
-          <Input label="Ngày bắt đầu" type="date" value={form.startDate.slice(0, 10)} onChange={(event) => handleStartDateChange(event.target.value)} />
+          <Input
+            label="Ngày bắt đầu"
+            type="date"
+            value={form.startDate}
+            onChange={(event) =>
+              setForm({ ...form, startDate: event.target.value })
+            }
+          />
 
-          <div className="flex flex-col gap-1">
+          {isRatePackage && (
             <Input
-              label="Ngày kết thúc"
-              type="date"
-              value={form.endDate.slice(0, 10)}
-              disabled
-              readOnly
-            />
-            <span className="text-xs text-slate-400">
-              {selectedPackage ? `Tự động tính theo thời hạn gói (${selectedPackage.duration_months} tháng)` : "Chọn gói bảo hiểm để tính ngày kết thúc"}
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <Input
-              label="Phí bảo hiểm (VNĐ)"
+              label="Giá trị xe (VNĐ)"
               type="number"
-              value={form.premiumAmount}
-              onChange={(event) => setForm({ ...form, premiumAmount: Number(event.target.value) })}
+              min={1}
+              placeholder="Ví dụ: 800000000"
+              value={form.vehicleValue}
+              onChange={(event) =>
+                setForm({ ...form, vehicleValue: event.target.value })
+              }
             />
-            <span className="text-xs text-slate-400">Số tiền khách hàng phải đóng cho gói bảo hiểm này (mặc định lấy theo phí gốc của gói, có thể điều chỉnh)</span>
-          </div>
+          )}
 
-          <div className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-slate-700 dark:text-slate-200">Nhân viên bán (tuỳ chọn)</span>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600">
-              <span className="truncate text-slate-700 dark:text-slate-200">
-                {form.soldByStaffID ? (selectedStaff?.fullName ?? `#${form.soldByStaffID}`) : "Chưa chọn"}
-              </span>
-              <div className="flex shrink-0 gap-1">
-                <button
-                  type="button"
-                  onClick={() => setStaffPickerOpen(true)}
-                  className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300"
-                >
-                  Chọn
-                </button>
-                {form.soldByStaffID ? (
-                  <button
-                    type="button"
-                    onClick={() => setForm({ ...form, soldByStaffID: null })}
-                    className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300"
-                  >
-                    Bỏ chọn
-                  </button>
-                ) : null}
-              </div>
+          {selectedPackage && (
+            <div className="md:col-span-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm dark:border-blue-800 dark:bg-blue-950/40">
+              {quoteLoading ? (
+                <span className="text-blue-700 dark:text-blue-300">
+                  Đang tính báo giá...
+                </span>
+              ) : quote ? (
+                <div className="space-y-0.5 text-blue-900 dark:text-blue-100">
+                  <div className="font-semibold">
+                    Báo giá dự kiến: {formatCurrency(quote.premium)} /{" "}
+                    {quote.duration_months} tháng
+                  </div>
+                  <div className="text-xs text-blue-700 dark:text-blue-300">
+                    Số tiền bảo hiểm: {formatCurrency(quote.coverageAmount)} ·
+                    Ngày kết thúc và phí do hệ thống tính tự động.
+                  </div>
+                </div>
+              ) : isRatePackage ? (
+                <span className="text-blue-700 dark:text-blue-300">
+                  Nhập giá trị xe để xem báo giá dự kiến.
+                </span>
+              ) : null}
             </div>
-          </div>
+          )}
+        </div>
+      </Modal>
 
-          <label className="flex flex-col gap-1 md:col-span-2">
-            <span className="text-sm font-medium text-slate-700 dark:text-slate-200">Tài liệu đính kèm (tuỳ chọn)</span>
-            <input type="file" className="text-sm" onChange={(event) => setForm({ ...form, document: event.target.files?.[0] ?? null })} />
-            <span className="text-xs text-slate-400">Bản scan/PDF hợp đồng giấy hoặc giấy chứng nhận bảo hiểm do công ty bảo hiểm cung cấp (nếu có)</span>
+      {/* Modal gửi link thanh toán */}
+      <Modal
+        open={Boolean(paymentLinkTarget)}
+        onClose={() => setPaymentLinkTarget(null)}
+        title="Gửi link thanh toán của hãng"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              className="rounded-lg border px-4 py-2 text-sm"
+              onClick={() => setPaymentLinkTarget(null)}
+              disabled={sendPaymentLink.isPending}
+            >
+              Huỷ
+            </button>
+            <button
+              type="button"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              onClick={() => void submitPaymentLink()}
+              disabled={sendPaymentLink.isPending}
+            >
+              {sendPaymentLink.isPending ? "Đang gửi..." : "Gửi link"}
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            Yêu cầu:{" "}
+            <strong className="text-slate-900 dark:text-slate-100">
+              {paymentLinkTarget?.policyNumber}
+            </strong>
+            . Khách sẽ thanh toán trực tiếp cho hãng qua đường dẫn này.
+          </p>
+          <Input
+            label="Link thanh toán (URL)"
+            type="url"
+            placeholder="https://..."
+            value={paymentUrlInput}
+            error={paymentUrlError}
+            onChange={(e) => {
+              setPaymentUrlInput(e.target.value);
+              setPaymentUrlError(undefined);
+            }}
+          />
+        </div>
+      </Modal>
+
+      {/* Modal phát hành hợp đồng */}
+      <Modal
+        open={Boolean(issueTarget)}
+        onClose={() => setIssueTarget(null)}
+        title="Phát hành hợp đồng bảo hiểm"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              className="rounded-lg border px-4 py-2 text-sm"
+              onClick={() => setIssueTarget(null)}
+              disabled={issuePolicy.isPending}
+            >
+              Huỷ
+            </button>
+            <button
+              type="button"
+              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              onClick={() => void submitIssue()}
+              disabled={issuePolicy.isPending}
+            >
+              {issuePolicy.isPending ? "Đang phát hành..." : "Phát hành"}
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            Yêu cầu:{" "}
+            <strong className="text-slate-900 dark:text-slate-100">
+              {issueTarget?.policyNumber}
+            </strong>{" "}
+            — Phí báo giá:{" "}
+            <strong>
+              {formatCurrency(Number(issueTarget?.premiumAmount ?? 0))}
+            </strong>
+          </p>
+          <Input
+            label="Số hợp đồng do hãng cấp"
+            required
+            placeholder="Nhập số hợp đồng / GCN của hãng"
+            value={insurerPolicyNumber}
+            error={issueErrors.insurerPolicyNumber}
+            onChange={(e) => {
+              setInsurerPolicyNumber(e.target.value);
+              setIssueErrors((prev) => ({
+                ...prev,
+                insurerPolicyNumber: undefined,
+              }));
+            }}
+          />
+          <Input
+            label="Phí thực tế theo hoá đơn hãng (VNĐ)"
+            type="number"
+            min={1}
+            value={finalPremiumInput}
+            error={issueErrors.finalPremium}
+            onChange={(e) => {
+              setFinalPremiumInput(e.target.value);
+              setIssueErrors((prev) => ({ ...prev, finalPremium: undefined }));
+            }}
+          />
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+              Tệp giấy chứng nhận bảo hiểm (tuỳ chọn)
+            </span>
+            <input
+              type="file"
+              className="text-sm"
+              onChange={(e) => setIssueDocument(e.target.files?.[0] ?? null)}
+            />
           </label>
         </div>
+      </Modal>
+
+      {/* Modal từ chối / huỷ kèm lý do */}
+      <Modal
+        open={Boolean(reasonAction)}
+        onClose={() => setReasonAction(null)}
+        title={
+          reasonAction?.mode === "reject"
+            ? "Ghi nhận hãng từ chối"
+            : "Huỷ yêu cầu / hợp đồng bảo hiểm"
+        }
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              className="rounded-lg border px-4 py-2 text-sm"
+              onClick={() => setReasonAction(null)}
+              disabled={rejectPolicy.isPending || cancelPolicy.isPending}
+            >
+              Đóng
+            </button>
+            <button
+              type="button"
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              onClick={() => void submitReasonAction()}
+              disabled={rejectPolicy.isPending || cancelPolicy.isPending}
+            >
+              {rejectPolicy.isPending || cancelPolicy.isPending
+                ? "Đang xử lý..."
+                : reasonAction?.mode === "reject"
+                  ? "Xác nhận từ chối"
+                  : "Xác nhận huỷ"}
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            Mã yêu cầu:{" "}
+            <strong className="text-slate-900 dark:text-slate-100">
+              {reasonAction?.policy.policyNumber}
+            </strong>
+          </p>
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor="policy-reason-textarea"
+              className="text-sm font-medium text-slate-700 dark:text-slate-200"
+            >
+              Lý do <span className="text-red-500">*</span>
+            </label>
+            <textarea
+              id="policy-reason-textarea"
+              rows={3}
+              value={reasonInput}
+              onChange={(e) => {
+                setReasonInput(e.target.value);
+                setReasonError(undefined);
+              }}
+              placeholder="Nhập lý do chi tiết..."
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+            />
+            {reasonError && (
+              <span className="text-xs text-red-600">{reasonError}</span>
+            )}
+          </div>
+        </div>
+      </Modal>
+
+      {/* Modal xác nhận đã nhận hoa hồng */}
+      <Modal
+        open={Boolean(commissionTarget)}
+        onClose={() => setCommissionTarget(null)}
+        title="Xác nhận đã nhận hoa hồng"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              className="rounded-lg border px-4 py-2 text-sm"
+              onClick={() => setCommissionTarget(null)}
+              disabled={markCommissionReceived.isPending}
+            >
+              Huỷ
+            </button>
+            <button
+              type="button"
+              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              onClick={() => void confirmCommissionReceived()}
+              disabled={markCommissionReceived.isPending}
+            >
+              {markCommissionReceived.isPending
+                ? "Đang lưu..."
+                : "Xác nhận đã nhận"}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-sm text-slate-600 dark:text-slate-300">
+          Xác nhận đã nhận hoa hồng{" "}
+          <strong className="text-slate-900 dark:text-slate-100">
+            {commissionTarget?.commissionAmount != null
+              ? formatCurrency(commissionTarget.commissionAmount)
+              : ""}
+          </strong>{" "}
+          từ hãng cho hợp đồng{" "}
+          <strong className="text-slate-900 dark:text-slate-100">
+            {commissionTarget?.insurerPolicyNumber ||
+              commissionTarget?.policyNumber}
+          </strong>
+          ?
+        </p>
       </Modal>
 
       <CustomerPickerModal
@@ -416,53 +1111,13 @@ export default function AdminInsurancePoliciesPage() {
 
       <CustomerPickerModal
         open={filterPickerOpen}
-        onSelect={(user) => { setFilterCustomer(user); setPage(1); setFilterPickerOpen(false); }}
+        onSelect={(user) => {
+          setFilterCustomer(user);
+          setPage(1);
+          setFilterPickerOpen(false);
+        }}
         onClose={() => setFilterPickerOpen(false)}
       />
-
-      <StaffPickerModal
-        open={staffPickerOpen}
-        selected={form.soldByStaffID ? [form.soldByStaffID] : []}
-        onConfirm={(ids) => { setForm({ ...form, soldByStaffID: ids[0] ?? null }); setStaffPickerOpen(false); }}
-        onClose={() => setStaffPickerOpen(false)}
-      />
-
-      {/* Confirm huỷ hợp đồng */}
-      {confirmCancel && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white shadow-xl dark:bg-slate-900">
-            <div className="px-6 py-5">
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Xác nhận huỷ hợp đồng</h2>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                Bạn có chắc muốn huỷ hợp đồng{" "}
-                <span className="font-semibold text-slate-900 dark:text-slate-100">
-                  {confirmCancel.policyNumber}
-                </span>{" "}
-                của khách hàng{" "}
-                <span className="font-semibold text-slate-900 dark:text-slate-100">
-                  {confirmCancel.ownerFullName || confirmCancel.userID}
-                </span>? Hành động này không thể hoàn tác.
-              </p>
-            </div>
-            <div className="flex items-center justify-end gap-2 border-t border-slate-200 px-6 py-3 dark:border-slate-700">
-              <button
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                onClick={() => setConfirmCancel(null)}
-                disabled={cancelPolicy.isPending}
-              >
-                Đóng
-              </button>
-              <button
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
-                disabled={cancelPolicy.isPending}
-                onClick={() => doCancel(confirmCancel)}
-              >
-                {cancelPolicy.isPending ? "Đang huỷ..." : "Huỷ hợp đồng"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

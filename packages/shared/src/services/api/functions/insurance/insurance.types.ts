@@ -2,12 +2,17 @@ import type { PagedResult } from "../hr/hr.types";
 
 export type { PagedResult } from "../hr/hr.types";
 
+export type InsurancePricingMethod = "Fixed" | "Rate";
+
 export interface InsuranceCompanyRequest {
   companyCode: string;
   companyName: string;
   hotline?: string | null;
   email?: string | null;
   address?: string | null;
+  website?: string | null;
+  claimHotline?: string | null;
+  claimUrl?: string | null;
   logo?: File | null;
   isActive: boolean;
 }
@@ -20,6 +25,9 @@ export interface InsuranceCompanyViewModel {
   email?: string | null;
   address?: string | null;
   logoPath?: string | null;
+  website?: string | null;
+  claimHotline?: string | null;
+  claimUrl?: string | null;
   isActive: boolean;
 }
 
@@ -32,6 +40,11 @@ export interface InsurancePackageRequest {
   coverageAmount: number;
   basePremium: number;
   duration_months: number;
+  pricingMethod: InsurancePricingMethod | string;
+  premiumRatePct?: number | null;
+  minPremium?: number | null;
+  commissionRatePct: number;
+  isCompulsory: boolean;
   isActive: boolean;
 }
 
@@ -46,17 +59,43 @@ export interface InsurancePackageViewModel {
   coverageAmount: number;
   basePremium: number;
   duration_months: number;
+  pricingMethod: InsurancePricingMethod | string;
+  premiumRatePct?: number | null;
+  minPremium?: number | null;
+  isCompulsory: boolean;
+  commissionRatePct?: number | null;
   isActive: boolean;
+}
+
+export interface InsuranceQuoteRequest {
+  packageID: number;
+  vehicleValue?: number | null;
+}
+
+export interface InsuranceQuoteViewModel {
+  packageID: number;
+  packageName: string;
+  pricingMethod: InsurancePricingMethod | string;
+  vehicleValue?: number | null;
+  premium: number;
+  coverageAmount: number;
+  duration_months: number;
 }
 
 export interface InsurancePolicyViewModel {
   policyID: number;
   policyNumber: string;
+  insurerPolicyNumber?: string | null;
   customerVehicleID: number;
   vehicleInfo?: string | null;
+  vehicleValue?: number | null;
   packageID: number;
   packageName?: string | null;
+  packageType?: string | null;
+  isCompulsory?: boolean;
   companyName?: string | null;
+  companyClaimHotline?: string | null;
+  companyClaimUrl?: string | null;
   userID: string;
   ownerFullName?: string | null;
   startDate: string;
@@ -64,9 +103,18 @@ export interface InsurancePolicyViewModel {
   premiumAmount: number;
   paymentStatus: string;
   status: string;
+  effectiveStatus: string;
+  paymentUrl?: string | null;
+  paidConfirmedAt?: string | null;
+  issuedAt?: string | null;
+  issuedByStaffName?: string | null;
+  cancelReason?: string | null;
   documentPath?: string | null;
+  documentUrl?: string | null;
   soldByStaffID?: number | null;
   soldByStaffName?: string | null;
+  commissionAmount?: number | null;
+  commissionStatus?: string | null;
   createdDate: string;
   daysToExpire: number;
 }
@@ -74,42 +122,84 @@ export interface InsurancePolicyViewModel {
 export interface InsurancePolicyRequest {
   customerVehicleID: number;
   packageID: number;
-  userID: string;
   startDate: string;
-  endDate: string;
+  vehicleValue?: number | null;
+  userID?: string | null;
+}
+
+export interface InsurancePolicyCreateResult {
+  policyID: number;
+  policyNumber: string;
   premiumAmount: number;
-  soldByStaffID?: number | null;
+  status: string;
+}
+
+export interface InsurancePaymentLinkRequest {
+  paymentUrl: string;
+}
+
+export interface InsuranceIssueRequest {
+  insurerPolicyNumber: string;
   document?: File | null;
+  finalPremium?: number | null;
+}
+
+export interface InsuranceReasonRequest {
+  reason: string;
 }
 
 export type PolicyListResult = PagedResult<InsurancePolicyViewModel>;
 
 // ── Insurance Claims ──────────────────────────────────────────────────────────
 
+export type InsuranceClaimOutcome =
+  | "Approved"
+  | "PartiallyApproved"
+  | "Rejected";
+
 export interface InsuranceClaimRequest {
-  policyId: number;
+  policyID: number;
   incidentDate: string;
-  incidentDescription: string;
-  damageAmount: number;
-  documents?: File[];
+  description: string;
+  claimAmount: number;
+  workOrderID?: number | null;
 }
 
-export interface InsuranceClaimViewModel {
-  claimId: number;
-  policyId: number;
-  policyNumber?: string | null;
-  incidentDate: string;
-  incidentDescription: string;
-  damageAmount: number;
-  status: "Pending" | "Processing" | "Approved" | "Rejected";
+export interface InsuranceClaimForwardRequest {
+  insurerClaimNumber: string;
   notes?: string | null;
-  createdDate: string;
-  updatedDate?: string | null;
 }
 
 export interface InsuranceClaimStatusRequest {
-  status: "Approved" | "Rejected" | "Processing";
-  notes?: string;
+  status: "InsurerProcessing" | "Closed";
+  insurerOutcome?: InsuranceClaimOutcome | null;
+  insurerSettledAmount?: number | null;
+  notes?: string | null;
+}
+
+export interface InsuranceClaimViewModel {
+  claimID: number;
+  claimNumber: string;
+  policyID: number;
+  policyNumber?: string | null;
+  insurerPolicyNumber?: string | null;
+  companyName?: string | null;
+  companyClaimHotline?: string | null;
+  companyClaimUrl?: string | null;
+  workOrderID?: number | null;
+  workOrderNumber?: string | null;
+  incidentDate: string;
+  reportedDate: string;
+  description: string;
+  claimAmount: number;
+  status: string;
+  insurerClaimNumber?: string | null;
+  forwardedAt?: string | null;
+  insurerOutcome?: string | null;
+  insurerSettledAmount?: number | null;
+  closedAt?: string | null;
+  notes?: string | null;
+  createdDate: string;
 }
 
 export type ClaimListResult = PagedResult<InsuranceClaimViewModel>;

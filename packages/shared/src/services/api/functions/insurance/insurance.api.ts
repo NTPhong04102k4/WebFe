@@ -1,25 +1,36 @@
+import type { AxiosRequestConfig } from "axios";
+
 import apiClient from "@soldcars/shared/services/api/axiosInstance";
 import { API } from "../../endpoints";
 import type { ApiRequestOptions } from "../../requestOptions";
 import { withSignal } from "../../requestOptions";
 
 import type {
+  ClaimListResult,
+  InsuranceClaimForwardRequest,
+  InsuranceClaimRequest,
+  InsuranceClaimStatusRequest,
+  InsuranceClaimViewModel,
   InsuranceCompanyRequest,
   InsuranceCompanyViewModel,
+  InsuranceIssueRequest,
   InsurancePackageRequest,
   InsurancePackageViewModel,
+  InsurancePaymentLinkRequest,
+  InsurancePolicyCreateResult,
   InsurancePolicyRequest,
   InsurancePolicyViewModel,
+  InsuranceQuoteRequest,
+  InsuranceQuoteViewModel,
+  InsuranceReasonRequest,
   PolicyListResult,
-  InsuranceClaimRequest,
-  InsuranceClaimViewModel,
-  InsuranceClaimStatusRequest,
-  ClaimListResult,
 } from "./insurance.types";
 import type { OperationResult } from "@soldcars/shared/services/types/common.types";
 
 function unwrapOperation<T>(payload: OperationResult<T>): T;
-function unwrapOperation<T, U = T>(payload: T | OperationResult<U>): Exclude<T, OperationResult<unknown>> | U;
+function unwrapOperation<T, U = T>(
+  payload: T | OperationResult<U>
+): Exclude<T, OperationResult<unknown>> | U;
 function unwrapOperation<T, U = T>(payload: T | OperationResult<U>): T | U {
   if (payload && typeof payload === "object" && "data" in payload) {
     return (payload as OperationResult<U>).data as U;
@@ -34,24 +45,22 @@ function companyFormData(body: InsuranceCompanyRequest): FormData {
   fd.append("hotline", body.hotline ?? "");
   fd.append("email", body.email ?? "");
   fd.append("address", body.address ?? "");
+  fd.append("website", body.website ?? "");
+  fd.append("claimHotline", body.claimHotline ?? "");
+  fd.append("claimUrl", body.claimUrl ?? "");
   fd.append("isActive", String(body.isActive));
   if (body.logo) fd.append("logo", body.logo);
   return fd;
 }
 
-function policyFormData(fields: InsurancePolicyRequest): FormData {
+function issueFormData(body: InsuranceIssueRequest): FormData {
   const fd = new FormData();
-  fd.append("customerVehicleID", String(fields.customerVehicleID));
-  fd.append("packageID", String(fields.packageID));
-  fd.append("userID", String(fields.userID));
-  fd.append("startDate", fields.startDate);
-  fd.append("endDate", fields.endDate);
-  fd.append("premiumAmount", String(fields.premiumAmount));
-  if (fields.soldByStaffID != null) {
-    fd.append("soldByStaffID", String(fields.soldByStaffID));
+  fd.append("InsurerPolicyNumber", body.insurerPolicyNumber);
+  if (body.document) {
+    fd.append("Document", body.document);
   }
-  if (fields.document) {
-    fd.append("document", fields.document);
+  if (body.finalPremium != null) {
+    fd.append("FinalPremium", String(body.finalPremium));
   }
   return fd;
 }
@@ -73,12 +82,13 @@ export const insuranceApi = {
     return res.data;
   },
 
-  createCompany: async (body: InsuranceCompanyRequest, options?: ApiRequestOptions) => {
-    const res = await apiClient.post<InsuranceCompanyViewModel | OperationResult<number>>(
-      API.insurance.companies,
-      companyFormData(body),
-      withSignal({}, options)
-    );
+  createCompany: async (
+    body: InsuranceCompanyRequest,
+    options?: ApiRequestOptions
+  ) => {
+    const res = await apiClient.post<
+      InsuranceCompanyViewModel | OperationResult<number>
+    >(API.insurance.companies, companyFormData(body), withSignal({}, options));
     return unwrapOperation(res.data);
   },
 
@@ -96,7 +106,10 @@ export const insuranceApi = {
   },
 
   deleteCompany: async (id: number, options?: ApiRequestOptions) => {
-    const res = await apiClient.delete<OperationResult>(API.insurance.company(id), withSignal({}, options));
+    const res = await apiClient.delete<OperationResult>(
+      API.insurance.company(id),
+      withSignal({}, options)
+    );
     return res.data;
   },
 
@@ -119,11 +132,26 @@ export const insuranceApi = {
     return res.data;
   },
 
-  createPackage: async (body: InsurancePackageRequest) => {
-    const res = await apiClient.post<InsurancePackageViewModel | OperationResult<number>>(
-      API.insurance.packages,
-      body
+  quotePackage: async (
+    body: InsuranceQuoteRequest,
+    options?: ApiRequestOptions
+  ) => {
+    const config = {
+      ...withSignal({}, options),
+      suppressErrorToast: true,
+    } as AxiosRequestConfig;
+    const res = await apiClient.post<OperationResult<InsuranceQuoteViewModel>>(
+      API.insurance.packageQuote,
+      body,
+      config
     );
+    return unwrapOperation(res.data);
+  },
+
+  createPackage: async (body: InsurancePackageRequest) => {
+    const res = await apiClient.post<
+      InsurancePackageViewModel | OperationResult<number>
+    >(API.insurance.packages, body);
     return unwrapOperation(res.data);
   },
 
@@ -136,7 +164,9 @@ export const insuranceApi = {
   },
 
   deletePackage: async (id: number) => {
-    const res = await apiClient.delete<OperationResult>(API.insurance.package(id));
+    const res = await apiClient.delete<OperationResult>(
+      API.insurance.package(id)
+    );
     return res.data;
   },
 
@@ -175,18 +205,56 @@ export const insuranceApi = {
     return res.data;
   },
 
-  createPolicy: async (fields: InsurancePolicyRequest) => {
-    const fd = policyFormData(fields);
-    const res = await apiClient.post<InsurancePolicyViewModel | OperationResult<{ policyID: number; policyNumber: string }>>(
-      API.insurance.policies,
-      fd
-    );
+  createPolicy: async (body: InsurancePolicyRequest) => {
+    const res = await apiClient.post<
+      InsurancePolicyCreateResult | OperationResult<InsurancePolicyCreateResult>
+    >(API.insurance.policies, body);
     return unwrapOperation(res.data);
   },
 
-  cancelPolicy: async (id: number) => {
-    const res = await apiClient.patch<unknown>(
+  customerCancelPolicy: async (id: number) => {
+    const res = await apiClient.post<OperationResult>(
       API.insurance.policyCancel(id),
+      {}
+    );
+    return res.data;
+  },
+
+  sendPaymentLink: async (id: number, body: InsurancePaymentLinkRequest) => {
+    const res = await apiClient.patch<OperationResult>(
+      API.insurance.policyPaymentLink(id),
+      body
+    );
+    return res.data;
+  },
+
+  issuePolicy: async (id: number, body: InsuranceIssueRequest) => {
+    const res = await apiClient.patch<OperationResult>(
+      API.insurance.policyIssue(id),
+      issueFormData(body)
+    );
+    return res.data;
+  },
+
+  rejectPolicy: async (id: number, body: InsuranceReasonRequest) => {
+    const res = await apiClient.patch<OperationResult>(
+      API.insurance.policyReject(id),
+      body
+    );
+    return res.data;
+  },
+
+  cancelPolicy: async (id: number, body: InsuranceReasonRequest) => {
+    const res = await apiClient.patch<OperationResult>(
+      API.insurance.policyCancel(id),
+      body
+    );
+    return res.data;
+  },
+
+  markCommissionReceived: async (id: number) => {
+    const res = await apiClient.patch<OperationResult>(
+      API.insurance.policyCommissionReceived(id),
       {}
     );
     return res.data;
@@ -194,18 +262,12 @@ export const insuranceApi = {
 
   // ── Claims ──────────────────────────────────────────────────────────────────
 
-  /** POST /insurance/claims — Customer */
+  /** POST /insurance/claims — Authorized */
   createClaim: async (body: InsuranceClaimRequest) => {
-    const fd = new FormData();
-    fd.append("policyId", String(body.policyId));
-    fd.append("incidentDate", body.incidentDate);
-    fd.append("incidentDescription", body.incidentDescription);
-    fd.append("damageAmount", String(body.damageAmount));
-    body.documents?.forEach((f) => fd.append("documents", f));
-    const res = await apiClient.post<InsuranceClaimViewModel | OperationResult<{ claimId: number }>>(
-      API.insurance.claims,
-      fd
-    );
+    const res = await apiClient.post<
+      | InsuranceClaimViewModel
+      | OperationResult<{ claimID: number; claimNumber: string }>
+    >(API.insurance.claims, body);
     return unwrapOperation(res.data);
   },
 
@@ -217,6 +279,24 @@ export const insuranceApi = {
     const res = await apiClient.get<ClaimListResult>(
       API.insurance.claims,
       withSignal({ params }, options)
+    );
+    return res.data;
+  },
+
+  /** POST /insurance/claims/{id}/cancel — Customer */
+  customerCancelClaim: async (id: number) => {
+    const res = await apiClient.post<OperationResult>(
+      API.insurance.claimCancel(id),
+      {}
+    );
+    return res.data;
+  },
+
+  /** PATCH /insurance/claims/{id}/forward — Admin,Staff */
+  forwardClaim: async (id: number, body: InsuranceClaimForwardRequest) => {
+    const res = await apiClient.patch<OperationResult>(
+      API.insurance.claimForward(id),
+      body
     );
     return res.data;
   },

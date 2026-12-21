@@ -1,6 +1,13 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { notify, EmptyState, Input, Modal, DataTable, SelectField } from "@ntphong04102k4/core-sdk";
+import {
+  DataTable,
+  EmptyState,
+  Input,
+  Modal,
+  SelectField,
+  notify,
+} from "@ntphong04102k4/core-sdk";
 
 import {
   useInsuranceCompanies,
@@ -13,11 +20,32 @@ import type {
 } from "@soldcars/shared/services/api/functions/insurance/insurance.types";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import {
+  packageTypeLabel,
+  pricingDescription,
+} from "@soldcars/shared/common/utils/insuranceStatus";
+import {
   validateInsurancePackageForm,
   type InsurancePackageFormField,
 } from "@/common/validation/adminForms";
 
-const emptyForm: InsurancePackageRequest = {
+type PackageFormState = {
+  companyID: number;
+  packageCode: string;
+  packageName: string;
+  packageType: string;
+  description: string;
+  coverageAmount: number;
+  basePremium: number;
+  duration_months: number;
+  pricingMethod: "Fixed" | "Rate";
+  premiumRatePct: string;
+  minPremium: string;
+  commissionRatePct: string;
+  isCompulsory: boolean;
+  isActive: boolean;
+};
+
+const emptyForm: PackageFormState = {
   companyID: 0,
   packageCode: "",
   packageName: "",
@@ -26,47 +54,44 @@ const emptyForm: InsurancePackageRequest = {
   coverageAmount: 0,
   basePremium: 0,
   duration_months: 12,
+  pricingMethod: "Fixed",
+  premiumRatePct: "",
+  minPremium: "",
+  commissionRatePct: "0",
+  isCompulsory: false,
   isActive: true,
 };
 
 export default function AdminInsurancePackagesPage() {
   const [companyId, setCompanyId] = useState("");
-  const { data: packages = [], isLoading, error } = useInsurancePackages(companyId ? Number(companyId) : undefined);
+  const {
+    data: packages = [],
+    isLoading,
+    error,
+  } = useInsurancePackages(companyId ? Number(companyId) : undefined);
   const { data: companies = [] } = useInsuranceCompanies();
-  const { createPackage, updatePackage, deletePackage } = useInsuranceMutations();
+  const { createPackage, updatePackage, deletePackage } =
+    useInsuranceMutations();
   const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<InsurancePackageViewModel | null>(null);
-  const [form, setForm] = useState<InsurancePackageRequest>(emptyForm);
-  const [formErrors, setFormErrors] = useState<Partial<Record<InsurancePackageFormField, string>>>({});
-
-  const companyOptions = companies.map((company) => ({ label: company.companyName, value: String(company.companyID) }));
-
-  const columns = useMemo<ColumnDef<InsurancePackageViewModel>[]>(
-    () => [
-      { accessorKey: "packageCode", header: "Mã gói" },
-      { accessorKey: "packageName", header: "Tên gói" },
-      { accessorKey: "companyName", header: "Công ty", cell: ({ getValue }) => String(getValue() || "-") },
-      { accessorKey: "packageType", header: "Loại" },
-      { accessorKey: "coverageAmount", header: "Bảo hiểm", cell: ({ getValue }) => formatCurrency(Number(getValue() || 0)) },
-      { accessorKey: "basePremium", header: "Phí", cell: ({ getValue }) => formatCurrency(Number(getValue() || 0)) },
-      { accessorKey: "duration_months", header: "Tháng" },
-      {
-        id: "actions",
-        header: "Hành động",
-        enableSorting: false,
-        cell: ({ row }) => (
-          <div className="flex justify-end gap-2">
-            <button className="rounded-lg border px-3 py-1.5 text-sm" onClick={() => openEdit(row.original)}>Sửa</button>
-            <button className="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-600" onClick={() => remove(row.original)}>Xóa</button>
-          </div>
-        ),
-      },
-    ],
-    []
+  const [editing, setEditing] = useState<InsurancePackageViewModel | null>(
+    null
   );
+  const [form, setForm] = useState<PackageFormState>(emptyForm);
+  const [formErrors, setFormErrors] = useState<
+    Partial<Record<InsurancePackageFormField, string>>
+  >({});
+  const [deleteTarget, setDeleteTarget] =
+    useState<InsurancePackageViewModel | null>(null);
+
+  const companyOptions = companies.map((company) => ({
+    label: company.companyName,
+    value: String(company.companyID),
+  }));
 
   const clearFieldError = (field: InsurancePackageFormField) => {
-    setFormErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+    setFormErrors((prev) =>
+      prev[field] ? { ...prev, [field]: undefined } : prev
+    );
   };
 
   const openCreate = () => {
@@ -87,13 +112,106 @@ export default function AdminInsurancePackagesPage() {
       coverageAmount: item.coverageAmount,
       basePremium: item.basePremium,
       duration_months: item.duration_months,
+      pricingMethod: item.pricingMethod === "Rate" ? "Rate" : "Fixed",
+      premiumRatePct:
+        item.premiumRatePct != null ? String(item.premiumRatePct) : "",
+      minPremium: item.minPremium != null ? String(item.minPremium) : "",
+      commissionRatePct:
+        item.commissionRatePct != null ? String(item.commissionRatePct) : "0",
+      isCompulsory: Boolean(item.isCompulsory),
       isActive: item.isActive,
     });
     setFormErrors({});
     setOpen(true);
   };
 
+  const columns = useMemo<ColumnDef<InsurancePackageViewModel>[]>(
+    () => [
+      { accessorKey: "packageCode", header: "Mã gói" },
+      {
+        accessorKey: "packageName",
+        header: "Tên gói",
+        cell: ({ row }) => (
+          <div>
+            <div className="font-medium">{row.original.packageName}</div>
+            {row.original.isCompulsory && (
+              <span className="mt-0.5 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                Bắt buộc
+              </span>
+            )}
+          </div>
+        ),
+      },
+      {
+        accessorKey: "companyName",
+        header: "Công ty",
+        cell: ({ getValue }) => String(getValue() || "—"),
+      },
+      {
+        accessorKey: "packageType",
+        header: "Loại",
+        cell: ({ row }) => packageTypeLabel(row.original.packageType) || "—",
+      },
+      {
+        accessorKey: "coverageAmount",
+        header: "Số tiền bảo hiểm",
+        cell: ({ getValue }) => formatCurrency(Number(getValue() || 0)),
+      },
+      {
+        id: "pricing",
+        header: "Biểu phí",
+        cell: ({ row }) => pricingDescription(row.original),
+      },
+      {
+        accessorKey: "commissionRatePct",
+        header: "Hoa hồng",
+        cell: ({ row }) =>
+          row.original.commissionRatePct != null
+            ? `${row.original.commissionRatePct}%`
+            : "—",
+      },
+      {
+        accessorKey: "duration_months",
+        header: "Thời hạn",
+        cell: ({ getValue }) => `${Number(getValue() || 0)} tháng`,
+      },
+      {
+        id: "actions",
+        header: "Hành động",
+        enableSorting: false,
+        cell: ({ row }) => (
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              className="rounded-lg border px-3 py-1.5 text-sm"
+              onClick={() => openEdit(row.original)}
+            >
+              Sửa
+            </button>
+            <button
+              type="button"
+              className="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-600"
+              onClick={() => setDeleteTarget(row.original)}
+            >
+              Xoá
+            </button>
+          </div>
+        ),
+      },
+    ],
+    []
+  );
+
   const save = async () => {
+    const parsedRate =
+      form.premiumRatePct.trim() === "" ? null : Number(form.premiumRatePct);
+    const parsedMinPremium =
+      form.minPremium.trim() === "" ? null : Number(form.minPremium);
+    const parsedCommission =
+      form.commissionRatePct.trim() === ""
+        ? 0
+        : Number(form.commissionRatePct);
+
     const errors = validateInsurancePackageForm({
       companyID: form.companyID,
       packageCode: form.packageCode,
@@ -101,24 +219,44 @@ export default function AdminInsurancePackagesPage() {
       coverageAmount: form.coverageAmount,
       basePremium: form.basePremium,
       duration_months: form.duration_months,
+      pricingMethod: form.pricingMethod,
+      premiumRatePct: parsedRate,
+      minPremium: parsedMinPremium,
+      commissionRatePct: parsedCommission,
     });
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       return;
     }
     setFormErrors({});
+
     const payload: InsurancePackageRequest = {
-      ...form,
+      companyID: form.companyID,
       packageCode: form.packageCode.trim(),
       packageName: form.packageName.trim(),
+      packageType: form.packageType,
+      description: form.description.trim() || null,
+      coverageAmount: form.coverageAmount,
+      basePremium: form.pricingMethod === "Rate" ? 0 : form.basePremium,
+      duration_months: form.duration_months,
+      pricingMethod: form.pricingMethod,
+      premiumRatePct: form.pricingMethod === "Rate" ? parsedRate : null,
+      minPremium: form.pricingMethod === "Rate" ? parsedMinPremium : null,
+      commissionRatePct: parsedCommission,
+      isCompulsory: form.isCompulsory,
+      isActive: form.isActive,
     };
+
     try {
       if (editing) {
-        await updatePackage.mutateAsync({ id: editing.packageID, body: payload });
-        notify.success("Cập nhật gói bảo hiểm thành công");
+        await updatePackage.mutateAsync({
+          id: editing.packageID,
+          body: payload,
+        });
+        notify.success("Cập nhật gói bảo hiểm thành công.");
       } else {
         await createPackage.mutateAsync(payload);
-        notify.success("Tạo gói bảo hiểm thành công");
+        notify.success("Tạo gói bảo hiểm thành công.");
       }
       setOpen(false);
     } catch {
@@ -126,11 +264,12 @@ export default function AdminInsurancePackagesPage() {
     }
   };
 
-  const remove = async (item: InsurancePackageViewModel) => {
-    if (!window.confirm(`Xóa gói ${item.packageName}?`)) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await deletePackage.mutateAsync(item.packageID);
-      notify.success("Đã xóa gói bảo hiểm");
+      await deletePackage.mutateAsync(deleteTarget.packageID);
+      notify.success("Đã xoá gói bảo hiểm.");
+      setDeleteTarget(null);
     } catch {
       // interceptor đã hiện toast lỗi
     }
@@ -141,30 +280,76 @@ export default function AdminInsurancePackagesPage() {
       <div className="rounded-xl border border-slate-300 bg-white p-4 dark:border-slate-600 dark:bg-slate-900">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Gói bảo hiểm</h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Quản lý sản phẩm và phí bảo hiểm</p>
+            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
+              Gói bảo hiểm
+            </h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              Quản lý sản phẩm bảo hiểm, biểu phí và tỷ lệ hoa hồng đối tác
+            </p>
           </div>
-          <button className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white" onClick={openCreate}>Tạo gói</button>
+          <button
+            type="button"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white"
+            onClick={openCreate}
+          >
+            Tạo gói
+          </button>
         </div>
-        <SelectField className="mt-4 sm:max-w-sm" label="Công ty" value={companyId} placeholder="Tất cả công ty" options={companyOptions} onChange={(event) => setCompanyId(event.target.value)} />
+        <SelectField
+          className="mt-4 sm:max-w-sm"
+          label="Công ty"
+          value={companyId}
+          placeholder="Tất cả công ty"
+          options={companyOptions}
+          onChange={(event) => setCompanyId(event.target.value)}
+        />
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">Không lấy được danh sách gói bảo hiểm.</div>
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+          Không lấy được danh sách gói bảo hiểm.
+        </div>
       ) : packages.length === 0 && !isLoading ? (
         <div className="rounded-xl border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900">
-          <EmptyState title="Không có gói bảo hiểm" description="Chưa có gói bảo hiểm phù hợp." />
+          <EmptyState
+            title="Không có gói bảo hiểm"
+            description="Chưa có gói bảo hiểm phù hợp."
+          />
         </div>
       ) : (
-        <DataTable data={packages} columns={columns} loading={isLoading} getRowId={(row) => String(row.packageID)} />
+        <DataTable
+          data={packages}
+          columns={columns}
+          loading={isLoading}
+          getRowId={(row) => String(row.packageID)}
+        />
       )}
 
-      <Modal open={open} onClose={() => setOpen(false)} title={editing ? "Sửa gói bảo hiểm" : "Tạo gói bảo hiểm"} size="xl" footer={
-        <div className="flex justify-end gap-2">
-          <button className="rounded-lg border px-4 py-2 text-sm" onClick={() => setOpen(false)}>Hủy</button>
-          <button className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white" onClick={save} disabled={createPackage.isPending || updatePackage.isPending}>Lưu</button>
-        </div>
-      }>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title={editing ? "Sửa gói bảo hiểm" : "Tạo gói bảo hiểm"}
+        size="xl"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              className="rounded-lg border px-4 py-2 text-sm"
+              onClick={() => setOpen(false)}
+            >
+              Huỷ
+            </button>
+            <button
+              type="button"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white"
+              onClick={() => void save()}
+              disabled={createPackage.isPending || updatePackage.isPending}
+            >
+              Lưu
+            </button>
+          </div>
+        }
+      >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <SelectField
             label="Công ty"
@@ -196,9 +381,40 @@ export default function AdminInsurancePackagesPage() {
               clearFieldError("packageName");
             }}
           />
-          <SelectField label="Loại" value={form.packageType} options={[{ label: "TNDS", value: "TNDS" }, { label: "Thân vỏ", value: "ThanVo" }, { label: "Tai nạn", value: "TaiNan" }, { label: "Toàn diện", value: "ToanDien" }]} onChange={(event) => setForm({ ...form, packageType: event.target.value })} />
+          <SelectField
+            label="Loại gói"
+            value={form.packageType}
+            options={[
+              { label: "TNDS bắt buộc", value: "TNDS" },
+              { label: "Vật chất thân vỏ", value: "ThanVo" },
+              { label: "Tai nạn người ngồi trên xe", value: "TaiNan" },
+              { label: "Toàn diện", value: "ToanDien" },
+            ]}
+            onChange={(event) =>
+              setForm({ ...form, packageType: event.target.value })
+            }
+          />
+          <SelectField
+            label="Cách tính phí"
+            value={form.pricingMethod}
+            options={[
+              { label: "Cố định", value: "Fixed" },
+              { label: "Theo tỷ lệ giá trị xe", value: "Rate" },
+            ]}
+            onChange={(event) => {
+              const nextMethod =
+                event.target.value === "Rate" ? "Rate" : "Fixed";
+              setForm({ ...form, pricingMethod: nextMethod });
+              setFormErrors((prev) => ({
+                ...prev,
+                basePremium: undefined,
+                premiumRatePct: undefined,
+                minPremium: undefined,
+              }));
+            }}
+          />
           <Input
-            label="Số tiền bảo hiểm"
+            label="Số tiền bảo hiểm (VNĐ)"
             type="number"
             value={form.coverageAmount}
             error={formErrors.coverageAmount}
@@ -207,14 +423,55 @@ export default function AdminInsurancePackagesPage() {
               clearFieldError("coverageAmount");
             }}
           />
+
+          {form.pricingMethod === "Fixed" ? (
+            <Input
+              label="Phí niêm yết (VNĐ)"
+              type="number"
+              value={form.basePremium}
+              error={formErrors.basePremium}
+              onChange={(event) => {
+                setForm({ ...form, basePremium: Number(event.target.value) });
+                clearFieldError("basePremium");
+              }}
+            />
+          ) : (
+            <>
+              <Input
+                label="Tỷ lệ phí (%)"
+                type="number"
+                step="0.01"
+                placeholder="Ví dụ: 1.4"
+                value={form.premiumRatePct}
+                error={formErrors.premiumRatePct}
+                onChange={(event) => {
+                  setForm({ ...form, premiumRatePct: event.target.value });
+                  clearFieldError("premiumRatePct");
+                }}
+              />
+              <Input
+                label="Phí tối thiểu (VNĐ)"
+                type="number"
+                placeholder="Không bắt buộc"
+                value={form.minPremium}
+                error={formErrors.minPremium}
+                onChange={(event) => {
+                  setForm({ ...form, minPremium: event.target.value });
+                  clearFieldError("minPremium");
+                }}
+              />
+            </>
+          )}
+
           <Input
-            label="Phí cơ bản"
+            label="Hoa hồng (%)"
             type="number"
-            value={form.basePremium}
-            error={formErrors.basePremium}
+            step="0.1"
+            value={form.commissionRatePct}
+            error={formErrors.commissionRatePct}
             onChange={(event) => {
-              setForm({ ...form, basePremium: Number(event.target.value) });
-              clearFieldError("basePremium");
+              setForm({ ...form, commissionRatePct: event.target.value });
+              clearFieldError("commissionRatePct");
             }}
           />
           <Input
@@ -227,9 +484,71 @@ export default function AdminInsurancePackagesPage() {
               clearFieldError("duration_months");
             }}
           />
-          <SelectField label="Trạng thái" value={form.isActive ? "true" : "false"} options={[{ label: "Đang dùng", value: "true" }, { label: "Tạm dừng", value: "false" }]} onChange={(event) => setForm({ ...form, isActive: event.target.value !== "false" })} />
-          <Input className="md:col-span-3" label="Mô tả" value={form.description ?? ""} onChange={(event) => setForm({ ...form, description: event.target.value })} />
+          <SelectField
+            label="Trạng thái"
+            value={form.isActive ? "true" : "false"}
+            options={[
+              { label: "Đang dùng", value: "true" },
+              { label: "Tạm dừng", value: "false" },
+            ]}
+            onChange={(event) =>
+              setForm({ ...form, isActive: event.target.value !== "false" })
+            }
+          />
+          <label className="flex items-center gap-2 self-end pb-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+            <input
+              type="checkbox"
+              checked={form.isCompulsory}
+              onChange={(event) =>
+                setForm({ ...form, isCompulsory: event.target.checked })
+              }
+              className="h-4 w-4 rounded border-slate-300"
+            />
+            Bảo hiểm bắt buộc
+          </label>
+          <Input
+            className="md:col-span-3"
+            label="Mô tả"
+            value={form.description}
+            onChange={(event) =>
+              setForm({ ...form, description: event.target.value })
+            }
+          />
         </div>
+      </Modal>
+
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Xác nhận xoá gói bảo hiểm"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              className="rounded-lg border px-4 py-2 text-sm"
+              onClick={() => setDeleteTarget(null)}
+              disabled={deletePackage.isPending}
+            >
+              Huỷ
+            </button>
+            <button
+              type="button"
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              onClick={() => void confirmDelete()}
+              disabled={deletePackage.isPending}
+            >
+              {deletePackage.isPending ? "Đang xoá..." : "Xoá"}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-sm text-slate-600 dark:text-slate-300">
+          Bạn có chắc muốn xoá gói{" "}
+          <strong className="text-slate-900 dark:text-slate-100">
+            {deleteTarget?.packageName}
+          </strong>{" "}
+          không?
+        </p>
       </Modal>
     </div>
   );
