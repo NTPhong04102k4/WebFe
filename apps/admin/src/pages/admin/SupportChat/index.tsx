@@ -41,7 +41,7 @@ export default function AdminSupportChatPage() {
       </div>
 
       {/* Main layout */}
-      <div className="flex flex-col md:grid flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950 md:grid-cols-[340px_1fr]">
+      <div className="flex flex-col md:grid flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900 md:grid-cols-[340px_1fr]">
 
         <ConversationList
           filteredList={h.filteredList}
@@ -57,7 +57,7 @@ export default function AdminSupportChatPage() {
           onSelect={h.onSelectConversation}
         />
 
-        <div className="flex bg-slate-50/10 dark:bg-slate-950/10 overflow-hidden flex-1 min-h-0">
+        <div className="flex bg-slate-50/40 dark:bg-slate-900 overflow-hidden flex-1 min-h-0">
           {h.selectedId && h.activeConversation ? (
             <div className="flex flex-1 overflow-hidden">
               <ChatWindow
@@ -98,8 +98,8 @@ export default function AdminSupportChatPage() {
               )}
             </div>
           ) : (
-            <div className="flex flex-1 flex-col items-center justify-center p-8 text-slate-450 dark:text-slate-500 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-900 mb-4 text-slate-350 border border-slate-200/50">
+            <div className="flex flex-1 flex-col items-center justify-center p-8 text-slate-500 dark:text-slate-400 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 mb-4 text-slate-400 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
                 <MessageCircle className="h-8 w-8" />
               </div>
               <h3 className="font-semibold text-slate-700 dark:text-slate-300 text-base mb-1">Kênh hỗ trợ khách hàng</h3>

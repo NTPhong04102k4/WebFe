@@ -57,9 +57,9 @@ export default function AdminCarInquiriesPage() {
                 className="h-10 w-14 rounded-md object-cover"
               />
             ) : (
-              <div className="h-10 w-14 rounded-md bg-slate-100" />
+              <div className="h-10 w-14 rounded-md bg-slate-100 dark:bg-slate-800" />
             )}
-            <span className="font-medium text-slate-900">{row.original.carName ?? `#${row.original.carID}`}</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">{row.original.carName ?? `#${row.original.carID}`}</span>
           </div>
         ),
       },
@@ -68,16 +68,16 @@ export default function AdminCarInquiriesPage() {
         header: "Khách hàng",
         cell: ({ row }) => (
           <div className="text-sm">
-            <p className="font-medium text-slate-900">{row.original.fullName}</p>
-            <p className="text-slate-500">{row.original.phone}</p>
-            {row.original.email ? <p className="text-slate-500">{row.original.email}</p> : null}
+            <p className="font-medium text-slate-900 dark:text-slate-100">{row.original.fullName}</p>
+            <p className="text-slate-500 dark:text-slate-400">{row.original.phone}</p>
+            {row.original.email ? <p className="text-slate-500 dark:text-slate-400">{row.original.email}</p> : null}
           </div>
         ),
       },
       {
         accessorKey: "message",
         header: "Ghi chú",
-        cell: ({ getValue }) => <span className="text-sm text-slate-600">{String(getValue() ?? "-")}</span>,
+        cell: ({ getValue }) => <span className="text-sm text-slate-600 dark:text-slate-300">{String(getValue() ?? "-")}</span>,
       },
       {
         id: "status",

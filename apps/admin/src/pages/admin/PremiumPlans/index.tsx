@@ -157,9 +157,9 @@ export default function AdminPremiumPlansPage() {
             <button
               onClick={() => setDeleteConfirmItem(null)}
               disabled={deletePlan.isPending}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-300"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Hủy
+              Huỷ
             </button>
             <button
               onClick={confirmDelete}

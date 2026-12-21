@@ -33,7 +33,7 @@ export default function AdminPayrollPage() {
       </div>
 
       {h.error ? (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/40 dark:text-red-200">
           Không lấy được danh sách bảng lương.
         </div>
       ) : h.payrolls.length === 0 && !h.isLoading ? (

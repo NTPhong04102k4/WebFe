@@ -43,7 +43,7 @@ export default function AdminTechnicianLevelsPage() {
         enableSorting: false,
         cell: ({ row }) => (
           <div className="flex justify-end gap-2">
-            <button className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" onClick={() => openEdit(row.original)}>Sửa</button>
+            <button className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700" onClick={() => openEdit(row.original)}>Sửa</button>
             {/* Đã ẩn nút xóa cấp bậc (xóa cứng - DB.Remove) */}
             {/* <button className="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-600" onClick={() => remove(row.original)}>Xóa</button> */}
           </div>
@@ -109,7 +109,7 @@ export default function AdminTechnicianLevelsPage() {
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">Không lấy được danh sách cấp bậc.</div>
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/40 dark:text-red-200">Không lấy được danh sách cấp bậc.</div>
       ) : levels.length === 0 && !isLoading ? (
         <div className="rounded-xl border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900">
           <EmptyState title="Không có cấp bậc" description="Chưa có cấp bậc kỹ thuật viên." />

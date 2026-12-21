@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
+import { Plus, Save, X } from "lucide-react";
 
 import {
   LoadingSpinner,
@@ -155,25 +156,27 @@ export function CarFormModal({
         <div className="flex items-center justify-end gap-2">
           <button
             type="button"
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             onClick={onClose}
           >
-            Huỷ
+            <X className="h-4 w-4" />
+            <span>Huỷ</span>
           </button>
           <button
             form="car-form"
             type="submit"
             disabled={isSaving || detailLoading}
-            className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${isSaving ? "cursor-not-allowed bg-gray-400" : "bg-blue-600 hover:bg-blue-700"}`}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors disabled:opacity-60 ${isSaving ? "cursor-not-allowed bg-gray-400" : "bg-blue-600 hover:bg-blue-700 dark:hover:bg-blue-500"}`}
           >
-            {isSaving ? "Đang lưu..." : carId ? "Lưu thay đổi" : "Tạo xe"}
+            {carId ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+            <span>{isSaving ? "Đang lưu..." : carId ? "Lưu thay đổi" : "Tạo xe"}</span>
           </button>
         </div>
       }
     >
       <div className="relative max-h-[65vh] overflow-y-auto">
         {carId && detailLoading && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/70">
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/70 dark:bg-slate-900/70">
             <LoadingSpinner size="lg" />
           </div>
         )}
@@ -299,11 +302,11 @@ export function CarFormModal({
           </div>
 
           <div className="flex flex-col gap-1 md:col-span-2">
-            <label className="block text-sm font-medium text-slate-800">
+            <label className="block text-sm font-medium text-slate-800 dark:text-slate-200">
               Detailed description
             </label>
             <textarea
-              className="min-h-[96px] rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+              className="min-h-[96px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
               {...register("detailedDescription")}
             />
           </div>
@@ -315,7 +318,7 @@ export function CarFormModal({
 
           {carId && existingImages.length > 0 && (
             <div className="flex flex-col gap-2 md:col-span-2">
-              <label className="text-sm font-medium text-slate-800">
+              <label className="text-sm font-medium text-slate-800 dark:text-slate-200">
                 Ảnh hiện có ({keepImagePaths.length}/{existingImages.length})
               </label>
               <div className="flex flex-wrap gap-2">
@@ -326,7 +329,7 @@ export function CarFormModal({
                       <img
                         src={path}
                         alt="Ảnh xe"
-                        className={`h-20 w-20 rounded-lg border border-slate-200 object-cover${
+                        className={`h-20 w-20 rounded-lg border border-slate-200 object-cover dark:border-slate-700${
                           isRemoved ? " opacity-30" : ""
                         }`}
                       />
@@ -350,41 +353,41 @@ export function CarFormModal({
           )}
 
           <div className="flex flex-col gap-1 md:col-span-2">
-            <label className="text-sm font-medium text-slate-800">
+            <label className="text-sm font-medium text-slate-800 dark:text-slate-200">
               Thêm ảnh mới (ImageFiles)
             </label>
             <input
               type="file"
               accept="image/*"
               multiple
-              className="text-sm"
+              className="text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200 dark:text-slate-200 dark:file:bg-slate-700 dark:file:text-slate-100 dark:hover:file:bg-slate-600"
               onChange={(e) => {
                 const files = e.target.files ? Array.from(e.target.files) : [];
                 setValue("imageFiles", files, { shouldDirty: true });
               }}
             />
             {watchedImageFiles.length > 0 && (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Đã chọn {watchedImageFiles.length} ảnh
               </p>
             )}
           </div>
 
           <div className="flex flex-col gap-1 md:col-span-2">
-            <label className="text-sm font-medium text-slate-800">
+            <label className="text-sm font-medium text-slate-800 dark:text-slate-200">
               Video (VideoFile)
             </label>
             <input
               type="file"
               accept="video/*"
-              className="text-sm"
+              className="text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200 dark:text-slate-200 dark:file:bg-slate-700 dark:file:text-slate-100 dark:hover:file:bg-slate-600"
               onChange={(e) => {
                 const f = e.target.files?.[0] ?? null;
                 setValue("videoFile", f, { shouldDirty: true });
               }}
             />
             {watchedVideoFile && (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Đã chọn: {watchedVideoFile.name}
               </p>
             )}

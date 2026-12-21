@@ -31,9 +31,9 @@ function SummaryCard({
   tone?: "blue" | "green" | "red";
 }) {
   const toneClass = {
-    blue:  "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
-    green: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
-    red:   "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300",
+    blue:  "bg-blue-50 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300",
+    green: "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+    red:   "bg-red-50 text-red-700 dark:bg-red-900/50 dark:text-red-200",
   }[tone];
 
   return (

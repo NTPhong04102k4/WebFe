@@ -127,7 +127,7 @@ export function useOrdersHandler() {
         cell: ({ getValue }) => {
           const s = String(getValue());
           return (
-            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ORDER_STATUS_COLORS[s] ?? "bg-slate-100 text-slate-600"}`}>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ORDER_STATUS_COLORS[s] ?? "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`}>
               {ORDER_STATUS_LABELS[s] ?? s}
             </span>
           );
@@ -139,7 +139,7 @@ export function useOrdersHandler() {
         cell: ({ getValue }) => {
           const s = String(getValue());
           return (
-            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${PAY_STATUS_COLORS[s] ?? "bg-slate-100 text-slate-600"}`}>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${PAY_STATUS_COLORS[s] ?? "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`}>
               {PAY_STATUS_LABELS[s] ?? s}
             </span>
           );

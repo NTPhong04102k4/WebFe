@@ -52,53 +52,53 @@ export default function AdminLoginPage() {
   return (
     <div>
       <div className="mb-4 flex items-center gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100">
-          <ShieldCheck className="h-4 w-4 text-blue-600" />
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/60">
+          <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-300" />
         </div>
-        <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+        <span className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-300">
           Cổng quản trị
         </span>
       </div>
-      <h2 className="mb-1 text-2xl font-bold text-slate-800">Đăng nhập Admin</h2>
-      <p className="mb-6 text-sm text-slate-500">Dành cho Admin, SuperAdmin và Staff.</p>
+      <h2 className="mb-1 text-2xl font-bold text-slate-800 dark:text-slate-100">Đăng nhập Admin</h2>
+      <p className="mb-6 text-sm text-slate-500 dark:text-slate-400">Dành cho Admin, SuperAdmin và Staff.</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Username */}
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Tên đăng nhập</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Tên đăng nhập</label>
           <input
             {...register('username')}
             autoComplete="username"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-blue-400 dark:focus:ring-blue-900/40"
             placeholder="Nhập tên đăng nhập"
           />
           {errors.username && (
-            <p className="mt-1 text-xs text-red-500">{errors.username.message}</p>
+            <p className="mt-1 text-xs text-red-500 dark:text-red-200">{errors.username.message}</p>
           )}
         </div>
 
         {/* Password */}
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Mật khẩu</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Mật khẩu</label>
           <div className="relative">
             <input
               {...register('password')}
               type={showPwd ? 'text' : 'password'}
               autoComplete="current-password"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 pr-10 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 pr-10 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-blue-400 dark:focus:ring-blue-900/40"
               placeholder="Nhập mật khẩu"
             />
             <button
               type="button"
               onClick={() => setShowPwd(!showPwd)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               aria-label={showPwd ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
             >
               {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
           {errors.password && (
-            <p className="mt-1 text-xs text-red-500">{errors.password.message}</p>
+            <p className="mt-1 text-xs text-red-500 dark:text-red-200">{errors.password.message}</p>
           )}
         </div>
 

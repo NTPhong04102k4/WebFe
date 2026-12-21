@@ -111,7 +111,7 @@ export default function AdminTechniciansPage() {
         cell: ({ row }) => (
           <div className="flex justify-end gap-2">
             <button
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               onClick={() => openEdit(row.original)}
             >
               Sửa
@@ -237,7 +237,7 @@ export default function AdminTechniciansPage() {
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/40 dark:text-red-200">
           Không thể tải danh sách kỹ thuật viên. Vui lòng thử lại.
         </div>
       ) : technicians.length === 0 && !isLoading ? (
@@ -434,7 +434,7 @@ export default function AdminTechniciansPage() {
             </div>
             <div className="flex items-center justify-end gap-2 border-t border-slate-200 px-6 py-3 dark:border-slate-700">
               <button
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 onClick={() => setConfirmDelete(null)}
                 disabled={deleteTechnician.isPending}
               >

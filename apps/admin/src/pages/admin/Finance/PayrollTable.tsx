@@ -165,37 +165,45 @@ export function PayrollTable({ totalExpense, fromDate: fromProp, toDate: toProp 
                   </span>
                 </td>
                 <td className="px-4 py-3">
-                  <div className="flex gap-1">
+                  <div className="flex gap-1.5">
                     {p.paymentStatus === "Draft" && (
                       <>
                         <button
+                          type="button"
                           onClick={() => handleMarkPaid(p)}
-                          className="rounded border border-blue-400 px-2 py-1 text-xs text-blue-600 hover:bg-blue-50 dark:border-blue-600 dark:text-blue-400"
+                          className="inline-flex items-center gap-1 rounded border border-blue-400 px-2 py-1 text-xs font-medium text-blue-600 transition-colors hover:bg-blue-50 dark:border-blue-400/60 dark:text-blue-300 dark:hover:bg-blue-900/50"
                           title="Đánh dấu đã trả"
                         >
                           <CheckSquare className="h-3.5 w-3.5" />
+                          <span>Đã trả</span>
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleDelete(p)}
-                          className="rounded border border-red-300 px-2 py-1 text-xs text-red-500 hover:bg-red-50 dark:border-red-600 dark:text-red-400"
+                          className="inline-flex items-center gap-1 rounded border border-red-300 px-2 py-1 text-xs font-medium text-red-500 transition-colors hover:bg-red-50 dark:border-red-400/60 dark:text-red-200 dark:hover:bg-red-900/60"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
+                          <span>Xoá</span>
                         </button>
                       </>
                     )}
                     {p.paymentStatus === "Approved" && (
                       <>
                         <button
+                          type="button"
                           onClick={() => handleMarkPaid(p)}
-                          className="rounded border border-green-400 px-2 py-1 text-xs text-green-600 hover:bg-green-50 dark:border-green-600 dark:text-green-400"
+                          className="inline-flex items-center gap-1 rounded border border-emerald-400 px-2 py-1 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-50 dark:border-emerald-500/60 dark:text-emerald-300 dark:hover:bg-emerald-900/40"
                         >
-                          Đã trả
+                          <CheckSquare className="h-3.5 w-3.5" />
+                          <span>Đã trả</span>
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleDelete(p)}
-                          className="rounded border border-red-300 px-2 py-1 text-xs text-red-500 hover:bg-red-50 dark:border-red-600 dark:text-red-400"
+                          className="inline-flex items-center gap-1 rounded border border-red-300 px-2 py-1 text-xs font-medium text-red-500 transition-colors hover:bg-red-50 dark:border-red-400/60 dark:text-red-200 dark:hover:bg-red-900/60"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
+                          <span>Xoá</span>
                         </button>
                       </>
                     )}

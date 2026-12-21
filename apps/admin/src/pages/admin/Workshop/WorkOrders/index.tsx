@@ -344,10 +344,10 @@ export default function WorkOrdersPage() {
             <div
               className={`rounded-lg p-3 ${
                 paymentWorkOrder.data?.paymentStatus === "Paid"
-                  ? "bg-green-50 text-green-700"
+                  ? "bg-green-50 text-green-700 dark:bg-emerald-900/40 dark:text-emerald-300"
                   : paymentWorkOrder.data?.paymentStatus === "Failed"
-                  ? "bg-red-50 text-red-700"
-                  : "bg-amber-50 text-amber-700"
+                  ? "bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-200"
+                  : "bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
               }`}
             >
               {paymentWorkOrder.data?.paymentStatus === "Paid"
@@ -366,22 +366,22 @@ export default function WorkOrdersPage() {
               <img
                 src={(paymentInfo.data.qrImageUrl ?? paymentInfo.data.qrCodeUrl ?? paymentInfo.data.qrCode) || undefined}
                 alt="QR thanh toán work order"
-                className="max-h-72 rounded-lg border border-slate-200 bg-white p-2"
+                className="max-h-72 rounded-lg border border-slate-200 bg-white p-2 dark:border-slate-600"
               />
             ) : null}
             {paymentInfo.data.paymentUrl ? (
-              <a className="text-blue-600 underline" href={paymentInfo.data.paymentUrl} target="_blank" rel="noreferrer">
+              <a className="text-blue-600 underline dark:text-blue-300" href={paymentInfo.data.paymentUrl} target="_blank" rel="noreferrer">
                 Mở liên kết thanh toán
               </a>
             ) : null}
             <ActionButton onClick={() => paymentWorkOrder.refetch()}>Tôi đã chuyển khoản</ActionButton>
           </div>
         ) : paymentWorkOrder.data?.paymentStatus === "Paid" ? (
-          <div className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
+          <div className="rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-emerald-900/40 dark:text-emerald-300">
             Thanh toán thành công. Thông tin QR không còn khả dụng.
           </div>
         ) : paymentInfo.error ? (
-          <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700">
+          <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
             Không tải được QR. Nếu đã chuyển khoản, hệ thống sẽ cập nhật trạng thái sau khi nhận IPN.
             <div className="mt-3">
               <ActionButton onClick={() => paymentWorkOrder.refetch()}>Tôi đã chuyển khoản</ActionButton>
@@ -978,7 +978,7 @@ function WorkOrderDetail({
             {workOrder.handoverNote && <Info label="Ghi chú" value={workOrder.handoverNote} />}
             {workOrder.customerConfirmedAt
               ? <Info label="Khách xác nhận" value={formatDate(workOrder.customerConfirmedAt)} />
-              : <div className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-700">Khách chưa xác nhận nhận xe</div>
+              : <div className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">Khách chưa xác nhận nhận xe</div>
             }
           </div>
         </Section>
@@ -1021,17 +1021,17 @@ function DeliverSection({
     <Section title="Bàn giao xe">
       <div className="space-y-3">
         {paid ? (
-          <p className="text-sm text-slate-600">Phiếu đã hoàn thành và thanh toán đủ. Xác nhận bàn giao xe cho khách hàng.</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300">Phiếu đã hoàn thành và thanh toán đủ. Xác nhận bàn giao xe cho khách hàng.</p>
         ) : (
-          <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-700">
+          <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
             Phiếu chưa thanh toán đủ — cần thu thanh toán trước khi bàn giao xe.
           </p>
         )}
         <label className="block">
-          <span className="text-xs font-medium text-slate-600">Ghi chú bàn giao (tuỳ chọn)</span>
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Ghi chú bàn giao (tuỳ chọn)</span>
           <textarea
             rows={2}
-            className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Tình trạng xe khi bàn giao, lưu ý cho khách..."

@@ -25,7 +25,7 @@ export function ConversationList({
     <div className="flex flex-col border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800 overflow-hidden h-[25vh] md:h-full shrink-0">
 
       {/* Search + mine toggle */}
-      <div className="p-3 border-b border-slate-150 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 shrink-0 space-y-2">
+      <div className="shrink-0 space-y-2 border-b border-slate-200 bg-slate-50/50 p-3 dark:border-slate-700 dark:bg-slate-900/50">
         <Input
           type="search"
           placeholder="Tìm khách hàng hoặc tiêu đề..."
@@ -33,11 +33,12 @@ export function ConversationList({
           onChange={(e) => onSearchChange(e.target.value)}
         />
         <button
+          type="button"
           onClick={onToggleMine}
-          className={`w-full flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+          className={`flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
             showOnlyMine
-              ? "border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-400"
-              : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400"
+              ? "border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-900/50 dark:text-blue-300"
+              : "border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
           }`}
         >
           <User className="h-3.5 w-3.5" />
@@ -92,15 +93,16 @@ export function ConversationList({
 
             return (
               <button
-                className={`relative block w-full px-4 py-3.5 text-left transition-all hover:bg-slate-50 dark:hover:bg-slate-900/40 border-b border-slate-100 dark:border-slate-850 ${
-                  isSelected ? "bg-blue-50/70 dark:bg-blue-950/20 border-l-4 border-blue-600 pl-3" : "pl-4"
+                type="button"
+                className={`relative block w-full border-b border-slate-100 px-4 py-3.5 text-left transition-all hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60 ${
+                  isSelected ? "border-l-4 border-l-blue-600 bg-blue-50/70 pl-3 dark:border-l-blue-400 dark:bg-blue-900/40" : "pl-4"
                 }`}
                 onClick={() => onSelect(item.conversationID)}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className={`truncate text-sm font-medium dark:text-slate-200 ${
-                    isSelected ? "text-blue-900 font-bold" : "text-slate-700"
-                  } ${hasUnread ? "font-bold text-slate-950 dark:text-slate-100" : ""}`}>
+                  <span className={`truncate text-sm font-medium ${
+                    isSelected ? "font-bold text-blue-900 dark:text-blue-200" : "text-slate-700 dark:text-slate-200"
+                  } ${hasUnread ? "font-bold text-slate-900 dark:text-white" : ""}`}>
                     {displayName}
                   </span>
                   <div className="flex items-center gap-1 shrink-0">

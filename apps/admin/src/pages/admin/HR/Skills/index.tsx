@@ -61,16 +61,16 @@ export default function AdminHrSkillsPage() {
         cell: ({ row }) => (
           <div className="flex justify-end gap-2">
             <button
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               onClick={() => openEdit(row.original)}
             >
               Sửa
             </button>
             <button
-              className="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-600"
+              className="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-500 transition-colors hover:bg-red-50 dark:border-red-400/60 dark:bg-transparent dark:text-red-200 dark:hover:bg-red-900/60"
               onClick={() => handleDelete(row.original)}
             >
-              Xóa
+              Xoá
             </button>
           </div>
         ),
@@ -172,7 +172,7 @@ export default function AdminHrSkillsPage() {
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/40 dark:text-red-200">
           Không lấy được danh sách kỹ năng.
         </div>
       ) : filteredSkills.length === 0 && !isLoading ? (

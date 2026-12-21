@@ -21,7 +21,7 @@ export default function AdminOrdersPage() {
       label: "Cần xử lý",
       value: h.pendingQ.isLoading || h.processingQ.isLoading ? "…" : h.pendingCount,
       hint: "Chờ xử lý + Đang xử lý (toàn hệ thống)",
-      color: h.pendingCount > 0 ? "text-red-600" : "text-slate-700",
+      color: h.pendingCount > 0 ? "text-red-500 dark:text-red-200" : "text-slate-700 dark:text-slate-200",
     },
     {
       label: "Doanh thu tháng",
@@ -128,14 +128,14 @@ export default function AdminOrdersPage() {
             <button
               disabled={h.page <= 1}
               onClick={() => h.setPage((p) => p - 1)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:text-slate-300"
+              className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Trước
             </button>
             <button
               disabled={h.page >= h.totalPages}
               onClick={() => h.setPage((p) => p + 1)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:text-slate-300"
+              className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Sau
             </button>

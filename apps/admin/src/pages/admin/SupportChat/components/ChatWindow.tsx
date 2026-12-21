@@ -90,30 +90,35 @@ export function ChatWindow({
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={onToggleChatSearch}
-            className={`p-2 rounded-lg border shadow-sm transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium shadow-sm transition ${
               isChatSearchOpen
-                ? "bg-blue-50 border-blue-200 text-blue-600 dark:bg-blue-950/35"
-                : "border-slate-250 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-350"
+                ? "border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-900/50 dark:text-blue-300"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             }`}
           >
-            <Search className="h-4 w-4" />
+            <Search className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Tìm</span>
           </button>
           <button
+            type="button"
             onClick={onToggleCustomerInfo}
-            className={`p-2 rounded-lg border shadow-sm transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium shadow-sm transition ${
               isCustomerInfoOpen
-                ? "bg-blue-50 border-blue-200 text-blue-600 dark:bg-blue-950/35"
-                : "border-slate-250 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900"
+                ? "border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-900/50 dark:text-blue-300"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             }`}
           >
-            <Info className="h-4 w-4" />
+            <Info className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Thông tin</span>
           </button>
-          <div className="h-6 w-px bg-slate-200 dark:bg-slate-800 mx-1" />
+          <div className="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-1" />
 
           {!activeConversation.assignedStaffName ? (
             <button
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow transition hover:bg-blue-700 disabled:opacity-50"
+              type="button"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow transition hover:bg-blue-700 disabled:opacity-50 dark:hover:bg-blue-500"
               disabled={assignSelfPending}
               onClick={onAssignSelf}
             >
@@ -121,21 +126,23 @@ export function ChatWindow({
             </button>
           ) : !isAssignedToMe ? (
             <button
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+              type="button"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               disabled={assignSelfPending}
               onClick={onAssignSelf}
             >
-              Chuyển cho tôi
+              <UserPlus className="h-3.5 w-3.5" /> Chuyển cho tôi
             </button>
           ) : !isClosed ? (
             <button
-              className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100 dark:border-red-900/40"
+              type="button"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100 dark:border-red-400/60 dark:bg-red-900/40 dark:text-red-200 dark:hover:bg-red-900/70"
               onClick={onOpenCloseModal}
             >
               <CheckCircle className="h-3.5 w-3.5" /> Đóng hỗ trợ
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-2 text-xs text-slate-550 dark:bg-slate-800">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-2 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
               <Lock className="h-3 w-3" /> Đã kết thúc
             </span>
           )}
@@ -162,21 +169,24 @@ export function ChatWindow({
             {matchingMessageIds.length === 0 && chatSearchQuery.trim() && (
               <span className="text-xs text-red-500 font-medium">Không tìm thấy</span>
             )}
-            <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white dark:border-slate-700">
+            <div className="flex items-center overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-800">
               <button
+                type="button"
                 onClick={() => onMatchIndexChange((p) => (p > 0 ? p - 1 : matchingMessageIds.length - 1))}
                 disabled={matchingMessageIds.length === 0}
-                className="p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-30"
+                className="p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 dark:text-slate-300 dark:hover:bg-slate-700"
               ><ChevronUp className="h-4 w-4" /></button>
               <button
+                type="button"
                 onClick={() => onMatchIndexChange((p) => (p < matchingMessageIds.length - 1 ? p + 1 : 0))}
                 disabled={matchingMessageIds.length === 0}
-                className="p-1.5 border-l border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30"
+                className="border-l border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
               ><ChevronDown className="h-4 w-4" /></button>
             </div>
             <button
+              type="button"
               onClick={() => { onToggleChatSearch(); onChatSearchChange(""); }}
-              className="p-1.5 text-slate-450 hover:text-slate-650"
+              className="p-1.5 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
             ><X className="h-4 w-4" /></button>
           </div>
         </div>
@@ -215,7 +225,7 @@ export function ChatWindow({
       <div
         ref={scrollContainerRef}
         onScroll={onScroll}
-        className="flex-1 space-y-4 overflow-y-auto p-6 bg-slate-50/20 dark:bg-slate-950/5 relative"
+        className="relative flex-1 space-y-4 overflow-y-auto bg-slate-50/40 p-6 dark:bg-slate-900"
       >
         {messages.length === 0 && (
           <div className="flex h-full items-center justify-center">
@@ -291,14 +301,14 @@ export function ChatWindow({
       )}
 
       {/* Message input */}
-      <div className="border-t border-slate-200 p-4 bg-white dark:border-slate-800 dark:bg-slate-950 shrink-0">
+      <div className="shrink-0 border-t border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
         {isClosed ? (
-          <div className="flex items-center gap-2 rounded-xl bg-slate-100 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 p-3.5 text-slate-600 text-sm">
+          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100 p-3.5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
             <Lock className="h-4 w-4 shrink-0" />
             <span>Cuộc trò chuyện đã kết thúc.</span>
           </div>
         ) : !isAssignedToMe ? (
-          <div className="flex items-center gap-2 rounded-xl bg-amber-50 border border-amber-200 dark:bg-amber-950/10 dark:border-amber-900/30 p-3.5 text-amber-800 text-sm">
+          <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-800 dark:border-amber-700/50 dark:bg-amber-900/30 dark:text-amber-300">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>Bạn cần nhận hỗ trợ cuộc trò chuyện này để có thể gửi tin nhắn.</span>
           </div>
