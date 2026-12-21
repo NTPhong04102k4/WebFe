@@ -341,6 +341,7 @@ export function useCartHandler(): CartHandlerReturn {
           downPayment: effectiveInstallment ? downPaymentNum : null,
           deliveryAddress: deliveryAddress.trim() || null,
           notes: notes.trim() || null,
+          promoCode: appliedPromo?.code ?? null,
           previewToken: latestPreview.previewToken,
         }),
       );

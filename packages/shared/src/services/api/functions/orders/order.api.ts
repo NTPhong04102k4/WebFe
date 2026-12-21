@@ -29,10 +29,13 @@ export interface CreateOrderInput extends OrderCartPayload {
   downPayment?: number | null;
   deliveryAddress?: string | null;
   notes?: string | null;
+  promoCode?: string | null;
   previewToken: string;
 }
 
-export type OrderPreviewInput = OrderCartPayload;
+export interface OrderPreviewInput extends OrderCartPayload {
+  promoCode?: string | null;
+}
 
 export interface OrderPreviewResult extends OrderCartPayload {
   previewToken: string;
@@ -167,7 +170,7 @@ function unwrap<T>(payload: T | OperationResult<T>): T {
 export function createOrderInputFromCart(
   items: CartItem[],
   input: Pick<CreateOrderInput,
-    "paymentMethod" | "deliveryAddress" | "notes" | "previewToken" |
+    "paymentMethod" | "deliveryAddress" | "notes" | "promoCode" | "previewToken" |
     "isInstallment" | "installmentMonths" | "downPayment">
 ): CreateOrderInput {
   const payload = createOrderPreviewInputFromCart(items);
@@ -182,6 +185,7 @@ export function createOrderInputFromCart(
     downPayment: input.isInstallment ? (input.downPayment ?? null) : null,
     deliveryAddress: input.deliveryAddress,
     notes: input.notes,
+    promoCode: input.promoCode?.trim() || null,
     previewToken: input.previewToken,
   };
 }
