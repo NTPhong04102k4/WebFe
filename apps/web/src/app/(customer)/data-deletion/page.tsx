@@ -26,13 +26,13 @@ const SECTIONS: ContentSection[] = [
   {
     heading: "Gỡ liên kết Facebook",
     paragraphs: [
-      `Vào Facebook → Cài đặt và quyền riêng tư → Cài đặt → Ứng dụng và trang web, chọn ${SITE.name} rồi bấm Gỡ. Bước này dừng việc chia sẻ dữ liệu; để xóa dữ liệu đã lưu, hãy gửi email như trên.`,
+      `Vào Facebook > Cài đặt và quyền riêng tư > Cài đặt > Ứng dụng và trang web, chọn ${SITE.name} rồi bấm Gỡ. Bước này dừng việc chia sẻ dữ liệu; để xóa dữ liệu đã lưu, hãy gửi email như trên.`,
     ],
   },
   {
     heading: "Gỡ liên kết Google",
     paragraphs: [
-      `Vào myaccount.google.com → Bảo mật → Kết nối với ứng dụng và dịch vụ bên thứ ba, chọn ${SITE.name} rồi xóa kết nối.`,
+      `Vào myaccount.google.com > Bảo mật > Kết nối với ứng dụng và dịch vụ bên thứ ba, chọn ${SITE.name} rồi xóa kết nối.`,
     ],
   },
 ];

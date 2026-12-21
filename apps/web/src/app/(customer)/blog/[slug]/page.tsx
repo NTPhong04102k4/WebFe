@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ContentPage } from "@/components/content/ContentPage";
 import { BLOG_POSTS, findBlogPost, formatPostDate } from "@/content/blog";
@@ -35,7 +36,8 @@ export default function BlogPostPage({ params }: Props) {
       sections={post.sections}
     >
       <p className="mt-8">
-        <Link href="/blog" className="text-blue-600 hover:underline">
+        <Link href="/blog" className="inline-flex items-center gap-1.5 text-blue-600 hover:underline">
+          <ArrowLeft className="h-4 w-4" />
           Xem các bài khác
         </Link>
       </p>
