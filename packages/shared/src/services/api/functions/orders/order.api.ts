@@ -245,6 +245,10 @@ export interface RevenueReport {
   fromDate?: string;
   toDate?: string;
   groupBy: string;
+  /** Chi nhánh đang xem; null = tất cả chi nhánh. */
+  locationId?: number | null;
+  /** true khi SalesManager ở trụ sở: được chọn chi nhánh. */
+  canChooseBranch?: boolean;
   totalRevenue: number;
   totalOrders: number;
   data: RevenueDataPoint[];
@@ -396,9 +400,9 @@ export const orderApi = {
     return unwrap(res.data) ?? [];
   },
 
-  /** GET /orders/payment/revenue-report */
+  /** GET /orders/payment/revenue-report — chỉ SalesManager; trưởng chi nhánh bị khoá về chi nhánh mình */
   revenue: async (
-    params: { fromDate?: string; toDate?: string; groupBy?: string },
+    params: { fromDate?: string; toDate?: string; groupBy?: string; locationId?: number },
     options?: ApiRequestOptions
   ) => {
     const res = await apiClient.get<RevenueReport | OperationResult<RevenueReport>>(

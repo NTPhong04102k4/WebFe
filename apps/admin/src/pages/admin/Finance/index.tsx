@@ -2,10 +2,8 @@ import { TrendingUp, CalendarRange, RotateCcw } from "lucide-react";
 import { Input } from "@ntphong04102k4/core-sdk";
 
 import { RevenueChart } from "./RevenueChart";
-import { PayrollTable } from "./PayrollTable";
 import { FinanceSummaryCards } from "./components/FinanceSummaryCards";
 import { FinanceTimelineTable } from "./components/FinanceTimelineTable";
-import { FinancePayrollBreakdown } from "./components/FinancePayrollBreakdown";
 import { useFinanceHandler } from "./useFinanceHandler";
 
 export default function AdminFinancePage() {
@@ -20,9 +18,29 @@ export default function AdminFinancePage() {
           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-400">
             {h.isCurrentMonth ? h.fromDate.slice(0, 7) : `${h.fromDate} → ${h.toDate}`}
           </span>
+          {!h.canChooseBranch && h.summaryQ.data && (
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+              {h.branchName}
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {h.canChooseBranch && (
+            <select
+              aria-label="Chi nhánh"
+              value={h.locationId ?? ""}
+              onChange={(e) => h.setLocationId(e.target.value ? Number(e.target.value) : undefined)}
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <option value="">Tất cả chi nhánh</option>
+              {h.locations.map((l) => (
+                <option key={l.locationID} value={l.locationID}>
+                  {l.locationName}
+                </option>
+              ))}
+            </select>
+          )}
           <CalendarRange className="h-4 w-4 text-slate-400" />
           <Input
             type="date"
@@ -72,6 +90,7 @@ export default function AdminFinancePage() {
         groupBy={h.groupBy}
         summaryTimeline={h.timeline}
         summaryLoading={h.summaryQ.isLoading}
+        locationId={h.locationId}
       />
 
       <FinanceTimelineTable
@@ -87,15 +106,6 @@ export default function AdminFinancePage() {
         grossProfit={h.grossProfit}
       />
 
-      <FinancePayrollBreakdown
-        payrolls={h.payrolls}
-        payrollExpense={h.payrollExpense}
-        fromDate={h.fromDate}
-        toDate={h.toDate}
-        payrollSummaryQ={h.payrollSummaryQ}
-      />
-
-      <PayrollTable totalExpense={h.payrollExpense} fromDate={h.fromDate} toDate={h.toDate} />
     </div>
   );
 }

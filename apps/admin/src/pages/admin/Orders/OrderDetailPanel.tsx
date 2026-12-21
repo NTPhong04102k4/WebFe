@@ -25,6 +25,7 @@ import { notify, Loading } from "@ntphong04102k4/core-sdk";
 import type { CheckPaymentResult } from "@soldcars/shared/services/api/functions/orders/order.api";
 import { UpdateStatusModal } from "./modals/UpdateStatusModal";
 import { RecordCashModal } from "./modals/RecordCashModal";
+import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import {
   ORDER_STATUS_COLORS,
   ORDER_STATUS_LABELS,
@@ -45,6 +46,8 @@ export function OrderDetailPanel({ orderNumber, onClose }: Props) {
   const sendInvoice = useSendInvoice(orderNumber ?? "");
   const invoicePdf = useInvoicePdf(orderNumber ?? "");
   const checkPayment = useCheckPayment(orderNumber ?? "");
+  // Đổi trạng thái / thu tiền là nghiệp vụ của nhân viên; Admin/SuperAdmin chỉ xem (backend trả 403).
+  const canOperate = useAuthStore((s) => s.isStaff());
 
   const [copied, setCopied] = useState(false);
   const [showUpdateStatus, setShowUpdateStatus] = useState(false);
@@ -270,7 +273,7 @@ export function OrderDetailPanel({ orderNumber, onClose }: Props) {
             </div>
           )}
 
-          {order && (
+          {order && canOperate && (
             <div className="flex gap-2">
               <button
                 onClick={() => setShowUpdateStatus(true)}

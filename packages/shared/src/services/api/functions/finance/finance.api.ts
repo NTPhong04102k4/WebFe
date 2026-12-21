@@ -7,6 +7,8 @@ export interface FinanceSummaryParams {
   fromDate?: string;
   toDate?: string;
   groupBy?: "Day" | "Month";
+  /** Chỉ có tác dụng với SalesManager ở trụ sở; chi nhánh khác luôn bị khoá về chi nhánh mình. */
+  locationId?: number;
 }
 
 export interface FinanceTimelinePoint {
@@ -34,6 +36,10 @@ export interface FinanceSummary {
   totalOrders: number;
   totalWorkOrders: number;
   timeline: FinanceTimelinePoint[];
+  /** Chi nhánh đang xem; null = tất cả chi nhánh. */
+  locationId?: number | null;
+  /** true khi SalesManager ở trụ sở: được chọn chi nhánh. */
+  canChooseBranch?: boolean;
 }
 
 export interface PayrollSummaryByPeriod {
@@ -61,7 +67,7 @@ function unwrap<T>(payload: unknown): T {
 }
 
 export const financeApi = {
-  /** GET /finance/summary — Admin,SuperAdmin */
+  /** GET /finance/summary — chỉ SalesManager, lọc theo chi nhánh */
   summary: async (params: FinanceSummaryParams, options?: ApiRequestOptions) => {
     const res = await apiClient.get(
       API.finance.summary,

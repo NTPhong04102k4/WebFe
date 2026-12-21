@@ -1,10 +1,9 @@
 import { useMemo, useState } from "react";
 import {
   useFinanceRevenue,
-  useFinancePayrolls,
   useFinanceSummary,
-  useFinancePayrollSummary,
 } from "@soldcars/shared/query/finance/useFinanceQueries";
+import { useLocationList } from "@soldcars/shared/query/location/useLocationQueries";
 import { getCurrentMonthRange, groupByFromRange, toISO } from "./financeHelpers";
 
 export function useFinanceHandler() {
@@ -16,14 +15,21 @@ export function useFinanceHandler() {
     fromDate === defaultRange.from && toDate === defaultRange.to;
   const groupBy = groupByFromRange(fromDate, toDate);
 
-  const summaryQ = useFinanceSummary({ fromDate, toDate, groupBy });
-  const revenueQ = useFinanceRevenue({ fromDate, toDate, groupBy });
-  const payrollQ = useFinancePayrolls({ fromDate, toDate, page: 1, pageSize: 1000 });
-  const payrollSummaryQ = useFinancePayrollSummary({ fromDate, toDate });
+  // Trang chỉ dành cho SalesManager: trụ sở chọn được chi nhánh, chi nhánh khác bị server khoá về chi nhánh mình.
+  const [locationId, setLocationId] = useState<number | undefined>(undefined);
+
+  const summaryQ = useFinanceSummary({ fromDate, toDate, groupBy, locationId });
+  const revenueQ = useFinanceRevenue({ fromDate, toDate, groupBy, locationId });
+  const { data: locations = [] } = useLocationList();
 
   const summary = summaryQ.data;
-  const payrolls = payrollQ.data?.data ?? [];
-  const fallbackExpense = payrolls.reduce((s, p) => s + p.netSalary, 0);
+  const canChooseBranch = summary?.canChooseBranch ?? false;
+  const scopedLocationId = summary?.locationId ?? null;
+  const branchName =
+    scopedLocationId == null
+      ? "Tất cả chi nhánh"
+      : locations.find((l) => l.locationID === scopedLocationId)?.locationName ?? `Chi nhánh #${scopedLocationId}`;
+  const fallbackExpense = 0;
 
   const totalRevenue = summary?.totalRevenue ?? revenueQ.data?.totalRevenue ?? 0;
   const orderRevenue = summary?.orderRevenue ?? revenueQ.data?.totalRevenue ?? 0;
@@ -54,6 +60,11 @@ export function useFinanceHandler() {
     setToDate,
     isCurrentMonth,
     groupBy,
+    locationId,
+    setLocationId,
+    locations,
+    canChooseBranch,
+    branchName,
     isLoading,
     totalRevenue,
     orderRevenue,
@@ -68,9 +79,6 @@ export function useFinanceHandler() {
     totalWorkOrders,
     timeline,
     currentPeriodLabel,
-    payrolls,
-    payrollQ,
-    payrollSummaryQ,
     summaryQ,
     handleReset,
   };

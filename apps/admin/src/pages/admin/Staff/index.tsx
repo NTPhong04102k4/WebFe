@@ -25,7 +25,9 @@ import { StaffFilters } from "./components/StaffFilters";
 import { StaffFormModal } from "./components/StaffFormModal";
 import { StaffPasswordModal } from "./components/StaffPasswordModal";
 import { StaffRecoveryModal } from "./components/StaffRecoveryModal";
+import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import {
+  canManageStaffAccount,
   isActiveStaff,
   locationNameOf,
   roleNameOf,
@@ -60,6 +62,7 @@ function MetricCard({
 
 export default function StaffPage() {
   const h = useStaffHandler();
+  const isSuperAdmin = useAuthStore((s) => s.isSuperAdmin());
 
   const columns = useMemo<ColumnDef<StaffResponse>[]>(
     () => [
@@ -117,16 +120,25 @@ export default function StaffPage() {
         cell: ({ row }) => {
           const staff = row.original;
           const isSelf = sameStaff(h.currentUserId, staff);
+          const canEdit = canManageStaffAccount(isSuperAdmin, roleNameOf(staff));
           return (
             <div className="flex flex-wrap gap-2">
-              <ActionButton onClick={() => h.openEdit(staff)}>
-                <Pencil className="mr-1.5 h-4 w-4" />
-                Sửa
-              </ActionButton>
-              <ActionButton onClick={() => h.openPassword(staff)}>
-                <KeyRound className="mr-1.5 h-4 w-4" />
-                Mật khẩu
-              </ActionButton>
+              {canEdit && (
+                <ActionButton onClick={() => h.openEdit(staff)}>
+                  <Pencil className="mr-1.5 h-4 w-4" />
+                  Sửa
+                </ActionButton>
+              )}
+              {/* Đổi mật khẩu: chính chủ hoặc SuperAdmin (backend chặn trường hợp khác) */}
+              {(isSuperAdmin || isSelf) && (
+                <ActionButton onClick={() => h.openPassword(staff)}>
+                  <KeyRound className="mr-1.5 h-4 w-4" />
+                  Mật khẩu
+                </ActionButton>
+              )}
+              {/* Khoá / xoá tài khoản: chỉ SuperAdmin */}
+              {isSuperAdmin && (
+              <>
               <ActionButton disabled={isSelf} onClick={() => h.onToggleStatus(staff)}>
                 {isActiveStaff(staff) ? (
                   <Lock className="mr-1.5 h-4 w-4" />
@@ -143,19 +155,25 @@ export default function StaffPage() {
                 <Trash2 className="mr-1.5 h-4 w-4" />
                 Xóa
               </ActionButton>
+              </>
+              )}
             </div>
           );
         },
       },
     ],
-    [h]
+    [h, isSuperAdmin]
   );
 
   return (
     <div className="space-y-5">
       <PageHeader
         title="Quản lý nhân viên"
-        description="Tạo, cập nhật, khóa/mở khóa, đổi mật khẩu và xóa nhân viên/quản trị viên."
+        description={
+          isSuperAdmin
+            ? "Tạo, cập nhật, khóa/mở khóa, đổi mật khẩu và xóa nhân viên/quản trị viên."
+            : "Tạo và cập nhật tài khoản nhân viên nghiệp vụ, gán vai trò và chi nhánh."
+        }
         action={
           <div className="flex flex-wrap gap-2">
             <ActionButton onClick={h.openRecovery}>

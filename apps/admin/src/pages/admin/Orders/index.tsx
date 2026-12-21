@@ -25,14 +25,14 @@ export default function AdminOrdersPage() {
     },
     {
       label: "Doanh thu tháng",
-      value: h.revenueQ.data ? fmt(h.revenueQ.data.totalRevenue) : "…",
-      hint: `${h.monthStart} – ${h.monthEnd}`,
+      value: !h.canViewRevenue ? "—" : h.revenueQ.data ? fmt(h.revenueQ.data.totalRevenue) : "…",
+      hint: h.canViewRevenue ? `${h.monthStart} – ${h.monthEnd}` : "Chỉ SalesManager xem được",
       color: "text-green-600 dark:text-emerald-300",
     },
     {
       label: "Tổng đơn tháng",
-      value: h.revenueQ.data?.totalOrders ?? "…",
-      hint: "Từ revenue API",
+      value: !h.canViewRevenue ? "—" : h.revenueQ.data?.totalOrders ?? "…",
+      hint: h.canViewRevenue ? "Đơn đã thanh toán trong tháng" : "Chỉ SalesManager xem được",
       color: "text-purple-600",
     },
   ];

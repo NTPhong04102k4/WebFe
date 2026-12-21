@@ -118,10 +118,15 @@ export function useCancelOrder(orderNumber: string) {
   });
 }
 
-export function useRevenue(params: { fromDate?: string; toDate?: string; groupBy?: string }) {
+/** GET /orders/payment/revenue-report — chỉ SalesManager; truyền enabled = false cho role khác. */
+export function useRevenue(
+  params: { fromDate?: string; toDate?: string; groupBy?: string },
+  options: { enabled?: boolean } = {}
+) {
   return useQuery({
     queryKey: orderKeys.revenue(params),
     queryFn: ({ signal }) => orderApi.revenue(params, { signal }),
     staleTime: 5 * 60_000,
+    enabled: options.enabled ?? true,
   });
 }

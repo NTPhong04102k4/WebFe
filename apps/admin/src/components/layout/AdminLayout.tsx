@@ -14,6 +14,8 @@ interface NavChildItem {
   label: string
   to: string
   adminOnly?: boolean
+  /** Chỉ nhân viên nghiệp vụ (không gồm Admin/SuperAdmin). */
+  staffOnly?: boolean
 }
 
 interface NavItem {
@@ -23,6 +25,8 @@ interface NavItem {
   children?: NavChildItem[]
   superAdminOnly?: boolean
   adminOnly?: boolean
+  /** Chỉ hiện với các role này (role chính trong token). */
+  roles?: string[]
 }
 
 const navItems: NavItem[] = [
@@ -61,12 +65,12 @@ const navItems: NavItem[] = [
   {
     label: 'Bảo hiểm',
     icon: <Shield className="h-4 w-4" />,
-    adminOnly: true,
     children: [
-      { label: 'Công ty BH', to: '/admin/insurance/companies' },
-      { label: 'Gói BH', to: '/admin/insurance/packages' },
-      { label: 'Hợp đồng', to: '/admin/insurance/policies' },
-      { label: 'Bồi thường', to: '/admin/insurance/claims' },
+      // Admin quản lý đối tác & gói; nhân viên xử lý hợp đồng & chuyển hồ sơ bồi thường
+      { label: 'Công ty BH', to: '/admin/insurance/companies', adminOnly: true },
+      { label: 'Gói BH', to: '/admin/insurance/packages', adminOnly: true },
+      { label: 'Hợp đồng', to: '/admin/insurance/policies', staffOnly: true },
+      { label: 'Bồi thường', to: '/admin/insurance/claims', staffOnly: true },
     ],
   },
   {
@@ -81,7 +85,7 @@ const navItems: NavItem[] = [
   },
   { label: 'Đánh giá', icon: <Star className="h-4 w-4" />, to: '/admin/reviews', adminOnly: true },
   { label: 'Hỗ trợ (Chat)', icon: <MessageSquare className="h-4 w-4" />, to: '/admin/support' },
-  { label: 'Thu Chi', icon: <TrendingUp className="h-4 w-4" />, to: '/admin/finance', adminOnly: true },
+  { label: 'Thu Chi', icon: <TrendingUp className="h-4 w-4" />, to: '/admin/finance', roles: ['SalesManager'] },
   {
     label: 'Premium',
     icon: <Sparkles className="h-4 w-4" />,
@@ -96,7 +100,7 @@ const navItems: NavItem[] = [
     label: 'Quản lý Staff',
     icon: <UserCog className="h-4 w-4" />,
     to: '/admin/staff',
-    superAdminOnly: true,
+    adminOnly: true,
   },
 ]
 
@@ -104,10 +108,14 @@ function SidebarItem({
   item,
   isSuperAdmin,
   isAdmin,
+  isStaff,
+  role,
 }: {
   item: NavItem
   isSuperAdmin: boolean
   isAdmin: boolean
+  isStaff: boolean
+  role: string | undefined
 }) {
   const location = useLocation()
   const [open, setOpen] = useState(() =>
@@ -116,9 +124,12 @@ function SidebarItem({
 
   if (item.superAdminOnly && !isSuperAdmin) return null
   if (item.adminOnly && !isAdmin) return null
+  if (item.roles && !(role && item.roles.includes(role))) return null
 
   if (item.children) {
-    const visibleChildren = item.children.filter((c) => !c.adminOnly || isAdmin)
+    const visibleChildren = item.children.filter(
+      (c) => (!c.adminOnly || isAdmin) && (!c.staffOnly || isStaff)
+    )
     if (visibleChildren.length === 0) return null
 
     const isActive = visibleChildren.some((c) => location.pathname.startsWith(c.to))
@@ -176,7 +187,7 @@ function SidebarItem({
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const { user, logout, accessToken, isSuperAdmin, isAdmin } = useAuthStore()
+  const { user, logout, accessToken, isSuperAdmin, isAdmin, isStaff } = useAuthStore()
   const theme = useUiPreferenceStore((state) => state.theme)
   const toggleTheme = useUiPreferenceStore((state) => state.toggleTheme)
   const isDarkTheme = resolveAppTheme(theme) === 'dark'
@@ -210,7 +221,14 @@ export default function AdminLayout() {
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto p-3 space-y-0.5">
         {navItems.map((item) => (
-          <SidebarItem key={item.label} item={item} isSuperAdmin={isSuperAdmin()} isAdmin={isAdmin()} />
+          <SidebarItem
+            key={item.label}
+            item={item}
+            isSuperAdmin={isSuperAdmin()}
+            isAdmin={isAdmin()}
+            isStaff={isStaff()}
+            role={user?.role}
+          />
         ))}
       </nav>
 

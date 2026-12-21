@@ -27,11 +27,31 @@ export type LocationOption = LocationResponse & {
   id?: number;
 };
 
+/**
+ * Vai trò nhân viên, RoleID theo thứ tự seed database/migrations/0014_seed_reference_data.sql
+ * (4 = Customer, không dùng cho nhân viên). system = vai trò quản trị hệ thống.
+ */
 export const ROLE_OPTIONS = [
-  { value: "1", label: "Quản trị cao nhất (SuperAdmin)" },
-  { value: "2", label: "Quản trị viên (Admin)" },
-  { value: "3", label: "Nhân viên (Staff)" },
+  { value: "1", label: "Quản trị cao nhất (SuperAdmin)", system: true },
+  { value: "2", label: "Quản trị viên (Admin)", system: true },
+  { value: "3", label: "Nhân viên chung (Staff)", system: false },
+  { value: "5", label: "Trưởng phòng kinh doanh (SalesManager)", system: false },
+  { value: "6", label: "Nhân viên kinh doanh (Sales)", system: false },
+  { value: "7", label: "Cố vấn dịch vụ (ServiceAdvisor)", system: false },
+  { value: "8", label: "Kế toán (Accountant)", system: false },
+  { value: "9", label: "Lễ tân (Receptionist)", system: false },
+  { value: "10", label: "Kỹ thuật viên (Technician)", system: false },
 ] as const;
+
+/** Vai trò người dùng hiện tại được gán: Admin chỉ vai trò nghiệp vụ (khớp StaffAccountPolicy ở backend). */
+export function assignableRoleOptions(isSuperAdmin: boolean) {
+  return ROLE_OPTIONS.filter((r) => isSuperAdmin || !r.system);
+}
+
+/** Admin không sửa tài khoản Admin/SuperAdmin; SuperAdmin sửa được mọi tài khoản. */
+export function canManageStaffAccount(isSuperAdmin: boolean, roleName: string | null | undefined) {
+  return isSuperAdmin || (roleName !== "Admin" && roleName !== "SuperAdmin");
+}
 
 export const DEFAULT_PAGE_SIZE = 20;
 

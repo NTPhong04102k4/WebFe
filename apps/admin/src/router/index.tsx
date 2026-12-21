@@ -1,3 +1,4 @@
+import { STAFF_TIER_ROLES } from "@soldcars/shared/common/utils/roles";
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
@@ -182,7 +183,7 @@ export default function AppRouter() {
           <Route
             path="insurance/policies"
             element={
-              <ProtectedRoute roles={["Admin", "SuperAdmin"]}>
+              <ProtectedRoute roles={[...STAFF_TIER_ROLES]}>
                 <InsurancePoliciesPage />
               </ProtectedRoute>
             }
@@ -190,7 +191,7 @@ export default function AppRouter() {
           <Route
             path="insurance/claims"
             element={
-              <ProtectedRoute roles={["Admin", "SuperAdmin"]}>
+              <ProtectedRoute roles={[...STAFF_TIER_ROLES]}>
                 <InsuranceClaimsPage />
               </ProtectedRoute>
             }
@@ -221,7 +222,7 @@ export default function AppRouter() {
           <Route
             path="finance"
             element={
-              <ProtectedRoute roles={["Admin", "SuperAdmin"]}>
+              <ProtectedRoute roles={["SalesManager"]}>
                 <AdminFinancePage />
               </ProtectedRoute>
             }
@@ -237,11 +238,11 @@ export default function AppRouter() {
           />
           <Route path="car-inquiries" element={<AdminCarInquiriesPage />} />
 
-          {/* SuperAdmin only */}
+          {/* Admin + SuperAdmin; khoá/xoá tài khoản chỉ SuperAdmin */}
           <Route
             path="staff"
             element={
-              <ProtectedRoute roles={["SuperAdmin"]}>
+              <ProtectedRoute roles={["Admin", "SuperAdmin"]}>
                 <StaffPage />
               </ProtectedRoute>
             }

@@ -5,10 +5,11 @@ import { Input, Select, type SelectOption, Modal } from "@ntphong04102k4/core-sd
 import type { StaffResponse } from "@soldcars/shared/services/api/functions/staff/staff.types";
 import type { LocationResponse } from "@soldcars/shared/shared/types/Reponse/Location";
 import { ActionButton } from "../../Workshop/workshopUi";
+import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import {
+  assignableRoleOptions,
   locationIdOf,
   roleNameOf,
-  ROLE_OPTIONS,
   type LocationOption,
   type StaffForm,
 } from "../staffHelpers";
@@ -46,9 +47,11 @@ export function StaffFormModal({
     label: String(loc.locationName ?? ""),
   }));
 
+  const isSuperAdmin = useAuthStore((s) => s.isSuperAdmin());
+  const allowedRoles = assignableRoleOptions(isSuperAdmin);
   const roleOptions: SelectOption[] = [
-    ...ROLE_OPTIONS.map((r) => ({ value: r.value, label: r.label })),
-    ...(editing?.roleID && !ROLE_OPTIONS.some((r) => r.value === String(editing.roleID))
+    ...allowedRoles.map((r) => ({ value: r.value, label: r.label })),
+    ...(editing?.roleID && !allowedRoles.some((r) => r.value === String(editing.roleID))
       ? [{ value: String(editing.roleID), label: roleNameOf(editing) }]
       : []),
   ];

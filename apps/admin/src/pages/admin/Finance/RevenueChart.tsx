@@ -40,6 +40,8 @@ interface RevenueChartProps {
   /** Timeline từ /finance/summary */
   summaryTimeline?: FinanceTimelinePoint[];
   summaryLoading?: boolean;
+  /** Chi nhánh đang lọc (SalesManager trụ sở); undefined = tất cả / chi nhánh của người xem. */
+  locationId?: number;
 }
 
 // ─── Kiểu hợp nhất để hiển thị bar ──────────────────────────────────────────
@@ -60,6 +62,7 @@ export function RevenueChart({
   groupBy: propGroupBy,
   summaryTimeline,
   summaryLoading,
+  locationId,
 }: RevenueChartProps) {
   // Nếu không truyền prop → chart tự quản lý period
   const [period, setPeriod] = useState<Period>("30d");
@@ -79,6 +82,7 @@ export function RevenueChart({
     fromDate,
     toDate,
     groupBy: groupByVal,
+    locationId,
   });
 
   // ─── Quyết định dữ liệu hiển thị ──────────────────────────────────────────

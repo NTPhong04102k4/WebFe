@@ -3,6 +3,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Eye } from "lucide-react";
 import { useAdminOrders, useRevenue } from "@soldcars/shared/query/order/useOrderQueries";
 import { monthRangeLocal } from "@soldcars/shared/common/utils/localDate";
+import { useAuthStore } from "@soldcars/shared/stores/authStore";
 
 const fmt = (v: number | null | undefined) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(v ?? 0);
@@ -102,7 +103,12 @@ export function useOrdersHandler() {
   };
 
   const { data, isLoading, isFetching, refetch } = useAdminOrders(params);
-  const revenueQ = useRevenue({ fromDate: monthStart, toDate: monthEnd, groupBy: "Month" });
+  // Báo cáo doanh thu chỉ SalesManager xem được (theo chi nhánh); role khác không gọi để tránh 403.
+  const canViewRevenue = useAuthStore((s) => s.user?.role === "SalesManager");
+  const revenueQ = useRevenue(
+    { fromDate: monthStart, toDate: monthEnd, groupBy: "Month" },
+    { enabled: canViewRevenue }
+  );
   const pendingQ = useAdminOrders({ page: 1, pageSize: 1, status: "Pending" });
   const processingQ = useAdminOrders({ page: 1, pageSize: 1, status: "Processing" });
 
@@ -226,7 +232,7 @@ export function useOrdersHandler() {
     monthStart, monthEnd,
     selectedOrderNumber, setSelectedOrderNumber,
     data, isLoading, isFetching, refetch,
-    revenueQ, pendingQ, processingQ,
+    revenueQ, canViewRevenue, pendingQ, processingQ,
     orders, total, totalPages, pendingCount,
     hasFilters, clearFilters, exportCsv,
     columns,

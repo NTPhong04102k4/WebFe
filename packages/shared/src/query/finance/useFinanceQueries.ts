@@ -10,40 +10,58 @@ import type {
 } from "@soldcars/shared/services/api/functions/hr/hr.types";
 import { financeKeys } from "./keys";
 
-export function useFinanceSummary(params: FinanceSummaryParams) {
+/** enabled = false: không gọi API (người dùng không có quyền) để tránh 403 + toast lỗi. */
+type QueryToggle = { enabled?: boolean };
+
+/** GET /finance/summary — chỉ SalesManager. */
+export function useFinanceSummary(params: FinanceSummaryParams, options: QueryToggle = {}) {
   return useQuery({
     queryKey: financeKeys.summary(params),
     queryFn: ({ signal }) => financeApi.summary(params, { signal }),
     staleTime: LIST_STALE_MS,
+    enabled: options.enabled ?? true,
   });
 }
 
-export function useFinancePayrollSummary(params: { fromDate?: string; toDate?: string }) {
+/** GET /finance/payroll-summary — Admin/SuperAdmin. */
+export function useFinancePayrollSummary(
+  params: { fromDate?: string; toDate?: string },
+  options: QueryToggle = {}
+) {
   return useQuery({
     queryKey: financeKeys.payrollSummary(params),
     queryFn: ({ signal }) => financeApi.payrollSummary(params, { signal }),
     staleTime: LIST_STALE_MS,
+    enabled: options.enabled ?? true,
   });
 }
 
-export function useFinanceRevenue(params: {
-  fromDate?: string;
-  toDate?: string;
-  groupBy?: string;
-}) {
+/** GET /orders/payment/revenue-report — chỉ SalesManager. */
+export function useFinanceRevenue(
+  params: {
+    fromDate?: string;
+    toDate?: string;
+    groupBy?: string;
+    locationId?: number;
+  },
+  options: QueryToggle = {}
+) {
   return useQuery({
     queryKey: financeKeys.revenue(params),
     queryFn: ({ signal }) => orderApi.revenue(params, { signal }),
     staleTime: LIST_STALE_MS,
+    enabled: options.enabled ?? true,
   });
 }
 
-export function useFinancePayrolls(params: PayrollListParams) {
+/** GET /hr/payrolls — Admin/SuperAdmin. */
+export function useFinancePayrolls(params: PayrollListParams, options: QueryToggle = {}) {
   return useQuery({
     queryKey: financeKeys.payrolls(params),
     queryFn: ({ signal }) => hrApi.listPayrolls(params, { signal }),
     staleTime: SEARCH_STALE_MS,
     placeholderData: keepPreviousData,
+    enabled: options.enabled ?? true,
   });
 }
 

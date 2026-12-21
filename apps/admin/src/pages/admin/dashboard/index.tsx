@@ -262,7 +262,11 @@ export default function AdminDashboardPage() {
   const technicians = useHrTechniciansSearch({ page: 1, pageSize: 1, available: true });
   const pendingReviews = usePendingReviews({ page: 1, pageSize: 1 });
   const staff = useStaffList({ page: 1, pageSize: 1, isActive: true }, canReadStaff);
-  const monthRevenue = useRevenue({ fromDate: monthStart, toDate: monthEnd, groupBy: "day" });
+  const canViewRevenue = role === "SalesManager";
+  const monthRevenue = useRevenue(
+    { fromDate: monthStart, toDate: monthEnd, groupBy: "Day" },
+    { enabled: canViewRevenue }
+  );
   const recentOrders = useAdminOrders({ page: 1, pageSize: 5 });
 
   const appointmentRows = todayAppointments.data?.data ?? [];
@@ -329,11 +333,11 @@ export default function AdminDashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           title="Doanh thu tháng này"
-          value={formatMoney(monthRevenue.data?.totalRevenue)}
-          hint={`${monthRevenue.data?.totalOrders ?? 0} đơn hàng`}
+          value={canViewRevenue ? formatMoney(monthRevenue.data?.totalRevenue) : "—"}
+          hint={canViewRevenue ? `${monthRevenue.data?.totalOrders ?? 0} đơn hàng` : "Chỉ SalesManager xem được"}
           icon={TrendingUp}
           tone="green"
-          loading={monthRevenue.isLoading}
+          loading={canViewRevenue && monthRevenue.isLoading}
         />
         <KpiCard
           title="Tổng đơn hàng"
