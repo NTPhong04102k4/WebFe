@@ -26,17 +26,17 @@ export function StaffFilters({ draft, locations, locationsLoading, onDraftChange
         label="Từ khóa"
         value={draft.keyword}
         onChange={(e) => onDraftChange("keyword", e.target.value)}
-        placeholder="Tên, username, email"
+        placeholder="Tên, tên đăng nhập, email"
       />
       <Select
-        label="Role"
+        label="Vai trò"
         options={ROLE_OPTIONS.map((r) => ({ value: r.value, label: r.label }))}
         placeholder="Tất cả"
         value={draft.roleID}
         onChange={(e) => onDraftChange("roleID", e.target.value)}
       />
       <Select
-        label="Location"
+        label="Chi nhánh"
         options={locationOptions}
         placeholder="Tất cả"
         disabled={locationsLoading}

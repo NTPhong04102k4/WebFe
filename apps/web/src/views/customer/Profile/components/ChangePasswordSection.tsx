@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Check, KeyRound, X } from "lucide-react";
 
 import { notify, Input } from "@ntphong04102k4/core-sdk";
 import {
@@ -43,9 +44,11 @@ export function ChangePasswordSection() {
           </p>
         </div>
         <button
+          type="button"
           onClick={() => setOpen((v) => !v)}
-          className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
+          {open ? <X className="h-4 w-4" /> : <KeyRound className="h-4 w-4" />}
           {open ? "Đóng" : "Đổi mật khẩu"}
         </button>
       </div>
@@ -83,15 +86,17 @@ export function ChangePasswordSection() {
             <button
               type="submit"
               disabled={isPending}
-              className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
+              <Check className="h-4 w-4" />
               {isPending ? "Đang đổi..." : "Xác nhận"}
             </button>
             <button
               type="button"
               onClick={() => { setOpen(false); reset(); }}
-              className="rounded-lg border border-slate-200 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
+              <X className="h-4 w-4" />
               Hủy
             </button>
           </div>

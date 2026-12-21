@@ -1,4 +1,4 @@
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, RotateCcw } from "lucide-react";
 
 import { Input, Select, ComboBox, DateTimePicker } from "@ntphong04102k4/core-sdk";
 import type {
@@ -30,6 +30,7 @@ type UserToolbarProps = {
   onSortByChange: (value: UserListQuery["sortBy"]) => void;
   onSortDirChange: (value: UserListQuery["sortDir"]) => void;
   onRefresh: () => void;
+  onResetFilters?: () => void;
 };
 
 const statusOptions = [
@@ -46,10 +47,10 @@ const periodOptions = [
 ];
 
 const sortByOptions = [
-  { label: "Ngày tạo",      value: "createdDate" },
-  { label: "Ngày cập nhật", value: "updatedDate" },
+  { label: "Ngày tạo",       value: "createdDate" },
+  { label: "Ngày cập nhật",  value: "updatedDate" },
   { label: "Đăng nhập cuối", value: "lastLoginDate" },
-  { label: "Username",      value: "username" },
+  { label: "Tên đăng nhập",  value: "username" },
 ];
 
 const sortDirOptions = [
@@ -61,8 +62,10 @@ export function UserToolbar({
   search, email, username, phone, period, statusFilters, fromDate, toDate,
   sortBy, sortDir, isSyncing,
   onSearchChange, onEmailChange, onUsernameChange, onPhoneChange, onPeriodChange,
-  onStatusFiltersChange, onDateRangeChange, onSortByChange, onSortDirChange, onRefresh,
+  onStatusFiltersChange, onDateRangeChange, onSortByChange, onSortDirChange, onRefresh, onResetFilters,
 }: UserToolbarProps) {
+  const hasFilters = Boolean(search || email || username || phone || period !== "all" || statusFilters.length > 0);
+
   return (
     <div className="rounded-xl border border-slate-300 bg-white p-4 dark:border-slate-600 dark:bg-slate-900">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -71,17 +74,29 @@ export function UserToolbar({
             Quản lý người dùng
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Theo dõi tài khoản theo email, username, phone và trạng thái hoạt động
+            Theo dõi tài khoản theo email, tên đăng nhập, số điện thoại và trạng thái hoạt động
           </p>
         </div>
-        <button
-          type="button"
-          className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-slate-400 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600/30 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 dark:focus:ring-blue-300/30"
-          onClick={onRefresh}
-        >
-          <RefreshCw className="h-4 w-4" />
-          Tải lại
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {hasFilters && onResetFilters ? (
+            <button
+              type="button"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-slate-400 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600/30 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 dark:focus:ring-blue-300/30"
+              onClick={onResetFilters}
+            >
+              <RotateCcw className="h-4 w-4" />
+              Xóa lọc
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-slate-400 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600/30 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 dark:focus:ring-blue-300/30"
+            onClick={onRefresh}
+          >
+            <RefreshCw className="h-4 w-4" />
+            Tải lại
+          </button>
+        </div>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-4">
@@ -89,7 +104,7 @@ export function UserToolbar({
           label="Tìm kiếm chung"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Tìm email, username, phone..."
+          placeholder="Tìm email, tên đăng nhập, số điện thoại..."
         />
         <Select
           label="Thời gian"
@@ -129,16 +144,16 @@ export function UserToolbar({
           placeholder="Lọc riêng theo email"
         />
         <Input
-          label="Username"
+          label="Tên đăng nhập"
           value={username}
           onChange={(e) => onUsernameChange(e.target.value)}
-          placeholder="Lọc riêng theo username"
+          placeholder="Lọc riêng theo tên đăng nhập"
         />
         <Input
-          label="Phone"
+          label="Số điện thoại"
           value={phone}
           onChange={(e) => onPhoneChange(e.target.value)}
-          placeholder="Lọc riêng theo phone"
+          placeholder="Lọc riêng theo số điện thoại"
         />
         {isSyncing && (
           <span className="self-center text-xs text-slate-600 dark:text-slate-300">

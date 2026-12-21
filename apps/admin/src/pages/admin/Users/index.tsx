@@ -1,3 +1,4 @@
+import { AlertCircle } from "lucide-react";
 import { EmptyState } from "@ntphong04102k4/core-sdk";
 
 import { UserDetailModal } from "./Component/UserDetailModal";
@@ -54,6 +55,7 @@ export default function AdminUsersPage() {
         onSortByChange={userManager.setSortBy}
         onSortDirChange={userManager.setSortDir}
         onRefresh={() => void userManager.refetch()}
+        onResetFilters={userManager.resetFilters}
       />
 
       <UserSummary
@@ -64,8 +66,9 @@ export default function AdminUsersPage() {
       />
 
       {userManager.error ? (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
-          {getUserListErrorMessage(userManager.error)}
+        <div className="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-200">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{getUserListErrorMessage(userManager.error)}</span>
         </div>
       ) : null}
 

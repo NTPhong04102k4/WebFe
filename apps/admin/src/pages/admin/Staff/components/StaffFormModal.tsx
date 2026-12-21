@@ -1,4 +1,5 @@
 import type { UseFormReturn } from "react-hook-form";
+import { Save, X } from "lucide-react";
 
 import { Input, Select, type SelectOption, Modal } from "@ntphong04102k4/core-sdk";
 import type { StaffResponse } from "@soldcars/shared/services/api/functions/staff/staff.types";
@@ -60,8 +61,12 @@ export function StaffFormModal({
       size="lg"
       footer={
         <div className="flex justify-end gap-2">
-          <ActionButton onClick={onClose}>Huỷ</ActionButton>
+          <ActionButton onClick={onClose}>
+            <X className="mr-1.5 h-4 w-4" />
+            Huỷ
+          </ActionButton>
           <ActionButton variant="primary" onClick={onSave} disabled={isSavePending}>
+            <Save className="mr-1.5 h-4 w-4" />
             Lưu
           </ActionButton>
         </div>
@@ -69,7 +74,7 @@ export function StaffFormModal({
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
-          label="Username"
+          label="Tên đăng nhập"
           required={!editing}
           disabled={Boolean(editing)}
           error={errors.username?.message}
@@ -84,7 +89,7 @@ export function StaffFormModal({
         />
         {!editing ? (
           <Input
-            label="Password"
+            label="Mật khẩu"
             type="password"
             required
             error={errors.password?.message}

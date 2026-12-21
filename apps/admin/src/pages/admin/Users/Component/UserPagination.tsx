@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Select } from "@ntphong04102k4/core-sdk";
 import type { PagedUsersResponse } from "@soldcars/shared/shared/types/Reponse/auth/user";
 
@@ -34,19 +35,21 @@ export function UserPagination({ page, pageSize, data, onPageChange, onPageSizeC
         </div>
         <button
           type="button"
-          className="rounded-lg border-2 border-slate-400 px-3 py-1.5 text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-500 dark:text-slate-100 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1 rounded-lg border-2 border-slate-400 px-3 py-1.5 text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-500 dark:text-slate-100 dark:hover:bg-slate-800"
           disabled={!data.hasPreviousPage}
           onClick={() => onPageChange(Math.max(1, page - 1))}
         >
+          <ChevronLeft className="h-4 w-4" />
           Trước
         </button>
         <button
           type="button"
-          className="rounded-lg border-2 border-slate-400 px-3 py-1.5 text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-500 dark:text-slate-100 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1 rounded-lg border-2 border-slate-400 px-3 py-1.5 text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-500 dark:text-slate-100 dark:hover:bg-slate-800"
           disabled={!data.hasNextPage}
           onClick={() => onPageChange(Math.min(totalPages, page + 1))}
         >
           Sau
+          <ChevronRight className="h-4 w-4" />
         </button>
       </div>
     </div>

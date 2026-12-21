@@ -116,11 +116,11 @@ export default function AdminLoginPage() {
         </button>
       </form>
 
-      <p className="mt-4 text-center text-xs text-slate-500">
+      <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
         Là khách hàng?{' '}
         <a
           href={`${ENV.WEB_URL.replace(/\/+$/, '')}/auth/login`}
-          className="text-blue-600 hover:underline"
+          className="font-medium text-blue-600 hover:underline dark:text-blue-300"
         >
           Đăng nhập thường
         </a>

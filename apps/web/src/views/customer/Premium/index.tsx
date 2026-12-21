@@ -1,6 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import {
+  Ban,
+  Check,
+  CheckCircle2,
+  Crown,
+  History,
+  QrCode,
+  RefreshCw,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { notify } from "@ntphong04102k4/core-sdk";
 import { usePremiumPlans, useMySubscription, usePremiumMutations } from "@soldcars/shared/query/premium/usePremiumQueries";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
@@ -37,11 +49,7 @@ function getStyle(tier?: string) {
 }
 
 function CheckIcon() {
-  return (
-    <svg className="h-4 w-4 shrink-0 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-    </svg>
-  );
+  return <Check className="h-4 w-4 shrink-0 text-green-500" />;
 }
 
 function PlanCard({
@@ -136,9 +144,11 @@ function PlanCard({
         </div>
       ) : (
         <button
+          type="button"
           onClick={() => onSubscribe(plan)}
-          className={`w-full rounded-xl bg-gradient-to-r py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 ${style.gradient}`}
+          className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 ${style.gradient}`}
         >
+          <Sparkles className="h-4 w-4" />
           Đăng ký ngay
         </button>
       )}
@@ -164,12 +174,12 @@ function RenewQRModal({
         <div className="flex items-center justify-between border-b px-6 py-4">
           <h2 className="text-lg font-semibold text-slate-900">Thanh toán gia hạn</h2>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Đóng"
             className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
           >
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <X className="h-5 w-5" />
           </button>
         </div>
         <QRPaymentPanel
@@ -286,7 +296,8 @@ export default function PremiumPlansPage() {
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       {/* Hero */}
       <div className="text-center">
-        <span className="inline-block rounded-full bg-blue-100 px-4 py-1 text-sm font-semibold text-blue-700">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-4 py-1 text-sm font-semibold text-blue-700">
+          <Crown className="h-4 w-4" />
           Thành viên Premium
         </span>
         <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-slate-900">
@@ -295,6 +306,15 @@ export default function PremiumPlansPage() {
         <p className="mx-auto mt-3 max-w-xl text-base text-slate-500">
           Mở khóa tính năng độc quyền, ưu tiên hỗ trợ và nhiều quyền lợi hấp dẫn cùng các gói Premium.
         </p>
+        <div className="mt-4">
+          <Link
+            href="/premium/history"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline"
+          >
+            <History className="h-4 w-4" />
+            Xem lịch sử đăng ký gói
+          </Link>
+        </div>
       </div>
 
       {/* Toggle billing */}
@@ -338,19 +358,23 @@ export default function PremiumPlansPage() {
             <div className="flex gap-2">
               {currentSub.daysRemaining <= 7 && (
                 <button
+                  type="button"
                   onClick={handleRenew}
                   disabled={renew.isPending}
-                  className="rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
                 >
+                  <RefreshCw className="h-4 w-4" />
                   {renew.isPending ? "..." : "Gia hạn"}
                 </button>
               )}
               {currentSub.autoRenew && (
                 <button
+                  type="button"
                   onClick={handleCancel}
                   disabled={cancel.isPending}
-                  className="rounded-lg border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
                 >
+                  <Ban className="h-4 w-4" />
                   {cancel.isPending ? "..." : "Hủy gia hạn"}
                 </button>
               )}
@@ -407,24 +431,30 @@ export default function PremiumPlansPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               <button
+                type="button"
                 onClick={handleRefreshQR}
                 disabled={getPendingQr.isPending}
-                className="rounded-lg border border-amber-400 px-4 py-1.5 text-sm font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400 px-4 py-1.5 text-sm font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50"
               >
+                <QrCode className="h-4 w-4" />
                 {getPendingQr.isPending ? "..." : "Xem lại QR"}
               </button>
               <button
+                type="button"
                 onClick={handleActivatePending}
                 disabled={activateSubscription.isPending}
-                className="rounded-lg bg-amber-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50"
               >
+                <CheckCircle2 className="h-4 w-4" />
                 {activateSubscription.isPending ? "Đang kiểm tra..." : "Tôi đã chuyển khoản"}
               </button>
               <button
+                type="button"
                 onClick={handleCancelPending}
                 disabled={cancelPending.isPending}
-                className="rounded-lg border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50"
               >
+                <X className="h-4 w-4" />
                 {cancelPending.isPending ? "..." : "Hủy đơn chờ"}
               </button>
             </div>

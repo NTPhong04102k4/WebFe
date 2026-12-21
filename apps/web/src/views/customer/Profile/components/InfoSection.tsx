@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Pencil, Save, X } from "lucide-react";
 
 import { Input, Select } from "@ntphong04102k4/core-sdk";
 import {
@@ -8,6 +9,14 @@ import {
   type ProfileEditValues,
 } from "@soldcars/shared/query/user/useProfileQuery";
 import { useUnsavedChangesStore } from "@soldcars/shared/stores/unsavedChangesStore";
+
+function formatLocalDateOnly(value?: string) {
+  if (!value) return "—";
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  if (match) return `${match[3]}/${match[2]}/${match[1]}`;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("vi-VN");
+}
 
 const GENDER_LABEL: Record<string, string> = {
   Male: "Nam",
@@ -83,9 +92,11 @@ export function InfoSection({ defaultValues, onSave, isSaving }: InfoSectionProp
         <div className="flex items-center justify-between">
           <h2 className="font-semibold text-slate-900">Thông tin cá nhân</h2>
           <button
+            type="button"
             onClick={() => setEditing(true)}
-            className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
+            <Pencil className="h-4 w-4" />
             Chỉnh sửa
           </button>
         </div>
@@ -93,7 +104,7 @@ export function InfoSection({ defaultValues, onSave, isSaving }: InfoSectionProp
         <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <InfoRow label="Họ tên" value={defaultValues.fullName} />
           <InfoRow label="Email" value={defaultValues.email} />
-          <InfoRow label="Username" value={defaultValues.username} />
+          <InfoRow label="Tên đăng nhập" value={defaultValues.username} />
           <InfoRow label="Số CCCD/CMND" value={defaultValues.identityNumber} />
           <InfoRow label="Số điện thoại" value={defaultValues.phone || "—"} />
           <InfoRow label="Địa chỉ" value={defaultValues.address || "—"} wide />
@@ -107,11 +118,7 @@ export function InfoSection({ defaultValues, onSave, isSaving }: InfoSectionProp
           />
           <InfoRow
             label="Ngày sinh"
-            value={
-              defaultValues.dateOfBirth
-                ? new Date(defaultValues.dateOfBirth).toLocaleDateString("vi-VN")
-                : "—"
-            }
+            value={formatLocalDateOnly(defaultValues.dateOfBirth)}
           />
         </dl>
       </div>
@@ -141,10 +148,10 @@ export function InfoSection({ defaultValues, onSave, isSaving }: InfoSectionProp
         />
 
         <Input
-          label="Username"
+          label="Tên đăng nhập"
           required
           error={errors.username?.message}
-          placeholder="username"
+          placeholder="Tên đăng nhập"
           {...register("username")}
         />
 
@@ -191,15 +198,17 @@ export function InfoSection({ defaultValues, onSave, isSaving }: InfoSectionProp
           <button
             type="submit"
             disabled={isSaving || !isDirty}
-            className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
+            <Save className="h-4 w-4" />
             {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
           </button>
           <button
             type="button"
             onClick={handleCancel}
-            className="rounded-lg border border-slate-200 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
+            <X className="h-4 w-4" />
             Hủy
           </button>
         </div>

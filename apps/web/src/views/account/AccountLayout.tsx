@@ -12,6 +12,7 @@ const links = [
   { to: "/appointments", label: "Lịch hẹn" },
   { to: "/account/work-orders", label: "Phiếu sửa chữa" },
   { to: "/account/insurance", label: "Bảo hiểm" },
+  { to: "/account/loyalty", label: "Điểm thành viên" },
   { to: "/account/reviews", label: "Đánh giá" },
 ];
 

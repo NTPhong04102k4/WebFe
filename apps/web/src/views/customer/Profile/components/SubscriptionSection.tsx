@@ -1,7 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Ban,
+  Check,
+  CheckCircle2,
+  Crown,
+  History,
+  Layers,
+  RefreshCw,
+  X,
+  XCircle,
+} from "lucide-react";
 import { notify } from "@ntphong04102k4/core-sdk";
 import {
   useMySubscription,
@@ -80,18 +94,18 @@ export function SubscriptionSection() {
               "Trợ lý AI tư vấn mua xe",
             ].map((benefit) => (
               <li key={benefit} className="flex items-center gap-2 text-sm text-slate-600">
-                <svg className="h-4 w-4 shrink-0 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
+                <Check className="h-4 w-4 shrink-0 text-blue-500" />
                 {benefit}
               </li>
             ))}
           </ul>
           <button
+            type="button"
             onClick={() => router.push("/premium")}
-            className="mt-4 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
-            Khám phá các gói →
+            Khám phá các gói
+            <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -125,9 +139,7 @@ export function SubscriptionSection() {
         {/* Near-expiry warning */}
         {isNearExpiry && (
           <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
-            <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-            </svg>
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
             <div>
               <p className="text-sm font-medium text-amber-800">
                 Gói sắp hết hạn trong <strong>{sub.daysRemaining} ngày</strong>
@@ -142,9 +154,7 @@ export function SubscriptionSection() {
         {/* Expired warning */}
         {isExpired && (
           <div className="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
-            <svg className="mt-0.5 h-4 w-4 shrink-0 text-red-500" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-            </svg>
+            <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
             <div>
               <p className="text-sm font-medium text-red-800">
                 Gói đã hết hạn vào <strong>{endDate}</strong>
@@ -164,9 +174,7 @@ export function SubscriptionSection() {
               </p>
               <p className="mt-1 text-xl font-bold">{sub.planName}</p>
             </div>
-            <svg className="h-8 w-8 opacity-30" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
+            <Layers className="h-8 w-8 opacity-30" />
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-3">
@@ -206,33 +214,39 @@ export function SubscriptionSection() {
         <div className="mt-4 flex flex-wrap gap-2">
           {isActive && (isExpired || isNearExpiry) && (
             <button
+              type="button"
               onClick={handleRenew}
               disabled={renew.isPending}
-              className={`rounded-lg px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-50 ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-50 ${
                 isExpired
                   ? "bg-red-600 hover:bg-red-700"
                   : "bg-blue-600 hover:bg-blue-700"
               }`}
             >
+              <RefreshCw className="h-4 w-4" />
               {renew.isPending ? "Đang xử lý..." : isExpired ? "Gia hạn ngay" : "Gia hạn gói"}
             </button>
           )}
           {isPending && (
             <>
               <button
+                type="button"
                 onClick={handleActivatePending}
                 disabled={activateSubscription.isPending}
-                className="rounded-lg bg-amber-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50"
               >
+                <CheckCircle2 className="h-4 w-4" />
                 {activateSubscription.isPending ? "Đang kiểm tra..." : "Tôi đã chuyển khoản"}
               </button>
               <button
+                type="button"
                 onClick={() => cancelPending.mutate(undefined, {
                   onSuccess: () => notify.success("Đã hủy đơn chờ thanh toán."),
                 })}
                 disabled={cancelPending.isPending}
-                className="rounded-lg border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
               >
+                <X className="h-4 w-4" />
                 {cancelPending.isPending ? "..." : "Hủy đơn chờ"}
               </button>
             </>
@@ -240,21 +254,32 @@ export function SubscriptionSection() {
           {/* Ẩn nút Hủy khi đã hết hạn hoặc đã cancelled */}
           {isActive && !isExpired && !isCancelled && sub.autoRenew && (
             <button
+              type="button"
               onClick={handleCancel}
               disabled={cancel.isPending}
-              className="rounded-lg border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
+              <Ban className="h-4 w-4" />
               {cancel.isPending ? "Đang hủy..." : "Hủy gia hạn"}
             </button>
           )}
           {!isExpired && (
             <button
+              type="button"
               onClick={() => router.push("/premium")}
-              className="rounded-lg border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
+              <Crown className="h-4 w-4" />
               Đổi gói
             </button>
           )}
+          <Link
+            href="/premium/history"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <History className="h-4 w-4" />
+            Lịch sử gói
+          </Link>
         </div>
 
         {isActive && !isExpired && sub.autoRenew && (
@@ -271,12 +296,12 @@ export function SubscriptionSection() {
             <div className="flex items-center justify-between border-b px-6 py-4">
               <h2 className="text-lg font-semibold text-slate-900">Thanh toán gia hạn</h2>
               <button
+                type="button"
                 onClick={() => setRenewQrData(null)}
+                aria-label="Đóng"
                 className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
               >
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <X className="h-5 w-5" />
               </button>
             </div>
 

@@ -1,4 +1,5 @@
 import type { UseFormReturn } from "react-hook-form";
+import { Save, X } from "lucide-react";
 
 import { Input, Modal } from "@ntphong04102k4/core-sdk";
 import type { StaffResponse } from "@soldcars/shared/services/api/functions/staff/staff.types";
@@ -23,8 +24,12 @@ export function StaffPasswordModal({ target, form, onSave, onClose, isPending }:
       title={`Đổi mật khẩu${target ? ` — ${target.fullName}` : ""}`}
       footer={
         <div className="flex justify-end gap-2">
-          <ActionButton onClick={onClose}>Huỷ</ActionButton>
+          <ActionButton onClick={onClose}>
+            <X className="mr-1.5 h-4 w-4" />
+            Huỷ
+          </ActionButton>
           <ActionButton variant="primary" onClick={onSave} disabled={isPending}>
+            <Save className="mr-1.5 h-4 w-4" />
             Lưu
           </ActionButton>
         </div>

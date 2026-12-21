@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, X, Zap } from "lucide-react";
+import { ArrowRight, Lock, X, Zap } from "lucide-react";
 import { usePremiumPlans } from "@soldcars/shared/query/premium/usePremiumQueries";
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import type { PremiumPlan } from "@soldcars/shared/services/api/functions/premium/premium.types";
@@ -93,16 +93,20 @@ export default function PremiumGateModal({ featureTitle, featureDescription, onC
         {/* Footer */}
         <div className="flex gap-3 border-t px-6 py-4">
           <button
+            type="button"
             onClick={onClose}
-            className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
+            <X className="h-4 w-4" />
             Để sau
           </button>
           <button
+            type="button"
             onClick={() => { onClose(); router.push("/premium"); }}
-            className="flex-1 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
           >
             Xem tất cả gói
+            <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       </div>

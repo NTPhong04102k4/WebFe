@@ -56,20 +56,20 @@ export function UserDetailModal({ user, onClose }: UserDetailModalProps) {
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <DetailItem label="User ID" value={String(user.userID)} />
-            <DetailItem label="Mã user" value={user.userCode || "-"} />
+            <DetailItem label="ID người dùng" value={String(user.userID)} />
+            <DetailItem label="Mã người dùng" value={user.userCode || "-"} />
             <DetailItem label="Email" value={user.email || "-"} />
-            <DetailItem label="Username" value={user.username || "-"} />
+            <DetailItem label="Tên đăng nhập" value={user.username || "-"} />
             <DetailItem label="CMND / CCCD" value={(user as UserProfile & { identityNumber?: string }).identityNumber || "-"} />
-            <DetailItem label="Phone" value={user.phone || "-"} />
-            <DetailItem label="Email verified" value={user.emailVerified ? "Đã xác thực" : "Chưa xác thực"} />
-            <DetailItem label="Phone verified" value={user.phoneVerified ? "Đã xác thực" : "Chưa xác thực"} />
+            <DetailItem label="Số điện thoại" value={user.phone || "-"} />
+            <DetailItem label="Xác thực email" value={user.emailVerified ? "Đã xác thực" : "Chưa xác thực"} />
+            <DetailItem label="Xác thực số điện thoại" value={user.phoneVerified ? "Đã xác thực" : "Chưa xác thực"} />
             <DetailItem label="Trạng thái" value={user.isActive ? "Đang hoạt động" : "Tạm dừng"} />
             <DetailItem label="Khóa tài khoản" value={user.isLocked ? `Có, đến ${formatDate(user.lockUntil)}` : "Không"} />
             <DetailItem label="Ngày tạo" value={formatDate(user.createdDate)} />
             <DetailItem label="Cập nhật" value={formatDate(user.updatedDate)} />
             <DetailItem label="Đăng nhập cuối" value={formatDate(user.lastLoginDate)} />
-            <DetailItem label="Login attempts" value={String(user.loginAttempts ?? 0)} />
+            <DetailItem label="Số lần đăng nhập sai" value={String(user.loginAttempts ?? 0)} />
           </div>
           <DetailItem label="Địa chỉ" value={user.address || "-"} />
         </div>

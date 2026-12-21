@@ -103,6 +103,7 @@ export default function LoginPage() {
           </label>
           <input
             {...register("usernameOrPhoneOrEmail")}
+            autoComplete="username"
             className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             placeholder="Nhập tài khoản, email hoặc số điện thoại"
           />
@@ -122,12 +123,14 @@ export default function LoginPage() {
             <input
               {...register("password")}
               type={showPwd ? "text" : "password"}
+              autoComplete="current-password"
               className="w-full rounded-lg border border-slate-300 px-3 py-2.5 pr-10 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               placeholder="Nhập mật khẩu"
             />
             <button
               type="button"
               onClick={() => setShowPwd(!showPwd)}
+              aria-label={showPwd ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
             >
               {showPwd ? (

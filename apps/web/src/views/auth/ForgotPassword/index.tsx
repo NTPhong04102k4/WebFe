@@ -14,11 +14,12 @@ export default function ForgotPasswordPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!email) return
+    const trimmed = email.trim()
+    if (!trimmed) return
     try {
-      await forgotPasswordAsync({ email })
+      await forgotPasswordAsync({ email: trimmed })
       notify.success('Mã tạm thời đã được gửi! Kiểm tra hộp thư của bạn.')
-      router.push(`/auth/reset-password?email=${encodeURIComponent(email)}`)
+      router.push(`/auth/reset-password?email=${encodeURIComponent(trimmed)}`)
     } catch {
       // interceptor đã xử lý error toast
     }

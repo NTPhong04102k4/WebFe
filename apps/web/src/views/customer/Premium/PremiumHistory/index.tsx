@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Crown, QrCode, X } from "lucide-react";
 
 import { formatCurrency } from "@soldcars/shared/common/utils/formatCurrency";
 import { useMySubscriptionHistory } from "@soldcars/shared/query/premium/usePremiumQueries";
@@ -78,7 +78,7 @@ function SubscriptionRow({
           )}
         </div>
         <div className="text-sm text-slate-500">
-          {fmt(item.startDate)} → {fmt(item.endDate)}
+          {fmt(item.startDate)} – {fmt(item.endDate)}
         </div>
         <div className="text-xs text-slate-400">
           Đăng ký: {fmt(item.createdDate)}
@@ -97,13 +97,15 @@ function SubscriptionRow({
         </div>
         {isPending && (
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onOpenQr(item);
             }}
             disabled={isLoadingQr}
-            className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
           >
+            <QrCode className="h-3.5 w-3.5" />
             {isLoadingQr ? "Đang tải..." : "Xem QR"}
           </button>
         )}
@@ -232,8 +234,9 @@ export default function PremiumHistoryPage() {
         </div>
         <Link
           href="/premium"
-          className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
+          <Crown className="h-4 w-4" />
           Xem gói hiện tại
         </Link>
       </div>
@@ -268,21 +271,25 @@ export default function PremiumHistoryPage() {
           {totalPages > 1 && (
             <div className="mt-6 flex items-center justify-center gap-2">
               <button
+                type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 disabled:opacity-40 hover:bg-slate-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
               >
+                <ChevronLeft className="h-4 w-4" />
                 Trước
               </button>
               <span className="text-sm text-slate-500">
                 {page} / {totalPages}
               </span>
               <button
+                type="button"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 disabled:opacity-40 hover:bg-slate-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
               >
                 Sau
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           )}

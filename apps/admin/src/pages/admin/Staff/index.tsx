@@ -1,6 +1,16 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { KeyRound, Lock, Plus, ShieldCheck, Trash2, Unlock } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  KeyRound,
+  Lock,
+  Pencil,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  Unlock,
+} from "lucide-react";
 
 import { DataTable } from "@ntphong04102k4/core-sdk";
 import type { StaffResponse } from "@soldcars/shared/services/api/functions/staff/staff.types";
@@ -35,14 +45,14 @@ function MetricCard({
 }) {
   const tones = {
     slate: "bg-slate-50 text-slate-900 dark:bg-slate-800 dark:text-slate-100",
-    green: "bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-100",
-    blue: "bg-blue-50 text-blue-800 dark:bg-blue-900/30 dark:text-blue-100",
-    red: "bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-100",
+    green: "bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200",
+    blue: "bg-blue-50 text-blue-800 dark:bg-blue-900/30 dark:text-blue-200",
+    red: "bg-red-50 text-red-800 dark:bg-red-900/40 dark:text-red-200",
   }[tone];
 
   return (
     <div className={`rounded-lg border border-slate-200 p-4 dark:border-slate-700 ${tones}`}>
-      <div className="text-xs font-medium uppercase tracking-wide opacity-75">{label}</div>
+      <div className="text-xs font-medium uppercase tracking-wide opacity-80">{label}</div>
       <div className="mt-2 text-2xl font-semibold">{value}</div>
     </div>
   );
@@ -54,23 +64,23 @@ export default function StaffPage() {
   const columns = useMemo<ColumnDef<StaffResponse>[]>(
     () => [
       {
-        header: "Staff",
+        header: "Nhân viên",
         cell: ({ row }) => (
           <div>
             <div className="font-medium text-slate-900 dark:text-slate-100">
               {row.original.fullName}
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              {row.original.staffCode || `#${staffIdOf(row.original)}`} -{" "}
+              {row.original.staffCode || `#${staffIdOf(row.original)}`} ·{" "}
               {row.original.username}
             </div>
           </div>
         ),
       },
       { header: "Email", accessorKey: "email" },
-      { header: "Phone", accessorKey: "phone" },
+      { header: "Số điện thoại", accessorKey: "phone" },
       {
-        header: "Role",
+        header: "Vai trò",
         cell: ({ row }) => (
           <Badge
             tone={
@@ -86,19 +96,19 @@ export default function StaffPage() {
         ),
       },
       {
-        header: "Location",
+        header: "Chi nhánh",
         cell: ({ row }) => locationNameOf(row.original),
       },
       {
-        header: "Status",
+        header: "Trạng thái",
         cell: ({ row }) => (
           <Badge tone={isActiveStaff(row.original) ? "green" : "slate"}>
-            {isActiveStaff(row.original) ? "Active" : "Inactive"}
+            {isActiveStaff(row.original) ? "Hoạt động" : "Đã khóa"}
           </Badge>
         ),
       },
       {
-        header: "Created",
+        header: "Ngày tạo",
         cell: ({ row }) => formatDate(row.original.createdDate),
       },
       {
@@ -109,16 +119,19 @@ export default function StaffPage() {
           const isSelf = sameStaff(h.currentUserId, staff);
           return (
             <div className="flex flex-wrap gap-2">
-              <ActionButton onClick={() => h.openEdit(staff)}>Sửa</ActionButton>
+              <ActionButton onClick={() => h.openEdit(staff)}>
+                <Pencil className="mr-1.5 h-4 w-4" />
+                Sửa
+              </ActionButton>
               <ActionButton onClick={() => h.openPassword(staff)}>
-                <KeyRound className="mr-2 h-4 w-4" />
+                <KeyRound className="mr-1.5 h-4 w-4" />
                 Mật khẩu
               </ActionButton>
               <ActionButton disabled={isSelf} onClick={() => h.onToggleStatus(staff)}>
                 {isActiveStaff(staff) ? (
-                  <Lock className="mr-2 h-4 w-4" />
+                  <Lock className="mr-1.5 h-4 w-4" />
                 ) : (
-                  <Unlock className="mr-2 h-4 w-4" />
+                  <Unlock className="mr-1.5 h-4 w-4" />
                 )}
                 {isActiveStaff(staff) ? "Khóa" : "Mở"}
               </ActionButton>
@@ -127,7 +140,7 @@ export default function StaffPage() {
                 disabled={isSelf}
                 onClick={() => h.setConfirmDeleteStaff(staff)}
               >
-                <Trash2 className="mr-2 h-4 w-4" />
+                <Trash2 className="mr-1.5 h-4 w-4" />
                 Xóa
               </ActionButton>
             </div>
@@ -141,17 +154,17 @@ export default function StaffPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Quản lý Nhân viên"
-        description="Tạo, cập nhật, khóa/mở khóa, đổi mật khẩu và xóa nhân viên/admin."
+        title="Quản lý nhân viên"
+        description="Tạo, cập nhật, khóa/mở khóa, đổi mật khẩu và xóa nhân viên/quản trị viên."
         action={
           <div className="flex flex-wrap gap-2">
             <ActionButton onClick={h.openRecovery}>
-              <ShieldCheck className="mr-2 h-4 w-4" />
-              Recover SuperAdmin
+              <ShieldCheck className="mr-1.5 h-4 w-4" />
+              Khôi phục SuperAdmin
             </ActionButton>
             <ActionButton variant="primary" onClick={h.openCreate}>
-              <Plus className="mr-2 h-4 w-4" />
-              Tạo staff
+              <Plus className="mr-1.5 h-4 w-4" />
+              Tạo nhân viên
             </ActionButton>
           </div>
         }
@@ -159,8 +172,8 @@ export default function StaffPage() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <MetricCard label="Tổng nhân viên" value={h.totalCount} tone="blue" />
-        <MetricCard label="Đang hoạt động" value={h.activeCount} tone="green" />
-        <MetricCard label="Đã khóa" value={h.inactiveCount} tone="red" />
+        <MetricCard label="Đang hoạt động (trang)" value={h.activeCount} tone="green" />
+        <MetricCard label="Đã khóa (trang)" value={h.inactiveCount} tone="red" />
       </div>
 
       <StaffFilters
@@ -189,6 +202,7 @@ export default function StaffPage() {
             disabled={(h.query.page ?? 1) <= 1}
             onClick={() => h.setPage((h.query.page ?? 1) - 1)}
           >
+            <ChevronLeft className="mr-1 h-4 w-4" />
             Trước
           </ActionButton>
           <span className="px-2 py-2">
@@ -199,6 +213,7 @@ export default function StaffPage() {
             onClick={() => h.setPage((h.query.page ?? 1) + 1)}
           >
             Sau
+            <ChevronRight className="ml-1 h-4 w-4" />
           </ActionButton>
         </div>
       </div>

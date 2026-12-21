@@ -151,6 +151,8 @@ export const API = {
     techSpecCreate: (id: string | number) => `/cars/${id}/tech-spec`,
     techSpecEdit: (id: string | number) => `/cars/${id}/tech-spec`,
     inquiries: (id: string | number) => `/cars/${id}/inquiries`,
+    inspection: (id: string | number) => `/cars/${id}/inspection`,
+    inspectionPdf: (id: string | number) => `/cars/${id}/inspection/pdf`,
   },
   carInquiry: {
     list: "/car-inquiries",
@@ -350,6 +352,10 @@ export const API = {
     list: "/admin/broadcasts",
     detail: (id: string | number) => `/admin/broadcasts/${id}`,
     send: (id: string | number) => `/admin/broadcasts/${id}/send`,
+  },
+  loyalty: {
+    /** GET /loyalty/me — Customer */
+    me: "/loyalty/me",
   },
 } as const;
 

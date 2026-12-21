@@ -23,6 +23,9 @@ import {
   isActiveStaff,
   staffDefaults,
   staffIdOf,
+  validateRecoveryForm,
+  validateStaffForm,
+  validateStaffPasswordForm,
   type PasswordForm,
   type RecoveryForm,
   type StaffForm,
@@ -143,16 +146,13 @@ export function useStaffHandler(): StaffHandlerReturn {
   };
 
   const saveStaff = async (values: StaffForm) => {
+    const validationErr = validateStaffForm(values, Boolean(editing));
+    if (validationErr) {
+      notify.error(validationErr);
+      return;
+    }
     const locationID = Number(values.locationID);
     const roleID = Number(values.roleID);
-    if (!locationID) {
-      form.setError("locationID", { message: "Vui lòng chọn chi nhánh" });
-      return;
-    }
-    if (!roleID) {
-      form.setError("roleID", { message: "Vui lòng chọn chức vụ" });
-      return;
-    }
     try {
       if (editing) {
         const body: UpdateStaffRequest = {
@@ -209,6 +209,11 @@ export function useStaffHandler(): StaffHandlerReturn {
 
   const savePassword = async (values: PasswordForm) => {
     if (!passwordTarget) return;
+    const validationErr = validateStaffPasswordForm(values);
+    if (validationErr) {
+      notify.error(validationErr);
+      return;
+    }
     try {
       await mutations.updateStaffPassword.mutateAsync({
         staffId: staffIdOf(passwordTarget),
@@ -226,8 +231,9 @@ export function useStaffHandler(): StaffHandlerReturn {
   };
 
   const recoverSuperAdmin = async (values: RecoveryForm) => {
-    if (values.newPassword !== values.confirmPassword) {
-      notify.info("Mật khẩu xác nhận không khớp");
+    const validationErr = validateRecoveryForm(values);
+    if (validationErr) {
+      notify.info(validationErr);
       return;
     }
     try {

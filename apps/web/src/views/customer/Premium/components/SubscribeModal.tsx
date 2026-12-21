@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowRight, X } from "lucide-react";
 import { notify } from "@ntphong04102k4/core-sdk";
 import { usePremiumMutations } from "@soldcars/shared/query/premium/usePremiumQueries";
 import type {
@@ -100,12 +101,12 @@ export default function SubscribeModal({
             )}
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Đóng"
             className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
           >
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <X className="h-5 w-5" />
           </button>
         </div>
 
@@ -191,17 +192,21 @@ export default function SubscribeModal({
 
             <div className="flex gap-3 border-t px-6 py-4">
               <button
+                type="button"
                 onClick={onClose}
-                className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
+                <X className="h-4 w-4" />
                 Huỷ
               </button>
               <button
+                type="button"
                 onClick={handleSubscribe}
                 disabled={subscribe.isPending}
-                className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {subscribe.isPending ? "Đang xử lý..." : "Tiếp tục"}
+                <ArrowRight className="h-4 w-4" />
               </button>
             </div>
           </>

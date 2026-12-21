@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Award, Car } from "lucide-react";
 
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import {
@@ -132,19 +133,34 @@ export default function ProfilePage() {
 
           <SubscriptionSection />
 
-          {/* Quản lý xe đã chuyển hẳn về /account/garage — trước đây phần này và
-              GaragePage là hai bản cùng chức năng, cùng gọi useCustomerVehicles. */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="text-base font-semibold text-slate-900">Xe của tôi</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Quản lý xe, lịch hẹn xưởng, phiếu sửa chữa và bảo hiểm ở khu Tài khoản dịch vụ.
-            </p>
-            <Link
-              href="/account/garage"
-              className="mt-3 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-            >
-              Mở Xe của tôi
-            </Link>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <h2 className="text-base font-semibold text-slate-900">Xe của tôi</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Quản lý xe, lịch hẹn xưởng, phiếu sửa chữa và bảo hiểm ở khu Tài khoản dịch vụ.
+              </p>
+              <Link
+                href="/account/garage"
+                className="mt-3 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+              >
+                <Car className="h-4 w-4" />
+                Mở Xe của tôi
+              </Link>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <h2 className="text-base font-semibold text-slate-900">Điểm thành viên</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Theo dõi hạng thành viên, điểm tích lũy, ưu đãi dịch vụ và lịch sử giao dịch điểm.
+              </p>
+              <Link
+                href="/account/loyalty"
+                className="mt-3 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                <Award className="h-4 w-4" />
+                Xem điểm thành viên
+              </Link>
+            </div>
           </div>
         </div>
       )}

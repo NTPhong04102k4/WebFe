@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { ShieldCheck, RotateCcw } from 'lucide-react'
+import { ArrowLeft, ShieldCheck, RotateCcw } from 'lucide-react'
 import { notify } from "@ntphong04102k4/core-sdk"
 import { useAuthQuery } from '@soldcars/shared/query/auth/useAuthQuery'
 import { extractError } from '@soldcars/shared/common/utils/errorMessage'
@@ -97,7 +98,21 @@ export default function VerifyOtpPage() {
       <p className="mb-2 text-sm text-slate-500">
         Mã OTP đã được gửi đến
       </p>
-      <p className="mb-6 text-sm font-medium text-blue-600">{email}</p>
+      <p className="mb-6 text-sm font-medium text-blue-600">{email || 'email chưa xác định'}</p>
+
+      {!email && (
+        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+          Thiếu thông tin email xác thực. Vui lòng{' '}
+          <Link href="/auth/register" className="font-semibold underline">
+            đăng ký lại
+          </Link>{' '}
+          hoặc{' '}
+          <Link href="/auth/login" className="font-semibold underline">
+            đăng nhập
+          </Link>
+          .
+        </div>
+      )}
 
       {/* OTP inputs */}
       <div className="mb-6 flex justify-center gap-2" onPaste={handlePaste}>
@@ -108,10 +123,11 @@ export default function VerifyOtpPage() {
             type="text"
             inputMode="numeric"
             maxLength={1}
+            aria-label={`Chữ số OTP thứ ${i + 1}`}
             value={d}
             onChange={(e) => handleChange(i, e.target.value)}
             onKeyDown={(e) => handleKeyDown(i, e)}
-            disabled={loading}
+            disabled={loading || !email}
             className="h-12 w-10 rounded-lg border-2 border-slate-300 text-center text-lg font-bold outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 sm:w-12"
           />
         ))}
@@ -125,9 +141,10 @@ export default function VerifyOtpPage() {
 
       {/* Resend */}
       <button
+        type="button"
         onClick={handleResend}
-        disabled={countdown > 0}
-        className="flex items-center justify-center gap-1.5 text-sm font-medium mx-auto"
+        disabled={countdown > 0 || !email}
+        className="mx-auto flex items-center justify-center gap-1.5 text-sm font-medium disabled:opacity-50"
       >
         <RotateCcw className="h-3.5 w-3.5" />
         {countdown > 0 ? (
@@ -136,6 +153,13 @@ export default function VerifyOtpPage() {
           <span className="text-blue-600 hover:underline">Gửi lại OTP</span>
         )}
       </button>
+
+      <div className="mt-4">
+        <Link href="/auth/login" className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-700">
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Quay lại đăng nhập
+        </Link>
+      </div>
 
       <p className="mt-4 text-xs text-slate-400">
         Không nhận được email? Kiểm tra thư mục spam.

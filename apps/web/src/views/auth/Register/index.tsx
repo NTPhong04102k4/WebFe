@@ -43,13 +43,14 @@ export default function RegisterPage() {
 
   const onSubmit = async (values: FormData) => {
     try {
+      const trimmedEmail = values.email.trim()
       await registerAsync({
-        username: values.username,
-        email: values.email,
+        username: values.username.trim(),
+        email: trimmedEmail,
         password: values.password,
       })
       notify.success('Đăng ký thành công! Vui lòng xác thực OTP.')
-      router.push(`/auth/verify-otp?email=${encodeURIComponent(values.email)}`)
+      router.push(`/auth/verify-otp?email=${encodeURIComponent(trimmedEmail)}`)
     } catch {
       // interceptor đã xử lý error toast
     }
@@ -106,6 +107,7 @@ export default function RegisterPage() {
             <button
               type="button"
               onClick={() => setShowPwd(!showPwd)}
+              aria-label={showPwd ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
             >
               {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

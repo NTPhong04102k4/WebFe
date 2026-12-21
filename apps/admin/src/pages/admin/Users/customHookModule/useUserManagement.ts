@@ -158,6 +158,18 @@ export function useUserManagement() {
     setPage(1);
   };
 
+  const resetFilters = () => {
+    setSearchState("");
+    setEmailState("");
+    setUsernameState("");
+    setPhoneState("");
+    setPeriodState("all");
+    setStatusFiltersState([]);
+    setFromDateState("");
+    setToDateState("");
+    setPage(1);
+  };
+
   return {
     error: usersQuery.error,
     search,
@@ -194,5 +206,6 @@ export function useUserManagement() {
     isLoading: usersQuery.isLoading,
     isSyncing: usersQuery.isFetching && !usersQuery.isLoading,
     refetch: usersQuery.refetch,
+    resetFilters,
   };
 }

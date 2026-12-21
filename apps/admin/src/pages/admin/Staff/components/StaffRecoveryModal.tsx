@@ -1,4 +1,5 @@
 import type { UseFormReturn } from "react-hook-form";
+import { KeyRound, X } from "lucide-react";
 
 import { Input, Modal } from "@ntphong04102k4/core-sdk";
 import { ActionButton } from "../../Workshop/workshopUi";
@@ -22,8 +23,12 @@ export function StaffRecoveryModal({ open, form, onSave, onClose, isPending }: P
       title="Khôi phục mật khẩu SuperAdmin"
       footer={
         <div className="flex justify-end gap-2">
-          <ActionButton onClick={onClose}>Huỷ</ActionButton>
+          <ActionButton onClick={onClose}>
+            <X className="mr-1.5 h-4 w-4" />
+            Huỷ
+          </ActionButton>
           <ActionButton variant="primary" onClick={onSave} disabled={isPending}>
+            <KeyRound className="mr-1.5 h-4 w-4" />
             Đặt lại mật khẩu
           </ActionButton>
         </div>
@@ -31,7 +36,7 @@ export function StaffRecoveryModal({ open, form, onSave, onClose, isPending }: P
     >
       <div className="space-y-4">
         <Input
-          label="Recovery code"
+          label="Mã khôi phục"
           type="password"
           required
           error={errors.recoveryCode?.message}
