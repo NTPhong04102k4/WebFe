@@ -26,6 +26,8 @@ interface NavItem {
   children?: NavChildItem[]
   superAdminOnly?: boolean
   adminOnly?: boolean
+  /** Chỉ nhân viên nghiệp vụ: Admin/SuperAdmin không tham gia nghiệp vụ nên không thấy. */
+  staffOnly?: boolean
   /** Chỉ hiện với các role này (role chính trong token). */
   roles?: string[]
 }
@@ -78,14 +80,14 @@ const navItems: NavItem[] = [
     label: 'Xưởng dịch vụ',
     icon: <Wrench className="h-4 w-4" />,
     children: [
-      { label: 'Lịch hẹn', to: '/admin/workshop/appointments' },
-      { label: 'Xe khách hàng', to: '/admin/workshop/vehicles' },
-      { label: 'Phiếu công việc', to: '/admin/workshop/work-orders' },
+      { label: 'Lịch hẹn', to: '/admin/workshop/appointments', staffOnly: true },
+      { label: 'Xe khách hàng', to: '/admin/workshop/vehicles', staffOnly: true },
+      { label: 'Phiếu công việc', to: '/admin/workshop/work-orders', staffOnly: true },
       { label: 'Danh mục dịch vụ', to: '/admin/workshop/services' },
     ],
   },
   { label: 'Đánh giá', icon: <Star className="h-4 w-4" />, to: '/admin/reviews', adminOnly: true },
-  { label: 'Hỗ trợ (Chat)', icon: <MessageSquare className="h-4 w-4" />, to: '/admin/support' },
+  { label: 'Hỗ trợ (Chat)', icon: <MessageSquare className="h-4 w-4" />, to: '/admin/support', staffOnly: true },
   { label: 'Thu Chi', icon: <TrendingUp className="h-4 w-4" />, to: '/admin/finance', roles: ['SalesManager'] },
   {
     label: 'Premium',
@@ -96,7 +98,7 @@ const navItems: NavItem[] = [
     ],
   },
   { label: 'Broadcast', icon: <Bell className="h-4 w-4" />, to: '/admin/broadcast', adminOnly: true },
-  { label: 'Khách quan tâm', icon: <UserCog className="h-4 w-4" />, to: '/admin/car-inquiries' },
+  { label: 'Khách quan tâm', icon: <UserCog className="h-4 w-4" />, to: '/admin/car-inquiries', staffOnly: true },
   { label: 'Mã giảm giá', icon: <Ticket className="h-4 w-4" />, to: '/admin/promo-codes', adminOnly: true },
   { label: 'Kho tri thức AI', icon: <Bot className="h-4 w-4" />, to: '/admin/ai-knowledge', adminOnly: true },
   { label: 'Nhật ký hệ thống', icon: <ScrollText className="h-4 w-4" />, to: '/admin/audit-logs', adminOnly: true },
@@ -128,6 +130,7 @@ function SidebarItem({
 
   if (item.superAdminOnly && !isSuperAdmin) return null
   if (item.adminOnly && !isAdmin) return null
+  if (item.staffOnly && !isStaff) return null
   if (item.roles && !(role && item.roles.includes(role))) return null
 
   if (item.children) {

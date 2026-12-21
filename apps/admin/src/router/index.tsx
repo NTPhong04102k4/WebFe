@@ -203,13 +203,28 @@ export default function AppRouter() {
           {/* Workshop */}
           <Route
             path="workshop/appointments"
-            element={<WorkshopAppointmentsPage />}
+            element={
+              <ProtectedRoute roles={[...STAFF_TIER_ROLES]}>
+                <WorkshopAppointmentsPage />
+              </ProtectedRoute>
+            }
           />
           <Route
             path="workshop/vehicles"
-            element={<CustomerVehiclesPage />}
+            element={
+              <ProtectedRoute roles={[...STAFF_TIER_ROLES]}>
+                <CustomerVehiclesPage />
+              </ProtectedRoute>
+            }
           />
-          <Route path="workshop/work-orders" element={<WorkOrdersPage />} />
+          <Route
+            path="workshop/work-orders"
+            element={
+              <ProtectedRoute roles={[...STAFF_TIER_ROLES]}>
+                <WorkOrdersPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="workshop/services" element={<ServiceCatalogPage />} />
 
           <Route
@@ -230,7 +245,14 @@ export default function AppRouter() {
               </ProtectedRoute>
             }
           />
-          <Route path="support" element={<AdminSupportChatPage />} />
+          <Route
+            path="support"
+            element={
+              <ProtectedRoute roles={[...STAFF_TIER_ROLES]}>
+                <AdminSupportChatPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="broadcast"
             element={
@@ -239,7 +261,14 @@ export default function AppRouter() {
               </ProtectedRoute>
             }
           />
-          <Route path="car-inquiries" element={<AdminCarInquiriesPage />} />
+          <Route
+            path="car-inquiries"
+            element={
+              <ProtectedRoute roles={[...STAFF_TIER_ROLES]}>
+                <AdminCarInquiriesPage />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Quản trị hệ thống: chỉ Admin/SuperAdmin */}
           <Route
