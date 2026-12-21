@@ -67,6 +67,9 @@ const AdminSupportChatPage = lazy(
   () => import("@/pages/admin/SupportChat/index")
 );
 const AdminBroadcastPage = lazy(() => import("@/pages/admin/Broadcast/index"));
+const AdminPromoCodesPage = lazy(() => import("@/pages/admin/PromoCodes"));
+const AdminAiKnowledgePage = lazy(() => import("@/pages/admin/AiKnowledge"));
+const AdminAuditLogsPage = lazy(() => import("@/pages/admin/AuditLogs"));
 const AdminCarInquiriesPage = lazy(
   () => import("@/pages/admin/CarInquiries/index")
 );
@@ -237,6 +240,32 @@ export default function AppRouter() {
             }
           />
           <Route path="car-inquiries" element={<AdminCarInquiriesPage />} />
+
+          {/* Quản trị hệ thống: chỉ Admin/SuperAdmin */}
+          <Route
+            path="promo-codes"
+            element={
+              <ProtectedRoute roles={["Admin", "SuperAdmin"]}>
+                <AdminPromoCodesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="ai-knowledge"
+            element={
+              <ProtectedRoute roles={["Admin", "SuperAdmin"]}>
+                <AdminAiKnowledgePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="audit-logs"
+            element={
+              <ProtectedRoute roles={["Admin", "SuperAdmin"]}>
+                <AdminAuditLogsPage />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Admin + SuperAdmin; khoá/xoá tài khoản chỉ SuperAdmin */}
           <Route

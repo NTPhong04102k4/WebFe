@@ -36,6 +36,8 @@ export const API = {
     changePassword: "/user/changepassword",
     sendGmailMessage: "/user/send-gmail-message",
     filesUpload: "/user/files/upload",
+    /** PATCH /user/admin/users/{userId}/lock — Admin,SuperAdmin: khoá/mở khoá khách (thu hồi phiên ngay) */
+    lock: (userId: string) => `/user/admin/users/${encodeURIComponent(userId)}/lock`,
   },
   ordersPayment: {
     /** GET /orders/payment/orders — Admin,SuperAdmin,Staff */
@@ -84,6 +86,10 @@ export const API = {
     installmentPlans: "/orders/payment/installment-plans",
     /** POST /orders/payment/promo/apply — Public */
     promoApply: "/orders/payment/promo/apply",
+    /** GET|POST /orders/payment/promo — Admin,SuperAdmin */
+    promo: "/orders/payment/promo",
+    /** DELETE /orders/payment/promo/{id} — Admin,SuperAdmin */
+    promoItem: (id: number) => `/orders/payment/promo/${id}`,
 
     // ─── Vòng đời đơn có xe: Pending → Approved → Viewed → Deposited → Confirmed ───
     /** POST — Sales,SalesManager: duyệt đơn (không duyệt đơn của chính mình) */
@@ -98,6 +104,15 @@ export const API = {
     installments: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/installments`,
     /** POST — Staff,SalesManager: thu tiền kỳ trả góp (phân bổ FIFO) */
     payInstallment: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/installments/pay`,
+  },
+
+  audit: {
+    /** GET /admin/audit-logs — Admin,SuperAdmin: nhật ký thay đổi dữ liệu */
+    logs: "/admin/audit-logs",
+    /** GET /admin/audit-logs/tables — Admin,SuperAdmin */
+    tables: "/admin/audit-logs/tables",
+    /** GET /admin/audit-logs/activities — Admin,SuperAdmin: hoạt động người dùng */
+    activities: "/admin/audit-logs/activities",
   },
 
   finance: {

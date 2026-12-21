@@ -5,6 +5,7 @@ import {
   type AdminOrderListParams,
   type RecordCashInput,
   type OrderStaffActionInput,
+  type PromoCodeInput,
 } from "@soldcars/shared/services/api/functions/orders/order.api";
 import { downloadPdfBlob, openPdfInNewTab } from "@soldcars/shared/common/utils/pdfBlob";
 import { orderKeys } from "./keys";
@@ -181,4 +182,23 @@ export function usePayInstallment(orderNumber: string) {
       queryClient.invalidateQueries({ queryKey: orderKeys.detail(orderNumber) });
     },
   });
+}
+
+// ─── Mã giảm giá (Admin) ───────────────────────────────────────────────────
+
+export function usePromoCodes(page: number, pageSize: number) {
+  return useQuery({
+    queryKey: orderKeys.promoList(page, pageSize),
+    queryFn: ({ signal }) => orderApi.promoList(page, pageSize, { signal }),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function usePromoCodeMutations() {
+  const queryClient = useQueryClient();
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: [...orderKeys.all, "promo"] });
+  return {
+    create: useMutation({ mutationFn: (body: PromoCodeInput) => orderApi.promoCreate(body), onSuccess: invalidate }),
+    remove: useMutation({ mutationFn: (id: number) => orderApi.promoDelete(id), onSuccess: invalidate }),
+  };
 }

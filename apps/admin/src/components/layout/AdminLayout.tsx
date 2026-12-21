@@ -4,6 +4,7 @@ import {
   Car, ChevronDown, ChevronRight, LayoutDashboard, LogOut,
   Menu, Package, ShoppingBag, Users, Wrench, Shield, Star,
   UserCog, MapPin, X, Briefcase, Moon, Sun, Sparkles, TrendingUp, MessageSquare, Bell,
+  Ticket, ScrollText, Bot,
 } from 'lucide-react'
 import { useAuthStore } from '@soldcars/shared/stores/authStore'
 import { resolveAppTheme, useUiPreferenceStore } from '@soldcars/shared/stores/uiStore'
@@ -96,6 +97,9 @@ const navItems: NavItem[] = [
   },
   { label: 'Broadcast', icon: <Bell className="h-4 w-4" />, to: '/admin/broadcast', adminOnly: true },
   { label: 'Khách quan tâm', icon: <UserCog className="h-4 w-4" />, to: '/admin/car-inquiries' },
+  { label: 'Mã giảm giá', icon: <Ticket className="h-4 w-4" />, to: '/admin/promo-codes', adminOnly: true },
+  { label: 'Kho tri thức AI', icon: <Bot className="h-4 w-4" />, to: '/admin/ai-knowledge', adminOnly: true },
+  { label: 'Nhật ký hệ thống', icon: <ScrollText className="h-4 w-4" />, to: '/admin/audit-logs', adminOnly: true },
   {
     label: 'Quản lý Staff',
     icon: <UserCog className="h-4 w-4" />,

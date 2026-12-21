@@ -297,6 +297,38 @@ export interface InstallmentSchedule {
   periods: InstallmentPeriod[];
 }
 
+export interface PromoCode {
+  promoCodeID: number;
+  code: string;
+  description?: string | null;
+  discountType: "Percent" | "Fixed" | string;
+  discountValue: number;
+  minOrderAmount?: number | null;
+  maxDiscountAmount?: number | null;
+  usageLimit?: number | null;
+  usedCount: number;
+  validFrom?: string | null;
+  validTo?: string | null;
+  isActive: boolean;
+}
+
+export interface PromoCodeInput {
+  code: string;
+  description?: string;
+  discountType: "Percent" | "Fixed";
+  discountValue: number;
+  minOrderAmount?: number | null;
+  maxDiscountAmount?: number | null;
+  usageLimit?: number | null;
+  validFrom?: string | null;
+  validTo?: string | null;
+}
+
+export interface PromoCodeListResult {
+  data: PromoCode[];
+  totalCount: number;
+}
+
 export const orderApi = {
   list: async (params: AdminOrderListParams, options?: ApiRequestOptions) => {
     const res = await apiClient.get<OrderListResult>(
@@ -486,6 +518,25 @@ export const orderApi = {
 
   payInstallment: async (orderNumber: string, body: RecordCashInput) => {
     const res = await apiClient.post<OperationResult>(API.ordersPayment.payInstallment(orderNumber), body);
+    return res.data;
+  },
+
+  // ─── Mã giảm giá (Admin) ────────────────────────────────────────────────
+  promoList: async (page: number, pageSize: number, options?: ApiRequestOptions) => {
+    const res = await apiClient.get<PromoCodeListResult>(
+      API.ordersPayment.promo,
+      withSignal({ params: { page, pageSize } }, options)
+    );
+    return res.data;
+  },
+
+  promoCreate: async (body: PromoCodeInput) => {
+    const res = await apiClient.post<OperationResult<PromoCode>>(API.ordersPayment.promo, body);
+    return res.data;
+  },
+
+  promoDelete: async (id: number) => {
+    const res = await apiClient.delete<OperationResult>(API.ordersPayment.promoItem(id));
     return res.data;
   },
 };

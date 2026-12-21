@@ -75,6 +75,10 @@ export const userRouteFn = {
       suppressErrorToast: true,
     } as object);
   },
+  setUserLocked: async (userId: string, isLocked: boolean) => {
+    const response = await api.patch<OperationResult>(userRoute.lock(userId), { isLocked });
+    return response.data;
+  },
   sendContactMessage: async (data: { subject: string; message: string }) => {
     const response = await api.post<OperationResult>(
       userRoute.sendGmailMessage,
