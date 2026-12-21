@@ -30,6 +30,12 @@ import type {
 } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
 
 import { monthRangeLocal, toLocalDateString } from "@soldcars/shared/common/utils/localDate";
+import {
+  appointmentStatusLabel,
+  orderStatusLabel,
+  paymentStatusLabel,
+  workOrderStatusLabel,
+} from "./dashboardHelpers";
 
 function formatDateTime(value?: string | null) {
   if (!value) return "-";
@@ -170,7 +176,7 @@ function AppointmentTable({ rows }: { rows: AppointmentViewModel[] }) {
               <td className="py-2 pr-4 font-medium">{item.appointmentNumber}</td>
               <td className="py-2 pr-4">{formatDateTime(item.scheduledDateTime)}</td>
               <td className="py-2 pr-4">{item.vehicleInfo ?? item.customerVehicleID}</td>
-              <td className="py-2">{item.status}</td>
+              <td className="py-2">{appointmentStatusLabel(item.status)}</td>
             </tr>
           ))}
         </tbody>
@@ -197,7 +203,7 @@ function WorkOrderTable({ rows }: { rows: WorkOrderViewModel[] }) {
             <tr key={item.workOrderID}>
               <td className="py-2 pr-4 font-medium">{item.workOrderNumber}</td>
               <td className="py-2 pr-4">{item.vehicleInfo ?? item.customerVehicleID}</td>
-              <td className="py-2 pr-4">{item.status}</td>
+              <td className="py-2 pr-4">{workOrderStatusLabel(item.status)}</td>
               <td className="py-2">{formatMoney(item.totalAmount)}</td>
             </tr>
           ))}
@@ -226,8 +232,8 @@ function OrderTable({ rows }: { rows: OrderViewModel[] }) {
             <tr key={item.orderID}>
               <td className="py-2 pr-4 font-medium">{item.orderNumber}</td>
               <td className="py-2 pr-4">{item.customerName ?? "-"}</td>
-              <td className="py-2 pr-4">{item.orderStatus}</td>
-              <td className="py-2 pr-4">{item.paymentStatus}</td>
+              <td className="py-2 pr-4">{orderStatusLabel(item.orderStatus)}</td>
+              <td className="py-2 pr-4">{paymentStatusLabel(item.paymentStatus)}</td>
               <td className="py-2">{formatMoney(item.totalAmount)}</td>
             </tr>
           ))}
@@ -289,14 +295,14 @@ export default function AdminDashboardPage() {
         <KpiCard
           title="Lịch hẹn hôm nay"
           value={todayTotal}
-          hint={`${scheduledCount} scheduled · ${confirmedCount} confirmed`}
+          hint={`${scheduledCount} đã lên lịch · ${confirmedCount} đã xác nhận`}
           icon={CalendarClock}
           loading={todayAppointments.isLoading}
         />
         <KpiCard
-          title="Work order đang xử lý"
+          title="Phiếu công việc đang xử lý"
           value={activeWoTotal}
-          hint={`${openWo} open · ${inProgressWo} in-progress · ${waitingWo} waiting`}
+          hint={`${openWo} mở phiếu · ${inProgressWo} đang sửa · ${waitingWo} chờ phụ tùng`}
           icon={ClipboardList}
           tone="amber"
           loading={workOrders.isLoading}
@@ -310,9 +316,9 @@ export default function AdminDashboardPage() {
           loading={completedWorkOrders.isLoading}
         />
         <KpiCard
-          title="Review chờ duyệt"
+          title="Đánh giá chờ duyệt"
           value={pendingReviews.data?.totalCount ?? 0}
-          hint="Cần staff/admin phê duyệt"
+          hint="Cần nhân viên/quản trị viên phê duyệt"
           icon={Star}
           tone="red"
           loading={pendingReviews.isLoading}
@@ -346,7 +352,7 @@ export default function AdminDashboardPage() {
           loading={cars.isLoading}
         />
         <KpiCard
-          title="Dịch vụ active"
+          title="Dịch vụ đang bật"
           value={services.data?.totalCount ?? 0}
           hint="Dịch vụ đang hoạt động"
           icon={Wrench}
@@ -359,14 +365,14 @@ export default function AdminDashboardPage() {
         <KpiCard
           title="Kỹ thuật viên sẵn sàng"
           value={technicians.data?.totalCount ?? 0}
-          hint="Technician available"
+          hint="Kỹ thuật viên đang rảnh"
           icon={Users}
           tone="green"
           loading={technicians.isLoading}
         />
         <KpiCard
-          title="Staff active"
-          value={canReadStaff ? (staff.data?.totalCount ?? 0) : "Restricted"}
+          title="Nhân viên hoạt động"
+          value={canReadStaff ? (staff.data?.totalCount ?? 0) : "Giới hạn quyền"}
           hint={canReadStaff ? "Nhân viên đang hoạt động" : "Chỉ Admin/SuperAdmin xem được"}
           icon={UserCog}
           tone="slate"
@@ -378,18 +384,18 @@ export default function AdminDashboardPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Trạng thái lịch hẹn hôm nay" subtitle="Thống kê trên dữ liệu của ngày hiện tại">
           <div className="space-y-4">
-            <StatusBar label="Scheduled" value={scheduledCount} total={todayTotal} tone="bg-amber-500" />
-            <StatusBar label="Confirmed" value={confirmedCount} total={todayTotal} tone="bg-blue-600" />
-            <StatusBar label="In-Progress" value={inProgressAppointmentCount} total={todayTotal} tone="bg-indigo-600" />
-            <StatusBar label="Completed" value={completedAppointmentCount} total={todayTotal} tone="bg-emerald-600" />
+            <StatusBar label="Đã lên lịch" value={scheduledCount} total={todayTotal} tone="bg-amber-500" />
+            <StatusBar label="Đã xác nhận" value={confirmedCount} total={todayTotal} tone="bg-blue-600" />
+            <StatusBar label="Đang thực hiện" value={inProgressAppointmentCount} total={todayTotal} tone="bg-indigo-600" />
+            <StatusBar label="Hoàn thành" value={completedAppointmentCount} total={todayTotal} tone="bg-emerald-600" />
           </div>
         </Panel>
 
-        <Panel title="Work order theo trạng thái" subtitle="Work order cần xử lý">
+        <Panel title="Phiếu công việc theo trạng thái" subtitle="Phiếu công việc cần xử lý">
           <div className="space-y-4">
-            <StatusBar label="Open" value={openWo} total={activeWoTotal} tone="bg-slate-500" />
-            <StatusBar label="InProgress" value={inProgressWo} total={activeWoTotal} tone="bg-blue-600" />
-            <StatusBar label="WaitingParts" value={waitingWo} total={activeWoTotal} tone="bg-amber-500" />
+            <StatusBar label="Mở phiếu" value={openWo} total={activeWoTotal} tone="bg-slate-500" />
+            <StatusBar label="Đang sửa chữa" value={inProgressWo} total={activeWoTotal} tone="bg-blue-600" />
+            <StatusBar label="Chờ phụ tùng" value={waitingWo} total={activeWoTotal} tone="bg-amber-500" />
           </div>
         </Panel>
       </div>
@@ -399,7 +405,7 @@ export default function AdminDashboardPage() {
         <Panel title="Lịch hẹn sắp tới" subtitle="Từ hôm nay đến cuối tháng">
           <AppointmentTable rows={recentAppointments.data?.data ?? []} />
         </Panel>
-        <Panel title="Work order gần đây" subtitle="5 phiếu mới nhất">
+        <Panel title="Phiếu công việc gần đây" subtitle="5 phiếu mới nhất">
           <WorkOrderTable rows={recentWorkOrders.data?.data ?? []} />
         </Panel>
       </div>

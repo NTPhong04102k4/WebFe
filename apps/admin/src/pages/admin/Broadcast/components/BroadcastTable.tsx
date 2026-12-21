@@ -4,12 +4,12 @@ import type { ColumnDef } from "@tanstack/react-table";
 
 import { DataTable } from "@ntphong04102k4/core-sdk";
 import type { BroadcastViewModel } from "@soldcars/shared/shared/types/Reponse/Broadcast";
-import { STATUS_BADGE, TARGET_LABEL, formatDt } from "../broadcastHelpers";
+import { STATUS_BADGE, TARGET_LABEL, broadcastStatusLabel, formatDt } from "../broadcastHelpers";
 
 function StatusBadge({ status }: { status: string }) {
   return (
     <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${STATUS_BADGE[status] ?? STATUS_BADGE.Draft}`}>
-      {status}
+      {broadcastStatusLabel(status)}
     </span>
   );
 }
@@ -98,38 +98,44 @@ export function BroadcastTable({ data, isLoading, onEdit, onConfirmSend, onConfi
       },
       {
         id: "actions",
-        header: "",
+        header: "Thao tác",
         cell: ({ row }) => {
           const item = row.original;
           return (
-            <div className="flex items-center gap-1 justify-end">
+            <div className="flex items-center justify-end gap-1.5">
               {(item.status === "Draft" || item.status === "Scheduled") && (
                 <>
                   <button
+                    type="button"
                     title="Gửi ngay"
                     onClick={() => onConfirmSend(item.broadcastID)}
-                    className="p-1.5 rounded text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30"
+                    className="inline-flex items-center gap-1 rounded-lg border border-green-300 px-2.5 py-1 text-xs font-medium text-green-700 hover:bg-green-50 dark:border-green-500/60 dark:text-green-300 dark:hover:bg-green-900/30"
                   >
-                    <Send className="h-4 w-4" />
+                    <Send className="h-3.5 w-3.5" />
+                    Gửi
                   </button>
                   {item.status === "Draft" && (
                     <button
+                      type="button"
                       title="Chỉnh sửa"
                       onClick={() => onEdit(item)}
-                      className="p-1.5 rounded text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30"
+                      className="inline-flex items-center gap-1 rounded-lg border border-blue-300 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50 dark:border-blue-500/60 dark:text-blue-300 dark:hover:bg-blue-900/30"
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="h-3.5 w-3.5" />
+                      Sửa
                     </button>
                   )}
                 </>
               )}
               {item.status !== "Sending" && (
                 <button
+                  type="button"
                   title="Xoá"
                   onClick={() => onConfirmDelete(item.broadcastID)}
-                  className="p-1.5 rounded text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30"
+                  className="inline-flex items-center gap-1 rounded-lg border border-red-300 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-400/60 dark:text-red-200 dark:hover:bg-red-900/50"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Xoá
                 </button>
               )}
             </div>
@@ -144,9 +150,10 @@ export function BroadcastTable({ data, isLoading, onEdit, onConfirmSend, onConfi
     <DataTable
       data={data}
       columns={columns}
+      getRowId={(row) => String(row.broadcastID)}
       loading={isLoading}
-      emptyTitle="Chưa có broadcast nào"
-      emptyDescription="Tạo broadcast mới để bắt đầu."
+      emptyTitle="Chưa có thông báo nào"
+      emptyDescription="Tạo thông báo mới để bắt đầu."
     />
   );
 }

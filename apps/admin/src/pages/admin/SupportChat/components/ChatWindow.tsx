@@ -14,7 +14,7 @@ const highlightText = (text: string, q: string): React.ReactNode => {
     <>
       {parts.map((p, i) =>
         p.toLowerCase() === q.toLowerCase()
-          ? <mark key={i} className="bg-yellow-300 text-slate-950 px-0.5 rounded font-semibold">{p}</mark>
+          ? <mark key={i} className="bg-yellow-300 text-slate-900 px-0.5 rounded font-semibold">{p}</mark>
           : p
       )}
     </>
@@ -75,8 +75,8 @@ export function ChatWindow({
             <span>·</span>
             <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${
               activeConversation.status === "Open" || activeConversation.status === "Active"
-                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400"
-                : "bg-slate-150 text-slate-600 dark:bg-slate-800"
+                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
             }`}>
               {activeConversation.status === "Closed" ? "Đã đóng" : activeConversation.status === "Active" ? "Đang xử lý" : "Đang mở"}
             </span>
@@ -195,7 +195,7 @@ export function ChatWindow({
 
       {/* Pinned banner */}
       {pinnedMessage && (
-        <div className="flex items-center justify-between border-b border-slate-200 bg-amber-50/80 px-6 py-2 dark:border-slate-800/60 dark:bg-amber-950/10 shrink-0 gap-4">
+        <div className="flex items-center justify-between border-b border-slate-200 bg-amber-50/80 px-6 py-2 dark:border-slate-800/60 dark:bg-amber-900/20 shrink-0 gap-4">
           <div
             className="flex flex-1 items-center gap-2 cursor-pointer truncate text-xs text-amber-900 dark:text-amber-400 font-semibold"
             onClick={() => {

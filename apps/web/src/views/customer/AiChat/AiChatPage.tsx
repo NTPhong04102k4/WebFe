@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notify } from "@ntphong04102k4/core-sdk";
 import { aiApi } from "@soldcars/shared/services/api/functions/ai/ai.api";
@@ -660,10 +661,12 @@ export default function AiChatPage() {
                 Tin nhắn miễn phí hôm nay: <strong>{getFreeMsgCount()}/{FREE_AI_LIMIT}</strong>
               </span>
               <button
+                type="button"
                 onClick={() => setPremiumGateOpen(true)}
-                className="text-xs font-semibold text-amber-700 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:underline"
               >
-                Nâng cấp Premium →
+                <span>Nâng cấp Premium</span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
           )}

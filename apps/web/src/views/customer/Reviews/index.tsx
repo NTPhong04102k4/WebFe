@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Star } from "lucide-react";
+import { ArrowLeft, Eye, Send, Star, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { notify } from "@ntphong04102k4/core-sdk";
+import { Modal, notify } from "@ntphong04102k4/core-sdk";
 
 import { carRouteFn } from "@soldcars/shared/services/api/functions/Cars/Routes.Fn";
 import {
@@ -80,6 +80,7 @@ export default function CustomerReviewsPage() {
   const [content, setContent] = useState("");
   const [pros, setPros] = useState("");
   const [cons, setCons] = useState("");
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const { createCarReview, updateCarReview, deleteCarReview } = useReviewMutations();
 
@@ -171,10 +172,12 @@ export default function CustomerReviewsPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Link href="/cars" className="text-sm font-medium text-blue-700 hover:underline">
+        <Link href="/cars" className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:underline">
+          <ArrowLeft className="h-4 w-4" />
           Quay lại danh sách xe
         </Link>
-        <Link href={`/cars/${selectedCarId}`} className="text-sm font-medium text-slate-600 hover:text-slate-900">
+        <Link href={`/cars/${selectedCarId}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
+          <Eye className="h-4 w-4" />
           Xem chi tiết xe
         </Link>
       </div>
@@ -191,7 +194,7 @@ export default function CustomerReviewsPage() {
             )}
           </div>
           <div className="p-5">
-            <p className="text-sm font-medium text-blue-700">Review cho xe</p>
+            <p className="text-sm font-medium text-blue-700">Đánh giá cho xe</p>
             <h1 className="mt-1 text-2xl font-bold text-slate-900">{carName}</h1>
             {selectedCar.isLoading ? (
               <p className="mt-2 text-sm text-slate-500">Đang tải thông tin xe...</p>
@@ -208,11 +211,11 @@ export default function CustomerReviewsPage() {
       <div className="grid gap-6 lg:grid-cols-[420px_1fr]">
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="font-semibold text-slate-900">
-            {isExistingReview ? "Cập nhật review của bạn" : "Viết review cho xe này"}
+            {isExistingReview ? "Cập nhật đánh giá của bạn" : "Viết đánh giá cho xe này"}
           </h2>
           {isExistingReview ? (
             <p className="mt-1 text-xs text-amber-600">
-              Bạn đã có review cho xe này. Chỉnh sửa và lưu để cập nhật.
+              Bạn đã có đánh giá cho xe này. Chỉnh sửa và lưu để cập nhật.
             </p>
           ) : null}
 
@@ -259,30 +262,22 @@ export default function CustomerReviewsPage() {
 
           <div className="mt-5 flex gap-2">
             <button
-              className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+              type="button"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
               disabled={isPending || myReview.isLoading}
               onClick={submit}
             >
-              {isPending ? "Đang lưu..." : isExistingReview ? "Cập nhật review" : "Gửi review"}
+              <Send className="h-4 w-4" />
+              {isPending ? "Đang lưu..." : isExistingReview ? "Cập nhật đánh giá" : "Gửi đánh giá"}
             </button>
             {isExistingReview && (
               <button
-                className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                type="button"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
                 disabled={deleteCarReview.isPending}
-                onClick={() => {
-                  if (!window.confirm("Xóa review của bạn?")) return;
-                  deleteCarReview.mutate(myReview.data!.reviewID, {
-                    onSuccess: () => {
-                      notify.info("Đã xóa review");
-                      setOverallRating(5);
-                      setTitle("");
-                      setContent("");
-                      setPros("");
-                      setCons("");
-                    },
-                  });
-                }}
+                onClick={() => setConfirmDeleteOpen(true)}
               >
+                <Trash2 className="h-4 w-4" />
                 Xóa
               </button>
             )}
@@ -291,7 +286,7 @@ export default function CustomerReviewsPage() {
 
         <div className="rounded-xl border border-slate-200 bg-white">
           <div className="border-b p-5">
-            <h2 className="font-semibold text-slate-900">Review đã duyệt của xe này</h2>
+            <h2 className="font-semibold text-slate-900">Đánh giá đã duyệt của xe này</h2>
             {stats.data ? (
               <p className="mt-1 text-sm text-slate-600">
                 Trung bình {stats.data.averageRating}/5 từ {stats.data.reviewCount} đánh giá
@@ -302,7 +297,7 @@ export default function CustomerReviewsPage() {
             {reviews.isLoading ? (
               <div className="p-6 text-center text-slate-600">Đang tải...</div>
             ) : (reviews.data?.data ?? []).length === 0 ? (
-              <div className="p-6 text-center text-slate-600">Chưa có review đã duyệt.</div>
+              <div className="p-6 text-center text-slate-600">Chưa có đánh giá đã duyệt.</div>
             ) : (
               (reviews.data?.data ?? []).map((review) => (
                 <div key={review.reviewID} className="p-5">
@@ -338,6 +333,52 @@ export default function CustomerReviewsPage() {
           </div>
         </div>
       </div>
+
+      <Modal
+        open={confirmDeleteOpen}
+        onClose={() => setConfirmDeleteOpen(false)}
+        title="Xác nhận xóa đánh giá"
+        size="sm"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              disabled={deleteCarReview.isPending}
+              onClick={() => setConfirmDeleteOpen(false)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
+            >
+              <X className="h-4 w-4" />
+              Hủy
+            </button>
+            <button
+              type="button"
+              disabled={deleteCarReview.isPending}
+              onClick={() => {
+                if (!myReview.data?.reviewID) return;
+                deleteCarReview.mutate(myReview.data.reviewID, {
+                  onSuccess: () => {
+                    notify.info("Đã xóa đánh giá");
+                    setOverallRating(5);
+                    setTitle("");
+                    setContent("");
+                    setPros("");
+                    setCons("");
+                    setConfirmDeleteOpen(false);
+                  },
+                });
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+            >
+              <Trash2 className="h-4 w-4" />
+              {deleteCarReview.isPending ? "Đang xóa..." : "Xóa đánh giá"}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-sm text-slate-600">
+          Bạn có chắc muốn xóa đánh giá của mình cho xe này không?
+        </p>
+      </Modal>
     </div>
   );
 }

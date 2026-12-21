@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star, Trash2, X } from "lucide-react";
 
 import {
   useMyCarReviews,
   useMyServiceReviews,
   useReviewMutations,
 } from "@soldcars/shared/query/review/useReviewQueries";
-import { notify, LoadingSpinner, EmptyState } from "@ntphong04102k4/core-sdk";
+import { notify, LoadingSpinner, EmptyState, Modal } from "@ntphong04102k4/core-sdk";
 
 import shell from "../account-shell.module.scss";
 
@@ -27,6 +27,7 @@ export default function MyReviewsPage() {
   const [tab, setTab] = useState<"car" | "service">("car");
   const [carPage, setCarPage] = useState(1);
   const [servicePage, setServicePage] = useState(1);
+  const [deleteTarget, setDeleteTarget] = useState<{ type: "car" | "service"; id: number } | null>(null);
 
   const carQ = useMyCarReviews(carPage);
   const serviceQ = useMyServiceReviews(servicePage);
@@ -98,16 +99,13 @@ export default function MyReviewsPage() {
                   )}
                 </div>
                 <button
-                  className={`${shell.btn} flex-shrink-0`}
+                  type="button"
+                  className={`${shell.btn} inline-flex flex-shrink-0 items-center gap-1`}
                   style={{ border: "1px solid #fca5a5", color: "#dc2626", background: "transparent", padding: "0.25rem 0.75rem", fontSize: "0.75rem" }}
                   disabled={deleteCarReview.isPending}
-                  onClick={() => {
-                    if (!window.confirm("Xóa đánh giá này?")) return;
-                    deleteCarReview.mutate(r.reviewID, {
-                      onSuccess: () => notify.success("Đã xóa đánh giá"),
-                    });
-                  }}
+                  onClick={() => setDeleteTarget({ type: "car", id: r.reviewID })}
                 >
+                  <Trash2 className="h-3.5 w-3.5" />
                   Xóa
                 </button>
               </div>
@@ -117,8 +115,14 @@ export default function MyReviewsPage() {
             <div className="flex items-center justify-between text-sm pt-2">
               <span className={shell.sub}>Tổng {carTotal}</span>
               <div className="flex gap-2">
-                <button className={`${shell.btn} ${shell.secondary}`} disabled={carPage <= 1} onClick={() => setCarPage((p) => p - 1)}>Trước</button>
-                <button className={`${shell.btn} ${shell.secondary}`} disabled={carReviews.length < 20} onClick={() => setCarPage((p) => p + 1)}>Sau</button>
+                <button type="button" className={`${shell.btn} ${shell.secondary} inline-flex items-center gap-1`} disabled={carPage <= 1} onClick={() => setCarPage((p) => p - 1)}>
+                  <ChevronLeft className="h-4 w-4" />
+                  Trước
+                </button>
+                <button type="button" className={`${shell.btn} ${shell.secondary} inline-flex items-center gap-1`} disabled={carReviews.length < 20} onClick={() => setCarPage((p) => p + 1)}>
+                  Sau
+                  <ChevronRight className="h-4 w-4" />
+                </button>
               </div>
             </div>
           )}
@@ -152,16 +156,13 @@ export default function MyReviewsPage() {
                   )}
                 </div>
                 <button
-                  className={`${shell.btn} flex-shrink-0`}
+                  type="button"
+                  className={`${shell.btn} inline-flex flex-shrink-0 items-center gap-1`}
                   style={{ border: "1px solid #fca5a5", color: "#dc2626", background: "transparent", padding: "0.25rem 0.75rem", fontSize: "0.75rem" }}
                   disabled={deleteServiceReview.isPending}
-                  onClick={() => {
-                    if (!window.confirm("Xóa đánh giá này?")) return;
-                    deleteServiceReview.mutate(r.reviewID, {
-                      onSuccess: () => notify.success("Đã xóa đánh giá dịch vụ"),
-                    });
-                  }}
+                  onClick={() => setDeleteTarget({ type: "service", id: r.reviewID })}
                 >
+                  <Trash2 className="h-3.5 w-3.5" />
                   Xóa
                 </button>
               </div>
@@ -171,13 +172,69 @@ export default function MyReviewsPage() {
             <div className="flex items-center justify-between text-sm pt-2">
               <span className={shell.sub}>Tổng {serviceTotal}</span>
               <div className="flex gap-2">
-                <button className={`${shell.btn} ${shell.secondary}`} disabled={servicePage <= 1} onClick={() => setServicePage((p) => p - 1)}>Trước</button>
-                <button className={`${shell.btn} ${shell.secondary}`} disabled={serviceReviews.length < 20} onClick={() => setServicePage((p) => p + 1)}>Sau</button>
+                <button type="button" className={`${shell.btn} ${shell.secondary} inline-flex items-center gap-1`} disabled={servicePage <= 1} onClick={() => setServicePage((p) => p - 1)}>
+                  <ChevronLeft className="h-4 w-4" />
+                  Trước
+                </button>
+                <button type="button" className={`${shell.btn} ${shell.secondary} inline-flex items-center gap-1`} disabled={serviceReviews.length < 20} onClick={() => setServicePage((p) => p + 1)}>
+                  Sau
+                  <ChevronRight className="h-4 w-4" />
+                </button>
               </div>
             </div>
           )}
         </div>
       )}
+
+      <Modal
+        open={deleteTarget !== null}
+        onClose={() => setDeleteTarget(null)}
+        title="Xác nhận xóa đánh giá"
+        size="sm"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              disabled={deleteCarReview.isPending || deleteServiceReview.isPending}
+              onClick={() => setDeleteTarget(null)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
+            >
+              <X className="h-4 w-4" />
+              Hủy
+            </button>
+            <button
+              type="button"
+              disabled={deleteCarReview.isPending || deleteServiceReview.isPending}
+              onClick={() => {
+                if (!deleteTarget) return;
+                if (deleteTarget.type === "car") {
+                  deleteCarReview.mutate(deleteTarget.id, {
+                    onSuccess: () => {
+                      notify.success("Đã xóa đánh giá");
+                      setDeleteTarget(null);
+                    },
+                  });
+                } else {
+                  deleteServiceReview.mutate(deleteTarget.id, {
+                    onSuccess: () => {
+                      notify.success("Đã xóa đánh giá dịch vụ");
+                      setDeleteTarget(null);
+                    },
+                  });
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+            >
+              <Trash2 className="h-4 w-4" />
+              {deleteCarReview.isPending || deleteServiceReview.isPending ? "Đang xóa..." : "Xóa đánh giá"}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-sm text-slate-600">
+          Bạn có chắc muốn xóa đánh giá{deleteTarget?.type === "service" ? " dịch vụ" : ""} này không?
+        </p>
+      </Modal>
     </section>
   );
 }

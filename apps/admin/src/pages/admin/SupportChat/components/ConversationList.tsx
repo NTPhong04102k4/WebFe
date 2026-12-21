@@ -110,7 +110,7 @@ export function ConversationList({
                       <span className="h-2 w-2 rounded-full bg-amber-400" title="Đang chờ xác nhận phân công" />
                     )}
                     <span className="text-[10px] text-slate-400 whitespace-nowrap">
-                      {item.lastMessageAt ? new Date(item.lastMessageAt).toLocaleDateString() : ""}
+                      {item.lastMessageAt ? new Date(item.lastMessageAt).toLocaleDateString("vi-VN") : ""}
                     </span>
                   </div>
                 </div>
@@ -121,7 +121,7 @@ export function ConversationList({
                   <span className={`rounded-full px-2 py-0.5 font-medium ${
                     item.assignedStaffName
                       ? "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                      : "bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400"
+                      : "bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
                   }`}>
                     {item.assignedStaffName ? `NV: ${item.assignedStaffName}` : "Chờ phân công"}
                   </span>

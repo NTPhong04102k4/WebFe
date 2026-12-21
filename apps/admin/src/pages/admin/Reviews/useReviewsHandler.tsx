@@ -90,7 +90,7 @@ export function useReviewsHandler() {
     },
     {
       accessorKey: "overallRating",
-      header: "Rating",
+      header: "Đánh giá",
       cell: ({ getValue }) => <StarRating rating={Number(getValue())} />,
     },
     {
@@ -143,7 +143,7 @@ export function useReviewsHandler() {
     },
     {
       accessorKey: "overallRating",
-      header: "Rating",
+      header: "Đánh giá",
       cell: ({ getValue }) => <StarRating rating={Number(getValue())} />,
     },
     {

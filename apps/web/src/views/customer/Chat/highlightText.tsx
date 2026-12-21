@@ -10,7 +10,7 @@ export function highlightText(text: string, search: string) {
         part.toLowerCase() === search.toLowerCase() ? (
           <mark
             key={i}
-            className="bg-yellow-300 text-slate-950 px-0.5 rounded font-semibold"
+            className="bg-yellow-300 text-slate-900 px-0.5 rounded font-semibold"
           >
             {part}
           </mark>

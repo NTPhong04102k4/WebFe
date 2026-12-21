@@ -1,4 +1,4 @@
-import { Bell, Plus, RefreshCw } from "lucide-react";
+import { Bell, ChevronLeft, ChevronRight, Plus, RefreshCw } from "lucide-react";
 
 import { Select, type SelectOption } from "@ntphong04102k4/core-sdk";
 
@@ -8,11 +8,11 @@ import { BroadcastTable } from "./components/BroadcastTable";
 import { ConfirmModal } from "./components/ConfirmModal";
 
 const STATUS_OPTIONS: SelectOption[] = [
-  { value: "Draft", label: "Draft" },
-  { value: "Scheduled", label: "Scheduled" },
-  { value: "Sending", label: "Sending" },
-  { value: "Sent", label: "Sent" },
-  { value: "Failed", label: "Failed" },
+  { value: "Draft", label: "Nháp" },
+  { value: "Scheduled", label: "Đã lên lịch" },
+  { value: "Sending", label: "Đang gửi" },
+  { value: "Sent", label: "Đã gửi" },
+  { value: "Failed", label: "Thất bại" },
 ];
 
 export default function AdminBroadcastPage() {
@@ -27,14 +27,17 @@ export default function AdminBroadcastPage() {
         </div>
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => h.refetch()}
-            className="p-2 rounded-lg border text-slate-500 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <RefreshCw className="h-4 w-4" />
+            Tải lại
           </button>
           <button
+            type="button"
             onClick={h.openCreateModal}
-            className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
             <Plus className="h-4 w-4" /> Tạo mới
           </button>
@@ -59,23 +62,27 @@ export default function AdminBroadcastPage() {
       />
 
       {h.totalPages > 1 && (
-        <div className="flex items-center justify-between text-sm text-slate-500">
-          <span>{h.total} broadcast</span>
-          <div className="flex gap-1">
+        <div className="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
+          <span>{h.total} thông báo</span>
+          <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={h.handlePagePrev}
               disabled={h.page === 1}
-              className="px-3 py-1 rounded border disabled:opacity-40 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-700"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              ←
+              <ChevronLeft className="h-4 w-4" />
+              Trước
             </button>
-            <span className="px-3 py-1">{h.page} / {h.totalPages}</span>
+            <span className="px-2 py-1">{h.page} / {h.totalPages}</span>
             <button
+              type="button"
               onClick={h.handlePageNext}
               disabled={h.page === h.totalPages}
-              className="px-3 py-1 rounded border disabled:opacity-40 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-700"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              →
+              Sau
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
