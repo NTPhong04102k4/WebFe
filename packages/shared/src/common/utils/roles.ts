@@ -9,9 +9,43 @@ export const ROLE = {
   CUSTOMER: 'Customer',
 } as const
 
+/**
+ * Vai trò nghiệp vụ của nhân viên (khớp Common/Roles.cs + RoleTiers ở backend).
+ * Backend cấp thêm claim "Staff" cho các role này; danh sách ở đây để FE không phụ thuộc
+ * vào việc token cũ (trước thay đổi) có claim "Staff" hay chưa.
+ */
+export const STAFF_TIER_ROLES = [
+  'Staff',
+  'SalesManager',
+  'Sales',
+  'ServiceAdvisor',
+  'Accountant',
+  'Receptionist',
+  'Technician',
+] as const
+
+const STAFF_TIER = new Set(STAFF_TIER_ROLES.map((r) => r.toLowerCase()))
+
 const STAFF_BACKEND = new Set(
-  [ROLE.SUPER_ADMIN, ROLE.ADMIN, ROLE.STAFF].map((r) => r.toLowerCase())
+  [ROLE.SUPER_ADMIN, ROLE.ADMIN, ...STAFF_TIER_ROLES].map((r) => r.toLowerCase())
 )
+
+/** Nhân viên nghiệp vụ hoặc quản lý (không gồm Admin/SuperAdmin/Customer). */
+export function isStaffTierRole(role: string | null | undefined): boolean {
+  return !!role && STAFF_TIER.has(role.trim().toLowerCase())
+}
+
+/**
+ * Role chính từ claim JWT: backend có thể gửi mảng ["Sales","Staff"] — role thật luôn đứng đầu.
+ * Không có claim → "Customer" (giữ hành vi cũ của decodeToken).
+ */
+export function primaryRoleFromClaim(claim: string | string[] | null | undefined): string {
+  if (Array.isArray(claim)) {
+    const first = claim.find((r) => typeof r === 'string' && r.trim() !== '')
+    return first ?? ROLE.CUSTOMER
+  }
+  return typeof claim === 'string' && claim.trim() !== '' ? claim : ROLE.CUSTOMER
+}
 
 export function normalizeRoles(roles: string[]): string[] {
   return roles.map((r) => r.trim().toLowerCase())

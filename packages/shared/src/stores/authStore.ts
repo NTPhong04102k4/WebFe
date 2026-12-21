@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 import type { AuthRole, AuthUser } from "@soldcars/shared/services/types/auth.types";
 import { localPersistStorage } from "./persistStorage";
 import { decodeToken } from "@soldcars/shared/common/utils/jwtDecode";
+import { isStaffTierRole } from "@soldcars/shared/common/utils/roles";
 import { clearAppQueryCache } from "@soldcars/shared/query/queryClient";
 import {
   clearAuthSessionSideEffects,
@@ -59,7 +60,8 @@ export const useAuthStore = create<AuthState>()(
       },
       isAdmin: () => ["Admin", "SuperAdmin"].includes(get().user?.role ?? ""),
       isSuperAdmin: () => get().user?.role === "SuperAdmin",
-      isStaff: () => get().user?.role === "Staff",
+      // Mọi nhân viên nghiệp vụ/quản lý (Sales, ServiceAdvisor, Technician...), không chỉ role "Staff".
+      isStaff: () => isStaffTierRole(get().user?.role),
     }),
     {
       name: "soldcars-auth",

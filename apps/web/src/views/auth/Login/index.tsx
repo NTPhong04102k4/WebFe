@@ -11,6 +11,7 @@ import { notify } from "@ntphong04102k4/core-sdk";
 import { useAuthQuery } from "@soldcars/shared/query/auth/useAuthQuery";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import { decodeToken } from "@soldcars/shared/common/utils/jwtDecode";
+import { canAccessStaffBackend } from "@soldcars/shared/common/utils/roles";
 import { extractError } from "@soldcars/shared/common/utils/errorMessage";
 import { openSocialAuthPopup } from "@/shared/hooks/auth/socialPopup";
 import type { SocialAuthProvider } from "@/shared/hooks/auth/socialPopup.types";
@@ -42,7 +43,7 @@ export default function LoginPage() {
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
   const handleRoleRedirect = (role: string) => {
-    if (role === "Admin" || role === "SuperAdmin" || role === "Staff") {
+    if (canAccessStaffBackend([role])) {
       // Hai app khác origin: không truyền token qua URL. Đăng xuất phiên ở web rồi chuyển sang cổng Admin.
       logout();
       notify.info("Tài khoản quản trị vui lòng đăng nhập tại cổng Admin.");

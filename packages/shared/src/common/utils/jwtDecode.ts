@@ -1,4 +1,5 @@
 import { jwtDecode } from "jwt-decode";
+import { primaryRoleFromClaim } from "@soldcars/shared/common/utils/roles";
 import type { AuthUser } from "@soldcars/shared/services/types/auth.types";
 
 /**
@@ -28,7 +29,8 @@ interface JwtPayload {
   // ASP.NET Core long-form claims
   "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"?: string;
   "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"?: string;
-  "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"?: string;
+  // Một role ("Admin") hoặc mảng khi nhân viên có thêm claim "Staff" (["Sales","Staff"]).
+  "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"?: string | string[];
 
   // Custom claims
   UserCode?: string;
@@ -48,9 +50,9 @@ export function decodeToken(token: string): DecodedUser | null {
   try {
     const p = jwtDecode<JwtPayload>(token);
 
-    const role =
-      p["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ??
-      "Customer";
+    const role = primaryRoleFromClaim(
+      p["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"],
+    );
 
     const fullName =
       p.name ??
