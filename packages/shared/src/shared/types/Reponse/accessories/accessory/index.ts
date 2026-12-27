@@ -6,7 +6,8 @@ export interface AccessoryDetailResponse {
   brandAccessoryID: number;
   description: string;
   price: number;
-  costPrice: number;
+  // R-11: chỉ nhân viên (Admin, SuperAdmin, Staff) nhận giá vốn; khách không có trường này.
+  costPrice?: number | null;
   stockQuantity: number;
   minStockLevel: number;
   maxStockLevel: number;
