@@ -46,7 +46,7 @@ describe("useAuthRevalidateSeededQueries", () => {
     mockAuthReady = true;
     useAuthStore.setState({
       accessToken: null,
-      refreshToken: null,
+      hasSession: false,
       user: null,
     });
   });

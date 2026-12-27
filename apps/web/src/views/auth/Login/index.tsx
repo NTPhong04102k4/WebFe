@@ -72,7 +72,7 @@ export default function LoginPage() {
       const token = result.tokens.access_token;
       const decoded = decodeToken(token);
 
-      setTokens(token, result.refreshToken ?? "");
+      setTokens(token);
       if (decoded) setUser(decoded);
 
       const role = decoded?.role ?? "Customer";

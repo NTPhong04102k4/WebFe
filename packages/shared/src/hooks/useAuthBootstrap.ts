@@ -1,38 +1,47 @@
 import { useEffect, useState } from "react";
 
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
-import { isTokenExpired } from "@soldcars/shared/services/decode";
 import { refreshAccessToken } from "@soldcars/shared/services/api/tokenRefresh";
 
 /**
- * Chạy 1 lần khi app khởi động: nếu accessToken (đọc từ persist storage) đã hết hạn
- * nhưng vẫn còn refreshToken hợp lệ, chủ động refresh trước khi render route được bảo vệ —
- * tránh việc user bị văng ra trang login mỗi khi mở lại app sau khi access token hết hạn.
+ * Chạy 1 lần khi app khởi động (QĐ-35): access token chỉ ở trong bộ nhớ nên mỗi lần mở / F5 đều mất.
+ * Nếu trình duyệt từng đăng nhập (`hasSession`), gọi /auth/refresh-token (cookie HttpOnly tự gửi kèm)
+ * để lấy access token mới trước khi render route được bảo vệ. Thất bại → đăng xuất cục bộ.
  *
- * Trả về `false` trong lúc đang refresh (render loading), `true` khi đã sẵn sàng render.
+ * Trả về `false` trong lúc đang khôi phục phiên (render loading), `true` khi đã sẵn sàng render.
  */
 export function useAuthBootstrap(): boolean {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const { accessToken, refreshToken, logout } = useAuthStore.getState();
+    let cancelled = false;
 
-    if (!accessToken || !isTokenExpired(accessToken)) {
-      setReady(true);
-      return;
+    const run = () => {
+      const { accessToken, hasSession, logout } = useAuthStore.getState();
+      if (accessToken || !hasSession) {
+        if (!cancelled) setReady(true);
+        return;
+      }
+      refreshAccessToken()
+        .catch(() => logout())
+        .finally(() => {
+          if (!cancelled) setReady(true);
+        });
+    };
+
+    // Đợi persist nạp xong `hasSession` từ localStorage, nếu không sẽ tưởng là chưa đăng nhập.
+    if (useAuthStore.persist.hasHydrated()) {
+      run();
+    } else {
+      const unsub = useAuthStore.persist.onFinishHydration(() => {
+        unsub();
+        run();
+      });
     }
 
-    if (!refreshToken) {
-      // Access token hết hạn và không có refresh token — không có gì để khôi phục.
-      setReady(true);
-      return;
-    }
-
-    refreshAccessToken()
-      .catch(() => {
-        logout();
-      })
-      .finally(() => setReady(true));
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return ready;

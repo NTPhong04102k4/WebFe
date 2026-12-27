@@ -44,10 +44,9 @@ export const authAPI = {
     apiClient.patch(AUTH_ROUTES.UPDATE_PROFILE, data),
 
   /**
-   * Logout: revoke cả access token (JTI blacklist) + refresh token.
+   * Logout: revoke access token (JTI blacklist); refresh token trong cookie HttpOnly được backend tự thu hồi (QĐ-35).
    */
-  logout: (refreshToken?: string) =>
-    apiClient.post(AUTH_ROUTES.LOGOUT, refreshToken ? { refreshToken } : {}),
+  logout: () => apiClient.post(AUTH_ROUTES.LOGOUT, {}),
 
   forgotPassword: (data: ForgotPasswordRequest) =>
     apiClient.post(AUTH_ROUTES.FORGOT_PASSWORD, data),
@@ -61,6 +60,5 @@ export const authAPI = {
 
   adminLogout: () => apiClient.post("/auth/admin/logout"),
 
-  userLogout: (refreshToken?: string) =>
-    apiClient.post(AUTH_ROUTES.LOGOUT, refreshToken ? { refreshToken } : {}),
+  userLogout: () => apiClient.post(AUTH_ROUTES.LOGOUT, {}),
 };

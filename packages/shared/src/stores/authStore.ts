@@ -13,10 +13,15 @@ import {
 export type { AuthUser, AuthRole };
 
 interface AuthState {
+  /** QĐ-35: access token chỉ nằm trong bộ nhớ, không lưu localStorage. Refresh token nằm trong cookie HttpOnly. */
   accessToken: string | null;
-  refreshToken: string | null;
+  /**
+   * Gợi ý "trình duyệt này đã đăng nhập": được lưu để lúc F5 biết cần gọi /auth/refresh-token
+   * (cookie HttpOnly JS không đọc được). Không phải bí mật.
+   */
+  hasSession: boolean;
   user: AuthUser | null;
-  setTokens: (access: string, refresh: string) => void;
+  setTokens: (access: string) => void;
   setUser: (user: AuthUser) => void;
   clearUser: () => void;
   logout: () => void;
@@ -25,29 +30,18 @@ interface AuthState {
   isStaff: () => boolean;
 }
 
-/**
- * Kiểm tra token có hợp lệ không — có chứa userUUID (NameIdentifier claim).
- * Token cũ (trước commit feat/manage revenue premium plans) không có claim này.
- */
-function isTokenValid(token: string | null): boolean {
-  if (!token) return false;
-  const decoded = decodeToken(token);
-  // userUUID là Guid string — nếu rỗng nghĩa là token quá cũ
-  return !!decoded?.userUUID;
-}
-
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
       accessToken: null,
-      refreshToken: null,
+      hasSession: false,
       user: null,
-      setTokens: (access, refresh) => {
+      setTokens: (access) => {
         const decoded = decodeToken(access);
         setGlobalAuthHeader(access);
         set({
           accessToken: access,
-          refreshToken: refresh,
+          hasSession: true,
           ...(decoded ? { user: decoded } : {}),
         });
       },
@@ -55,7 +49,7 @@ export const useAuthStore = create<AuthState>()(
       clearUser: () => set({ user: null }),
       logout: () => {
         clearAppQueryCache();
-        set({ accessToken: null, refreshToken: null, user: null });
+        set({ accessToken: null, hasSession: false, user: null });
         clearAuthSessionSideEffects();
       },
       isAdmin: () => ["Admin", "SuperAdmin"].includes(get().user?.role ?? ""),
@@ -67,28 +61,13 @@ export const useAuthStore = create<AuthState>()(
       name: "soldcars-auth",
       storage: localPersistStorage,
       /**
-       * version 2: token cũ (version 1) thiếu UserUUID claim → tự động clear
-       * Khi Zustand detect version cũ, gọi migrate() → trả về state mới
+       * version 3 (QĐ-35): bỏ accessToken/refreshToken khỏi localStorage. Phiên cũ không có cookie refresh
+       * nên phải đăng nhập lại một lần.
        */
-      version: 2,
-      migrate: (persisted: unknown, fromVersion: number) => {
-        const state = persisted as Partial<AuthState> | null;
-        if (!state)
-          return { accessToken: null, refreshToken: null, user: null };
-
-        // Nếu token thiếu userUUID (cũ) → clear auth → buộc re-login
-        if (!isTokenValid(state.accessToken ?? null)) {
-          console.info(
-            "[Auth] Token cũ thiếu UserUUID claim — tự động logout để lấy token mới.",
-          );
-          return { accessToken: null, refreshToken: null, user: null };
-        }
-
-        return state;
-      },
+      version: 3,
+      migrate: () => ({ hasSession: false, user: null }),
       partialize: (state) => ({
-        accessToken: state.accessToken,
-        refreshToken: state.refreshToken,
+        hasSession: state.hasSession,
         user: state.user,
       }),
     },

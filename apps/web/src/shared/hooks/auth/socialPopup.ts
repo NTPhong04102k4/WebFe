@@ -135,7 +135,6 @@ export function openSocialAuthPopup(provider: SocialAuthProvider): Promise<Socia
         finish({
           provider,
           user: data.user ?? {},
-          refreshToken: readString(data, 'refresh_token') || readString(data, 'refreshToken'),
           tokens: {
             access_token: token,
             token_type: tokens?.token_type || 'Bearer',

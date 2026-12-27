@@ -3,7 +3,7 @@ import { useAuthStore, type AuthRole, type AuthUser } from '@soldcars/shared/sto
 
 interface AuthContextValue {
   accessToken: string | null
-  refreshToken: string | null
+  hasSession: boolean
   user: AuthUser | null
   isAuthenticated: boolean
   hasRole: (roles: AuthRole[]) => boolean
@@ -17,7 +17,7 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const accessToken = useAuthStore((state) => state.accessToken)
-  const refreshToken = useAuthStore((state) => state.refreshToken)
+  const hasSession = useAuthStore((state) => state.hasSession)
   const user = useAuthStore((state) => state.user)
   const isAdmin = useAuthStore((state) => state.isAdmin)
   const isSuperAdmin = useAuthStore((state) => state.isSuperAdmin)
@@ -26,7 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: AuthContextValue = {
     accessToken,
-    refreshToken,
+    hasSession,
     user,
     isAuthenticated: Boolean(accessToken && user),
     hasRole: (roles) => Boolean(user?.role && roles.includes(user.role)),

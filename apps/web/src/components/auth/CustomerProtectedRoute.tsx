@@ -28,7 +28,7 @@ export default function CustomerProtectedRoute({ children }: Props) {
   const [storeHydrated, setStoreHydrated] = useState(false);
 
   const accessToken = useAuthStore((s) => s.accessToken);
-  const refreshToken = useAuthStore((s) => s.refreshToken);
+  const hasSession = useAuthStore((s) => s.hasSession);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
 
@@ -49,7 +49,7 @@ export default function CustomerProtectedRoute({ children }: Props) {
   const ready = hydrated && storeHydrated && authReady;
 
   const isExpired = !accessToken || isTokenExpired(accessToken);
-  const recoverable = isExpired && !!refreshToken;
+  const recoverable = isExpired && hasSession;
   const unauthenticated = !user || (isExpired && !recoverable);
 
   const tokenRoles = getRolesFromToken(accessToken);

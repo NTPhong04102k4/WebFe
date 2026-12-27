@@ -65,7 +65,7 @@ export type SocialAuthProvider = "google" | "facebook";
 export type SocialAuthResult = {
   provider: SocialAuthProvider;
   user: unknown;
-  refreshToken?: string;
+  // QĐ-35: refresh token không đi qua postMessage; popup đã đặt cookie HttpOnly trên tên miền API.
   tokens: SocialTokens;
 };
 

@@ -203,8 +203,8 @@ export default function AdminLayout() {
   const handleLogout = async () => {
     try {
       if (accessToken) {
-        const refreshToken = useAuthStore.getState().refreshToken
-        await api.post('/auth/logout', { refreshToken })
+        // Refresh token nằm trong cookie HttpOnly, backend tự đọc và thu hồi (QĐ-35).
+        await api.post('/auth/logout', {})
       }
     } catch {
       // ignore

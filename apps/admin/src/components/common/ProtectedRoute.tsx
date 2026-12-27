@@ -60,12 +60,12 @@ export default function ProtectedRoute({
   redirectTo = "/auth/admin/login",
 }: Props) {
   const accessToken = useAuthStore((s) => s.accessToken);
-  const refreshToken = useAuthStore((s) => s.refreshToken);
+  const hasSession = useAuthStore((s) => s.hasSession);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
 
   const isExpired = !accessToken || isTokenExpired(accessToken);
-  const recoverable = isExpired && !!refreshToken;
+  const recoverable = isExpired && hasSession;
 
   if (!user || (isExpired && !recoverable)) {
     if (accessToken && isExpired) logout();

@@ -36,7 +36,7 @@ describe("CustomerProtectedRoute", () => {
     resetAuthTransition();
     useAuthStore.setState({
       accessToken: null,
-      refreshToken: null,
+      hasSession: false,
       user: null,
     });
   });
@@ -60,7 +60,7 @@ describe("CustomerProtectedRoute", () => {
     const token = makeJwt({ exp, role: "Customer", sub: "u1" });
     useAuthStore.setState({
       accessToken: token,
-      refreshToken: "rt-1",
+      hasSession: true,
       user: {
         userUUID: "u1",
         username: "customer",
@@ -117,7 +117,7 @@ describe("CustomerProtectedRoute", () => {
     try {
       useAuthStore.setState({
         accessToken: staffToken,
-        refreshToken: "rt-staff",
+        hasSession: true,
         user: {
           userUUID: "a1",
           username: "admin",

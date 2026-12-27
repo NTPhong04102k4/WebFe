@@ -31,7 +31,6 @@ function mapVerifyOtpUser(
 export const useAuthQuery = () => {
   const queryClient = useQueryClient();
   const accessToken = useAuthStore((s) => s.accessToken);
-  const refreshToken = useAuthStore((s) => s.refreshToken);
   const currentUser = useAuthStore((s) => s.user);
   const setTokens = useAuthStore((s) => s.setTokens);
   const setUser = useAuthStore((s) => s.setUser);
@@ -42,8 +41,7 @@ export const useAuthQuery = () => {
     mutationFn: authAPI.login,
     onSuccess: (response) => {
       const token = response.data.access_token ?? response.data.token ?? "";
-      const rToken = response.data.refresh_token ?? "";
-      setTokens(token, rToken);
+      setTokens(token);
     },
   });
 
@@ -58,13 +56,12 @@ export const useAuthQuery = () => {
     mutationFn: authAPI.adminLogin,
     onSuccess: (response) => {
       const token = response.data.token ?? "";
-      const rToken = response.data.refreshToken ?? "";
 
       // decodeToken trả về AuthUser đầy đủ — không manual parse claim
       const decoded = decodeToken(token);
       const roles = getRolesFromToken(token);
 
-      setTokens(token, rToken);
+      setTokens(token);
       setUser({
         id: decoded?.id ?? 0,
         userID: decoded?.userID ?? 0,
@@ -84,8 +81,7 @@ export const useAuthQuery = () => {
     mutationFn: authAPI.verifyOtp,
     onSuccess: (response) => {
       const token = response.data.data.accessToken ?? "";
-      const rToken = response.data.data.refreshToken ?? "";
-      setTokens(token, rToken);
+      setTokens(token);
       setUser(mapVerifyOtpUser(response.data.data.user, token));
       queryClient.invalidateQueries({ queryKey: ["profile"] });
     },
@@ -108,7 +104,8 @@ export const useAuthQuery = () => {
 
   // ─── Logout mutation ───────────────────────────────────────────────────────
   const logoutMutation = useMutation({
-    mutationFn: () => authAPI.logout(refreshToken ?? undefined),
+    // Refresh token nằm trong cookie HttpOnly, backend tự đọc và thu hồi (QĐ-35).
+    mutationFn: () => authAPI.logout(),
     onSuccess: () => {
       logoutStore();
       queryClient.clear();

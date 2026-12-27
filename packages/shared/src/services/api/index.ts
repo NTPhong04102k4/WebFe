@@ -41,6 +41,8 @@ const apiClient: AxiosInstance = axios.create({
   // ASP.NET Core array model binding expects repeated keys (key=1&key=2),
   // not axios's "key[]=1&key[]=2" format (indexes: null -> repeated keys).
   paramsSerializer: { indexes: null },
+  // QĐ-35: gửi/nhận cookie refresh HttpOnly (Path=/auth) ở login, admin login, verify-otp, logout.
+  withCredentials: true,
 });
 
 registerAuthHeaderCleanup(() => {
@@ -100,12 +102,12 @@ apiClient.interceptors.response.use(
     if (status === 401 && original && !original._retry && !isAuthEndpoint) {
       original._retry = true;
       const accessToken = useAuthStore.getState().accessToken;
-      const refreshToken = useAuthStore.getState().refreshToken;
+      const hasSession = useAuthStore.getState().hasSession;
 
       // Token còn hạn nhưng endpoint vẫn từ chối (thiếu quyền/claim) — không phải do hết hạn, không refresh.
       const tokenLooksExpired = !accessToken || isTokenExpired(accessToken);
 
-      if (tokenLooksExpired && refreshToken) {
+      if (tokenLooksExpired && hasSession) {
         try {
           const newAccessToken = await refreshAccessToken();
           original.headers = original.headers ?? {};
@@ -124,7 +126,7 @@ apiClient.interceptors.response.use(
         }
       }
 
-      if (tokenLooksExpired && !refreshToken) {
+      if (tokenLooksExpired && !hasSession) {
         if (typeof window !== "undefined") {
           const currentPath = window.location.pathname;
           if (

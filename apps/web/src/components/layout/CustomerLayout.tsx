@@ -128,8 +128,8 @@ export default function CustomerLayout({ children }: { children: ReactNode }) {
   const handleLogout = async () => {
     try {
       if (accessToken) {
-        const rToken = useAuthStore.getState().refreshToken;
-        await api.post(API.auth.logout, { refreshToken: rToken });
+        // Refresh token nằm trong cookie HttpOnly, backend tự đọc và thu hồi (QĐ-35).
+        await api.post(API.auth.logout, {});
       }
     } catch {
       // bỏ qua lỗi API — local state luôn được clear
