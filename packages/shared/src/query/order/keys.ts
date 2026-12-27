@@ -12,6 +12,8 @@ export const orderKeys = {
   revenue: (params: object) => [...orderKeys.all, "revenue", params] as const,
   installments: (orderNumber: string) =>
     [...orderKeys.all, "installments", orderNumber] as const,
+  depositTerms: () => [...orderKeys.all, "deposit-terms"] as const,
+  refunds: (params: object) => [...orderKeys.all, "refunds", params] as const,
   promoList: (page: number, pageSize: number) =>
     [...orderKeys.all, "promo", page, pageSize] as const,
 };

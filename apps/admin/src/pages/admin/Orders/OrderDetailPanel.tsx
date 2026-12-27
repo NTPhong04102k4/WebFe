@@ -26,6 +26,7 @@ import { UpdateStatusModal } from "./modals/UpdateStatusModal";
 import { RecordCashModal } from "./modals/RecordCashModal";
 import { OrderLifecycleSection, isCarOrder } from "./OrderLifecycleSection";
 import { InstallmentSection } from "./InstallmentSection";
+import { RefundSection } from "./RefundSection";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import {
   ORDER_STATUS_COLORS,
@@ -175,6 +176,8 @@ export function OrderDetailPanel({ orderNumber, onClose }: Props) {
               )}
 
               {isCarOrder(order) && <OrderLifecycleSection order={order} />}
+
+              <RefundSection order={order} />
 
               {order.isInstallment && (
                 <InstallmentSection

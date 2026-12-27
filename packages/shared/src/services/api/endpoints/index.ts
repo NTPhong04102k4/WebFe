@@ -106,6 +106,18 @@ export const API = {
     installments: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/installments`,
     /** POST — Staff,SalesManager: thu tiền kỳ trả góp (phân bổ FIFO) */
     payInstallment: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/installments/pay`,
+    /** GET — công khai: điều khoản đặt cọc/hoàn cọc hiện hành (QĐ-38) */
+    depositTerms: "/orders/payment/deposit-terms",
+    /** POST — Customer: đồng ý điều khoản trước khi nhận QR cọc (QĐ-44) */
+    acceptDepositTerms: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/deposit-terms/accept`,
+    /** GET — Accountant,SalesManager: danh sách yêu cầu hoàn cọc */
+    refunds: "/orders/payment/refunds",
+    /** POST — Accountant: tạo yêu cầu hoàn cọc H1/H2/H3/H6 */
+    createRefund: (orderNumber: string) => `/orders/payment/order/${encodeURIComponent(orderNumber)}/refunds`,
+    /** POST — SalesManager: duyệt / từ chối yêu cầu hoàn */
+    decideRefund: (id: number) => `/orders/payment/refunds/${id}/decision`,
+    /** POST — Accountant: xác nhận đã chuyển tiền hoàn */
+    refundPaid: (id: number) => `/orders/payment/refunds/${id}/paid`,
   },
 
   audit: {

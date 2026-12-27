@@ -31,6 +31,7 @@ import {
   shouldPollOrder,
 } from "@/lib/orderStatus";
 import { CustomerInstallmentSchedule, OrderJourney, isCarOrder } from "./OrderJourney";
+import { DepositTermsPanel } from "./DepositTermsPanel";
 
 const POLL_TIMEOUT_MS = 5 * 60 * 1000;
 
@@ -100,12 +101,16 @@ export default function CustomerOrderDetailPage() {
 
   const order = detail.data;
   const isPending = order ? isAwaitingPayment(order) : false;
+  // QĐ-44: đơn xe đã xem xe nhưng khách chưa đồng ý điều khoản cọc → hiện điều khoản thay cho QR.
+  const needsDepositTerms = Boolean(
+    order && isCarOrder(order) && order.orderStatus === "Viewed" && !order.depositTermsAcceptedAt
+  );
   const isPollingActive =
     Boolean(orderNumber) && canViewOrder && shouldPollOrder(order);
 
   const payment = useQuery({
     queryKey: orderNumber ? orderKeys.paymentInfo(orderNumber) : ["orders", "payment-info", "none"],
-    enabled: Boolean(orderNumber) && canViewOrder && isPending,
+    enabled: Boolean(orderNumber) && canViewOrder && isPending && !needsDepositTerms,
     queryFn: ({ signal }) => orderApi.paymentInfo(orderNumber, { signal }),
     retry: false,
   });
@@ -306,7 +311,9 @@ export default function CustomerOrderDetailPage() {
 
             {/* QR cho Pending */}
             {order.paymentStatus === "Pending" && (
-              payment.isLoading ? (
+              needsDepositTerms ? (
+                <DepositTermsPanel orderNumber={order.orderNumber} />
+              ) : payment.isLoading ? (
                 <p className="text-sm text-slate-600">Đang tải QR...</p>
               ) : pay ? (
                 <div className="space-y-3">

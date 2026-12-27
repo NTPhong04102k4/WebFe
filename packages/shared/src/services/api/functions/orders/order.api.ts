@@ -103,6 +103,9 @@ export interface OrderViewModel {
   depositRequired?: number | null;
   holdExpiresAt?: string | null;
   holdExtensions?: number;
+  /** Phiên bản điều khoản hoàn cọc khách đã đồng ý; null = chưa đồng ý (QĐ-44). */
+  depositTermsVersion?: number | null;
+  depositTermsAcceptedAt?: string | null;
   cars: OrderCarDetail[];
   accessories: OrderAccessoryDetail[];
 }
@@ -266,6 +269,50 @@ export interface RevenueReport {
 /** Lý do/ghi chú cho thao tác của nhân viên trên đơn (≤ 500 ký tự). */
 export interface OrderStaffActionInput {
   reason?: string;
+}
+
+export interface DepositTerms {
+  version: number;
+  content: string;
+  effectiveFrom: string;
+}
+
+/** H1 lỗi đại lý · H2 lý do chính đáng · H3 đổi ý trong 48 giờ · H6 chuyển trùng/dư (SRS §2.4.6 C). */
+export type RefundReasonCode = "H1" | "H2" | "H3" | "H6";
+export type RefundStatus = "Pending" | "Approved" | "Rejected" | "Paid";
+
+export interface RefundRequest {
+  refundRequestID: number;
+  orderNumber: string;
+  reasonCode: RefundReasonCode;
+  refundAmount: number;
+  compensationAmount: number;
+  reasonDetail?: string | null;
+  evidencePath?: string | null;
+  status: RefundStatus;
+  requestedByStaffID: number;
+  requestedAt: string;
+  decidedByStaffID?: number | null;
+  decidedAt?: string | null;
+  decisionNote?: string | null;
+  refundPaymentID?: number | null;
+  paidAt?: string | null;
+  paidReference?: string | null;
+  payoutDueBy?: string | null;
+}
+
+export interface CreateRefundInput {
+  reasonCode: RefundReasonCode;
+  amount?: number;
+  reasonDetail?: string;
+  evidencePath?: string;
+}
+
+export interface RefundListParams {
+  status?: RefundStatus | "";
+  orderNumber?: string;
+  page: number;
+  pageSize: number;
 }
 
 export interface InstallmentPeriod {
@@ -520,6 +567,40 @@ export const orderApi = {
       withSignal({}, options)
     );
     return unwrap(res.data) as InstallmentSchedule;
+  },
+
+  // ─── Điều khoản cọc + hoàn cọc ──────────────────────────────────────────
+  depositTerms: async (options?: ApiRequestOptions) => {
+    const res = await apiClient.get<OperationResult<DepositTerms>>(API.ordersPayment.depositTerms, withSignal({}, options));
+    return unwrap(res.data) as DepositTerms;
+  },
+
+  acceptDepositTerms: async (orderNumber: string, version: number) => {
+    const res = await apiClient.post<OperationResult>(API.ordersPayment.acceptDepositTerms(orderNumber), { version });
+    return res.data;
+  },
+
+  refunds: async (params: RefundListParams, options?: ApiRequestOptions) => {
+    const res = await apiClient.get<{ data: RefundRequest[]; totalCount: number }>(
+      API.ordersPayment.refunds,
+      withSignal({ params: { ...params, status: params.status || undefined, orderNumber: params.orderNumber || undefined } }, options)
+    );
+    return res.data;
+  },
+
+  createRefund: async (orderNumber: string, body: CreateRefundInput) => {
+    const res = await apiClient.post<OperationResult<RefundRequest>>(API.ordersPayment.createRefund(orderNumber), body);
+    return res.data;
+  },
+
+  decideRefund: async (id: number, approve: boolean, note?: string) => {
+    const res = await apiClient.post<OperationResult<RefundRequest>>(API.ordersPayment.decideRefund(id), { approve, note });
+    return res.data;
+  },
+
+  confirmRefundPaid: async (id: number, paidReference: string) => {
+    const res = await apiClient.post<OperationResult<RefundRequest>>(API.ordersPayment.refundPaid(id), { paidReference });
+    return res.data;
   },
 
   payInstallment: async (orderNumber: string, body: RecordCashInput) => {

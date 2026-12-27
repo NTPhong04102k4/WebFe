@@ -6,6 +6,8 @@ import {
   type RecordCashInput,
   type OrderStaffActionInput,
   type PromoCodeInput,
+  type RefundListParams,
+  type CreateRefundInput,
 } from "@soldcars/shared/services/api/functions/orders/order.api";
 import { downloadPdfBlob, openPdfInNewTab } from "@soldcars/shared/common/utils/pdfBlob";
 import { orderKeys } from "./keys";
@@ -194,6 +196,59 @@ export function usePayInstallment(orderNumber: string) {
       queryClient.invalidateQueries({ queryKey: orderKeys.detail(orderNumber) });
     },
   });
+}
+
+// ─── Điều khoản cọc + hoàn cọc (QĐ-38, QĐ-41…QĐ-44) ─────────────────────────
+
+/** Điều khoản đặt cọc/hoàn cọc hiện hành (công khai). */
+export function useDepositTerms(enabled = true) {
+  return useQuery({
+    queryKey: orderKeys.depositTerms(),
+    queryFn: ({ signal }) => orderApi.depositTerms({ signal }),
+    enabled,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Khách đồng ý điều khoản; xong thì tải lại đơn và mã QR cọc. */
+export function useAcceptDepositTerms(orderNumber: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (version: number) => orderApi.acceptDepositTerms(orderNumber, version),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: orderKeys.detail(orderNumber) });
+      queryClient.invalidateQueries({ queryKey: orderKeys.paymentInfo(orderNumber) });
+    },
+  });
+}
+
+/** Danh sách yêu cầu hoàn cọc (Kế toán, SalesManager). */
+export function useRefundRequests(params: RefundListParams, enabled = true) {
+  return useQuery({
+    queryKey: orderKeys.refunds(params),
+    queryFn: ({ signal }) => orderApi.refunds(params, { signal }),
+    enabled,
+  });
+}
+
+/** Tạo / duyệt / xác nhận chuyển tiền hoàn; xong thì tải lại danh sách và đơn liên quan. */
+export function useRefundMutations() {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: orderKeys.all });
+  return {
+    create: useMutation({
+      mutationFn: ({ orderNumber, body }: { orderNumber: string; body: CreateRefundInput }) => orderApi.createRefund(orderNumber, body),
+      onSuccess: refresh,
+    }),
+    decide: useMutation({
+      mutationFn: ({ id, approve, note }: { id: number; approve: boolean; note?: string }) => orderApi.decideRefund(id, approve, note),
+      onSuccess: refresh,
+    }),
+    paid: useMutation({
+      mutationFn: ({ id, paidReference }: { id: number; paidReference: string }) => orderApi.confirmRefundPaid(id, paidReference),
+      onSuccess: refresh,
+    }),
+  };
 }
 
 // ─── Mã giảm giá (Admin) ───────────────────────────────────────────────────
