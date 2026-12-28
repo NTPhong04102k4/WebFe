@@ -298,6 +298,8 @@ export interface RefundRequest {
   compensationAmount: number;
   reasonDetail?: string | null;
   evidencePath?: string | null;
+  /** R-13: có chứng từ lưu riêng tư trên hệ thống */
+  hasEvidence?: boolean;
   status: RefundStatus;
   requestedByStaffID: number;
   requestedAt: string;
@@ -314,6 +316,7 @@ export interface CreateRefundInput {
   reasonCode: RefundReasonCode;
   amount?: number;
   reasonDetail?: string;
+  /** R-13: chỉ nhận tham chiếu do uploadRefundEvidence trả về */
   evidencePath?: string;
 }
 
@@ -602,6 +605,20 @@ export const orderApi = {
   createRefund: async (orderNumber: string, body: CreateRefundInput) => {
     const res = await apiClient.post<OperationResult<RefundRequest>>(API.ordersPayment.createRefund(orderNumber), body);
     return res.data;
+  },
+
+  /** R-13: tải chứng từ (PDF/ảnh ≤ 20 MB), lưu riêng tư; trả tham chiếu để gắn vào yêu cầu hoàn. */
+  uploadRefundEvidence: async (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    const res = await apiClient.post<OperationResult<{ evidenceRef: string }>>(API.ordersPayment.refundEvidenceUpload, form);
+    return res.data.data!.evidenceRef;
+  },
+
+  /** R-13: URL ký có hạn 15 phút để xem chứng từ. */
+  refundEvidenceUrl: async (id: number) => {
+    const res = await apiClient.get<OperationResult<{ url: string; expiresInMinutes: number }>>(API.ordersPayment.refundEvidence(id));
+    return res.data.data!.url;
   },
 
   decideRefund: async (id: number, approve: boolean, note?: string) => {

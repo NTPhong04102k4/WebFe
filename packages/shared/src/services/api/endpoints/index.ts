@@ -124,6 +124,10 @@ export const API = {
     decideRefund: (id: number) => `/orders/payment/refunds/${id}/decision`,
     /** POST — Accountant: xác nhận đã chuyển tiền hoàn */
     refundPaid: (id: number) => `/orders/payment/refunds/${id}/paid`,
+    /** R-13: tải chứng từ hoàn cọc (riêng tư) — Accountant */
+    refundEvidenceUpload: "/orders/payment/refunds/evidence",
+    /** R-13: URL ký 15 phút xem chứng từ — Accountant, SalesManager */
+    refundEvidence: (id: number) => `/orders/payment/refunds/${id}/evidence`,
   },
 
   audit: {

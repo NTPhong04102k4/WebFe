@@ -59,4 +59,23 @@ describe("RefundSection (QĐ-38, QĐ-41…QĐ-43)", () => {
     render(<RefundSection order={order} />);
     expect(screen.getByRole("button", { name: "Xác nhận đã chuyển" })).toBeTruthy();
   });
+
+  test("R-13: yêu cầu có chứng từ hiện nút xem chứng từ", () => {
+    role = "SalesManager";
+    rows = [{ ...pending, hasEvidence: true }];
+    render(<RefundSection order={order} />);
+    expect(screen.getByRole("button", { name: "Xem chứng từ" })).toBeTruthy();
+  });
+
+  test("R-13: yêu cầu không có chứng từ thì không có nút xem", () => {
+    role = "SalesManager";
+    rows = [pending];
+    render(<RefundSection order={order} />);
+    expect(screen.queryByRole("button", { name: "Xem chứng từ" })).toBeNull();
+  });
+
+  test("R-13: kế toán có ô tải chứng từ khi tạo yêu cầu", () => {
+    render(<RefundSection order={order} />);
+    expect(screen.getByLabelText(/Chứng từ \(PDF hoặc ảnh/)).toBeTruthy();
+  });
 });
