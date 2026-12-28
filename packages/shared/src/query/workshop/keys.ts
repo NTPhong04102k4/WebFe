@@ -6,6 +6,7 @@ export const workshopKeys = {
     [...workshopKeys.all, "vehicles", p] as const,
   vehicle: (id: number) => [...workshopKeys.all, "vehicle", id] as const,
   history: (id: number) => [...workshopKeys.all, "history", id] as const,
+  vinHistory: (id: number) => [...workshopKeys.all, "vinHistory", id] as const,
   appointments: (q: AppointmentQueryRequest) =>
     [...workshopKeys.all, "appointments", q] as const,
   appointment: (id: number) =>

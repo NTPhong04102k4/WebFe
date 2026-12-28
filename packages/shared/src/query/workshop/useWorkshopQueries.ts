@@ -11,6 +11,7 @@ import type {
   AssignTechnicianRequest,
   CustomerVehicleRequest,
   CustomerVehicleUpdateMileageRequest,
+  VehicleOwnerTransferRequest,
   WorkOrderDeliveryRequest,
   WorkOrderFeedbackRequest,
   WorkOrderPartItemRequest,
@@ -54,6 +55,28 @@ export function useMaintenanceHistory(vehicleId: number | null) {
     queryFn: ({ signal }) =>
       workshopApi.getMaintenanceHistory(vehicleId!, { signal }),
     enabled: vehicleId != null,
+  });
+}
+
+/** QĐ-09: lịch sử xe theo VIN qua mọi chủ. */
+export function useVehicleHistory(vehicleId: number | null) {
+  return useQuery({
+    queryKey: vehicleId != null ? workshopKeys.vinHistory(vehicleId) : ["workshop", "vinHistory", "none"],
+    queryFn: ({ signal }) => workshopApi.getVehicleHistory(vehicleId!, { signal }),
+    enabled: vehicleId != null,
+  });
+}
+
+/** E-36: chuyển chủ xe; làm mới danh sách xe và lịch sử. */
+export function useTransferVehicleOwner(options?: { onSuccess?: (newVehicleId: number) => void }) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: VehicleOwnerTransferRequest) => workshopApi.transferVehicleOwner(body),
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: [...workshopKeys.all, "vehicles"] });
+      qc.invalidateQueries({ queryKey: [...workshopKeys.all, "vinHistory"] });
+      options?.onSuccess?.(res.data as number);
+    },
   });
 }
 

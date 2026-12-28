@@ -28,7 +28,7 @@ export type WorkOrderStatus =
   | "Delivered"
   | "Cancelled";
 
-export interface CustomerVehicleRequest {
+export interface CustomerVehicleRequest extends OdometerOverrideFields {
   userID: string | number;
   carID?: number | null;
   vin: string;
@@ -44,8 +44,69 @@ export interface CustomerVehicleRequest {
   isActive: boolean;
 }
 
-export interface CustomerVehicleUpdateMileageRequest {
+/**
+ * QĐ-09 (E-35): ODO thấp hơn số lớn nhất đã ghi của VIN chỉ được nhận khi Quản lý xưởng/Admin
+ * chọn một trong 4 lý do và ghi chú. Server trả ErrorCode "OdometerBelowMax" (422) khi thiếu.
+ */
+export type OdometerOverrideReason = "GaugeReplaced" | "ControllerReset" | "EntryError" | "Other";
+
+export interface OdometerOverrideFields {
+  odometerOverrideReason?: OdometerOverrideReason | null;
+  odometerOverrideNote?: string | null;
+}
+
+export interface CustomerVehicleUpdateMileageRequest extends OdometerOverrideFields {
   currentMileage: number;
+}
+
+export type OwnershipSource = "NewSale" | "UsedSale" | "CustomerBrought";
+
+export interface VehicleOwnerTransferRequest extends OdometerOverrideFields {
+  vin: string;
+  newOwnerUserID: string;
+  currentMileage: number;
+  licensePlate?: string | null;
+}
+
+export interface VehicleOwnershipEntry {
+  sequence: number;
+  isViewer: boolean;
+  ownedFrom: string;
+  ownedUntil?: string | null;
+  source: OwnershipSource;
+  sourceLabel: string;
+  /** Chỉ nhân viên thấy */
+  customerVehicleID?: number | null;
+  ownerFullName?: string | null;
+}
+
+export interface VehicleServiceEntry {
+  ownershipSequence: number;
+  isPreviousOwner: boolean;
+  serviceDate: string;
+  mileage: number;
+  servicesSummary?: string | null;
+  parts: string[];
+  /** Chỉ nhân viên và chủ của lần sở hữu đó thấy */
+  workOrderNumber?: string | null;
+  totalCost?: number | null;
+}
+
+export interface OdometerEntry {
+  recordedAt: string;
+  mileage: number;
+  source: string;
+  overrideReason?: OdometerOverrideReason | null;
+  overrideReasonLabel?: string | null;
+  /** Chỉ nhân viên thấy */
+  overrideNote?: string | null;
+}
+
+export interface VehicleHistory {
+  vin: string;
+  ownerships: VehicleOwnershipEntry[];
+  services: VehicleServiceEntry[];
+  odometer: OdometerEntry[];
 }
 
 export interface CustomerVehicleViewModel {
@@ -66,6 +127,9 @@ export interface CustomerVehicleViewModel {
   nextServiceMileage?: number | null;
   isActive: boolean;
   createdDate: string;
+  ownedFrom?: string;
+  ownedUntil?: string | null;
+  ownershipSource?: OwnershipSource;
 }
 
 export interface MaintenanceHistoryViewModel {
@@ -159,7 +223,7 @@ export interface AppointmentViewModel {
   services?: AppointmentServiceViewModel[];
 }
 
-export interface WorkOrderRequest {
+export interface WorkOrderRequest extends OdometerOverrideFields {
   appointmentID?: number | null;
   customerVehicleID: number;
   locationID: number;
@@ -170,7 +234,7 @@ export interface WorkOrderRequest {
   customerComplaint?: string | null;
 }
 
-export interface WorkOrderStatusRequest {
+export interface WorkOrderStatusRequest extends OdometerOverrideFields {
   status: WorkOrderStatus;
   mileageOut?: number | null;
   diagnosis?: string | null;
@@ -336,7 +400,7 @@ export interface WorkOrderViewModel {
   payments?: WorkOrderPaymentViewModel[];
 }
 
-export interface AppointmentCheckInRequest {
+export interface AppointmentCheckInRequest extends OdometerOverrideFields {
   primaryTechnicianId: number;
   mileageIn: number;
   serviceAdvisorId?: number | null;

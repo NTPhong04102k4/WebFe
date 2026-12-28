@@ -33,6 +33,7 @@ import type {
 import { notify, Input, Modal, DataTable } from "@ntphong04102k4/core-sdk";
 import { useScheduleMutations } from "@soldcars/shared/query/schedule/useScheduleQueries";
 import { WorkOrderPhotos } from "./WorkOrderPhotos";
+import { EMPTY_ODOMETER_OVERRIDE, OdometerOverrideField, odometerOverrideBody } from "../OdometerOverrideField";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import apiClient from "@soldcars/shared/services/api";
 
@@ -196,6 +197,7 @@ export default function WorkOrdersPage() {
   const technicians = techRes?.data ?? [];
   const services = serviceRes?.data ?? [];
   const createForm = useForm<CreateForm>({ defaultValues: createDefaults });
+  const [createOdo, setCreateOdo] = useState(EMPTY_ODOMETER_OVERRIDE);
   const { register, handleSubmit, setValue, watch } = createForm;
   const watchVehicleId = watch("customerVehicleID");
   const watchLocationId = watch("locationID");
@@ -222,12 +224,14 @@ export default function WorkOrdersPage() {
       priority: values.priority,
       mileageIn: Number(values.mileageIn || 0),
       customerComplaint: values.customerComplaint || null,
+      ...odometerOverrideBody(createOdo),
     };
     try {
       await mutations.createWorkOrder.mutateAsync(body);
       notify.success("Đã tạo phiếu công việc");
       setCreateOpen(false);
       createForm.reset(createDefaults);
+      setCreateOdo(EMPTY_ODOMETER_OVERRIDE);
     } catch {
       // interceptor đã hiện toast lỗi
     }
@@ -407,6 +411,7 @@ export default function WorkOrdersPage() {
         </div>
       }>
         <CreateFields register={register} setValue={setValue} watchVehicleId={watchVehicleId} watchLocationId={watchLocationId} technicians={technicians} locations={locationList} />
+        <OdometerOverrideField className="mt-4" value={createOdo} onChange={setCreateOdo} />
       </Modal>
 
       {/* Modal chi tiết */}
@@ -691,6 +696,7 @@ function WorkOrderActionModal({
 }) {
   const [status, setStatus] = useState(action.workOrder.status);
   const [mileageOut, setMileageOut] = useState(action.workOrder.mileageOut ? String(action.workOrder.mileageOut) : "");
+  const [odo, setOdo] = useState(EMPTY_ODOMETER_OVERRIDE);
   const [diagnosis, setDiagnosis] = useState(action.workOrder.diagnosis ?? "");
   const [workPerformed, setWorkPerformed] = useState(action.workOrder.workPerformed ?? "");
   const [technicianID, setTechnicianID] = useState("");
@@ -719,6 +725,7 @@ function WorkOrderActionModal({
             mileageOut: mileageOut ? Number(mileageOut) : null,
             diagnosis: diagnosis || null,
             workPerformed: workPerformed || null,
+            ...odometerOverrideBody(odo),
           },
         });
       }
@@ -787,6 +794,7 @@ function WorkOrderActionModal({
               .map((s) => ({ value: s, label: STATUS_LABELS[s] ?? s }))}
           />
           <Input label="Km ra" type="number" min={0} value={mileageOut} onChange={(e) => setMileageOut(e.target.value)} />
+          <OdometerOverrideField value={odo} onChange={setOdo} />
           <TextareaField label="Chẩn đoán" value={diagnosis} onChange={setDiagnosis} />
           <TextareaField label="Công việc đã làm" value={workPerformed} onChange={setWorkPerformed} />
         </div>

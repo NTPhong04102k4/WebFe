@@ -1,6 +1,8 @@
-import { Pencil } from "lucide-react";
+import { useState } from "react";
+import { History, Pencil } from "lucide-react";
 import type { CustomerVehicleViewModel } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
 import shell from "../../account-shell.module.scss";
+import { VehicleHistoryPanel } from "./VehicleHistoryPanel";
 
 type Props = {
   vehicle: CustomerVehicleViewModel;
@@ -8,6 +10,7 @@ type Props = {
 };
 
 export function VehicleCard({ vehicle: v, onEdit }: Props) {
+  const [showHistory, setShowHistory] = useState(false);
   return (
     <div className={shell.card}>
       <p style={{ margin: "0 0 0.35rem", fontWeight: 700 }}>
@@ -30,7 +33,17 @@ export function VehicleCard({ vehicle: v, onEdit }: Props) {
           <Pencil className="h-4 w-4" />
           Sửa
         </button>
+        <button
+          type="button"
+          className={`${shell.btn} ${shell.secondary} inline-flex items-center gap-1.5`}
+          onClick={() => setShowHistory((x) => !x)}
+          aria-expanded={showHistory}
+        >
+          <History className="h-4 w-4" />
+          {showHistory ? "Ẩn lịch sử" : "Lịch sử xe"}
+        </button>
       </div>
+      {showHistory && <VehicleHistoryPanel vehicleId={v.customerVehicleID} />}
     </div>
   );
 }

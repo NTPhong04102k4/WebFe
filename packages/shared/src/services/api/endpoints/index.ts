@@ -315,6 +315,11 @@ export const API = {
       `/workshop/customer-vehicles/${id}/maintenance-history`,
     customerVehicleMileage: (id: string | number) =>
       `/workshop/customer-vehicles/${id}/mileage`,
+    /** QĐ-09: lịch sử xe theo VIN qua mọi chủ */
+    customerVehicleVinHistory: (id: string | number) =>
+      `/workshop/customer-vehicles/${id}/history`,
+    /** E-36: nhân viên chuyển chủ sau khi kiểm giấy tờ */
+    customerVehicleTransferOwner: "/workshop/customer-vehicles/transfer-owner",
     appointments: "/workshop/appointments",
     appointment: (id: string | number) => `/workshop/appointments/${id}`,
     appointmentConfirm: (id: string | number) =>

@@ -34,6 +34,7 @@ import { notify, Input, Select, Modal, DataTable } from "@ntphong04102k4/core-sd
 import { useLocationList } from "@soldcars/shared/query/location/useLocationQueries";
 import { useScheduleMutations } from "@soldcars/shared/query/schedule/useScheduleQueries";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
+import { EMPTY_ODOMETER_OVERRIDE, OdometerOverrideField, odometerOverrideBody } from "../OdometerOverrideField";
 import { useSearchParams } from "react-router-dom";
 import { VehicleAutocomplete } from "../VehicleAutocomplete";
 
@@ -162,6 +163,7 @@ export default function WorkshopAppointmentsPage() {
   const [searchParams] = useSearchParams();
   const initialStatus = searchParams.get("status") ?? "";
   const role = useAuthStore((s) => s.user?.role);
+  const [checkInOdo, setCheckInOdo] = useState(EMPTY_ODOMETER_OVERRIDE);
   const isWorkshopManager = role === "WorkshopManager";
   const [query, setQuery] = useState<AppointmentQueryRequest>({ page: 1, pageSize: 20, status: initialStatus || undefined });
   const [reassignTarget, setReassignTarget] = useState<AppointmentViewModel | null>(null);
@@ -331,8 +333,10 @@ export default function WorkshopAppointmentsPage() {
           mileageIn: Number(checkInForm.mileageIn || 0),
           priority: checkInForm.priority || "Normal",
           customerComplaint: checkInForm.customerComplaint || null,
+          ...odometerOverrideBody(checkInOdo),
         },
       });
+      setCheckInOdo(EMPTY_ODOMETER_OVERRIDE);
 
       notify.success(
         `Đã check-in và tạo phiếu công việc${result?.workOrderNumber ? ` #${result.workOrderNumber}` : ""}` +
@@ -922,6 +926,7 @@ export default function WorkshopAppointmentsPage() {
                     setCheckInForm((f) => ({ ...f, mileageIn: e.target.value }))
                   }
                 />
+                <OdometerOverrideField className="mt-2" value={checkInOdo} onChange={setCheckInOdo} />
               </div>
 
               {/* Độ ưu tiên */}

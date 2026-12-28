@@ -18,6 +18,8 @@ import type {
   CustomerVehicleRequest,
   CustomerVehicleUpdateMileageRequest,
   CustomerVehicleViewModel,
+  VehicleHistory,
+  VehicleOwnerTransferRequest,
   MaintenanceHistoryViewModel,
   WorkOrderFeedbackRequest,
   WorkOrderListResult,
@@ -102,6 +104,24 @@ export const workshopApi = {
   deleteCustomerVehicle: async (id: number) => {
     const res = await apiClient.delete<WorkshopOperationResult>(
       API.workshop.customerVehicle(id)
+    );
+    return res.data;
+  },
+
+  /** QĐ-09: lịch sử xe theo VIN. Chủ xe: chủ trước ẩn danh, không giá; nhân viên: đủ. */
+  getVehicleHistory: async (id: number, options?: ApiRequestOptions) => {
+    const res = await apiClient.get<WorkshopOperationResult<VehicleHistory>>(
+      API.workshop.customerVehicleVinHistory(id),
+      withSignal({}, options)
+    );
+    return res.data.data as VehicleHistory;
+  },
+
+  /** E-36: đóng lần sở hữu cũ, mở lần sở hữu mới cho chủ mới. Trả id xe của chủ mới. */
+  transferVehicleOwner: async (body: VehicleOwnerTransferRequest) => {
+    const res = await apiClient.post<WorkshopOperationResult<number>>(
+      API.workshop.customerVehicleTransferOwner,
+      body
     );
     return res.data;
   },

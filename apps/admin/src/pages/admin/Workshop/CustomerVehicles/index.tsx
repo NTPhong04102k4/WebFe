@@ -11,6 +11,7 @@ import {
   Save,
   Search,
   Trash2,
+  UserRoundCog,
   X,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -19,8 +20,11 @@ import { useQuery } from "@tanstack/react-query";
 import {
   useCustomerVehicles,
   useMaintenanceHistory,
+  useTransferVehicleOwner,
   useWorkshopMutations,
 } from "@soldcars/shared/query/workshop/useWorkshopQueries";
+import { canTransferOwner } from "@soldcars/shared/services/api/functions/workshop/vehicleOwnership";
+import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import { brandCarRouteFn } from "@soldcars/shared/services/api/functions/BrandCar/Routes.Fn";
 import type {
   CustomerVehicleRequest,
@@ -35,6 +39,8 @@ import {
   formatMoney,
   PageHeader,
 } from "../workshopUi";
+import { EMPTY_ODOMETER_OVERRIDE, OdometerOverrideField, odometerOverrideBody } from "../OdometerOverrideField";
+import { VehicleVinHistory } from "./VehicleVinHistory";
 
 type VehicleForm = {
   userID: string;
@@ -95,6 +101,40 @@ export default function CustomerVehiclesPage() {
   });
   const { data: history = [], isLoading: historyLoading } = useMaintenanceHistory(historyId);
   const mutations = useWorkshopMutations();
+  const role = useAuthStore((s) => s.user?.role);
+  const mayTransfer = canTransferOwner(role ? [role] : []);
+  // QĐ-09: duyệt ODO thấp hơn (Quản lý xưởng) cho form sửa xe và form cập nhật km
+  const [formOdo, setFormOdo] = useState(EMPTY_ODOMETER_OVERRIDE);
+  const [mileageOdo, setMileageOdo] = useState(EMPTY_ODOMETER_OVERRIDE);
+  // E-36: chuyển chủ sau khi kiểm giấy tờ
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [transfer, setTransfer] = useState({ vin: "", newOwnerUserID: "", currentMileage: "", licensePlate: "" });
+  const [transferOdo, setTransferOdo] = useState(EMPTY_ODOMETER_OVERRIDE);
+  const transferMutation = useTransferVehicleOwner({
+    onSuccess: () => {
+      notify.success("Đã chuyển chủ xe. Lịch sử xe được giữ nguyên.");
+      setTransferOpen(false);
+      setTransfer({ vin: "", newOwnerUserID: "", currentMileage: "", licensePlate: "" });
+      setTransferOdo(EMPTY_ODOMETER_OVERRIDE);
+    },
+  });
+  const submitTransfer = async () => {
+    if (!transfer.vin.trim() || !transfer.newOwnerUserID.trim() || transfer.currentMileage === "") {
+      notify.info("Nhập đủ VIN, mã khách hàng chủ mới và số km hiện tại");
+      return;
+    }
+    try {
+      await transferMutation.mutateAsync({
+        vin: transfer.vin.trim(),
+        newOwnerUserID: transfer.newOwnerUserID.trim(),
+        currentMileage: Number(transfer.currentMileage),
+        licensePlate: transfer.licensePlate.trim() || null,
+        ...odometerOverrideBody(transferOdo),
+      });
+    } catch {
+      // interceptor đã hiện toast lỗi
+    }
+  };
   const { register, handleSubmit, reset, formState: { errors } } = useForm<VehicleForm>({
     defaultValues: defaults,
   });
@@ -132,6 +172,7 @@ export default function CustomerVehiclesPage() {
   };
 
   const closeForm = () => {
+    setFormOdo(EMPTY_ODOMETER_OVERRIDE);
     setEditing(null);
     setVehicleFormOpen(false);
     reset(defaults);
@@ -152,6 +193,7 @@ export default function CustomerVehiclesPage() {
       nextServiceDate: toDateTime(values.nextServiceDate),
       nextServiceMileage: values.nextServiceMileage ? Number(values.nextServiceMileage) : null,
       isActive: values.isActive,
+      ...odometerOverrideBody(formOdo),
     };
 
     try {
@@ -173,9 +215,10 @@ export default function CustomerVehiclesPage() {
     try {
       await mutations.patchMileage.mutateAsync({
         id: mileageVehicle.customerVehicleID,
-        body: { currentMileage: Number(mileage) },
+        body: { currentMileage: Number(mileage), ...odometerOverrideBody(mileageOdo) },
       });
       notify.success("Đã cập nhật số km");
+      setMileageOdo(EMPTY_ODOMETER_OVERRIDE);
       setMileageVehicle(null);
       setMileage("");
     } catch {
@@ -260,11 +303,18 @@ export default function CustomerVehiclesPage() {
     <div>
       <PageHeader
         title="Xe khách hàng"
-        description="Quản lý xe, số km và lịch sử bảo dưỡng của khách hàng."
+        description="Quản lý xe, số km và lịch sử bảo dưỡng của khách hàng. Lịch sử đi theo số VIN qua mọi chủ."
         action={
-          <ActionButton variant="primary" onClick={openCreate}>
-            <Plus className="mr-2 h-4 w-4" /> Thêm xe
-          </ActionButton>
+          <div className="flex gap-2">
+            {mayTransfer ? (
+              <ActionButton onClick={() => setTransferOpen(true)}>
+                <UserRoundCog className="mr-2 h-4 w-4" /> Chuyển chủ
+              </ActionButton>
+            ) : null}
+            <ActionButton variant="primary" onClick={openCreate}>
+              <Plus className="mr-2 h-4 w-4" /> Thêm xe
+            </ActionButton>
+          </div>
         }
       />
 
@@ -332,6 +382,30 @@ export default function CustomerVehiclesPage() {
         </div>
       }>
         <VehicleFields register={register} errors={errors} brands={brands} />
+        <OdometerOverrideField className="mt-4" value={formOdo} onChange={setFormOdo} />
+      </Modal>
+
+      <Modal open={transferOpen} onClose={() => setTransferOpen(false)} title="Chuyển chủ xe" size="lg" footer={
+        <div className="flex justify-end gap-2">
+          <ActionButton onClick={() => setTransferOpen(false)}><X className="mr-1.5 h-4 w-4" /> Hủy</ActionButton>
+          <ActionButton variant="primary" onClick={submitTransfer} disabled={transferMutation.isPending}>
+            <Save className="mr-1.5 h-4 w-4" /> {transferMutation.isPending ? "Đang chuyển..." : "Chuyển chủ"}
+          </ActionButton>
+        </div>
+      }>
+        <div className="space-y-3">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            Dùng khi khách mua lại xe ngoài đại lý. Kiểm giấy đăng ký xe đứng tên chủ mới trước khi chuyển.
+            Lần sở hữu cũ được đóng lại, lịch sử sửa chữa và số km giữ nguyên; chủ mới thấy chủ trước ở dạng ẩn danh.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Input label="Số VIN *" maxLength={50} value={transfer.vin} onChange={(e) => setTransfer((t) => ({ ...t, vin: e.target.value }))} />
+            <Input label="Mã khách hàng chủ mới (UUID) *" value={transfer.newOwnerUserID} onChange={(e) => setTransfer((t) => ({ ...t, newOwnerUserID: e.target.value }))} />
+            <Input label="Số km hiện tại *" type="number" min={0} value={transfer.currentMileage} onChange={(e) => setTransfer((t) => ({ ...t, currentMileage: e.target.value }))} />
+            <Input label="Biển số mới (nếu đổi)" maxLength={20} value={transfer.licensePlate} onChange={(e) => setTransfer((t) => ({ ...t, licensePlate: e.target.value }))} />
+          </div>
+          <OdometerOverrideField value={transferOdo} onChange={setTransferOdo} />
+        </div>
       </Modal>
 
       <Modal open={mileageVehicle !== null} onClose={() => setMileageVehicle(null)} title="Cập nhật số km" footer={
@@ -341,6 +415,7 @@ export default function CustomerVehiclesPage() {
         </div>
       }>
         <Input label="Số km hiện tại" type="number" min={0} value={mileage} onChange={(event) => setMileage(event.target.value)} />
+        <OdometerOverrideField className="mt-3" value={mileageOdo} onChange={setMileageOdo} />
       </Modal>
 
       <Modal open={deleteTarget !== null} onClose={() => setDeleteTarget(null)} title="Xác nhận xóa xe" footer={
@@ -362,7 +437,9 @@ export default function CustomerVehiclesPage() {
         </p>
       </Modal>
 
-      <Modal open={historyId !== null} onClose={() => setHistoryId(null)} title="Lịch sử bảo dưỡng" size="xl">
+      <Modal open={historyId !== null} onClose={() => setHistoryId(null)} title="Lịch sử xe" size="xl">
+        {historyId !== null ? <div className="mb-6"><VehicleVinHistory vehicleId={historyId} /></div> : null}
+        <h3 className="mb-2 text-sm font-semibold">Lịch sử bảo dưỡng của lần sở hữu này</h3>
         {historyLoading ? <p>Đang tải...</p> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
