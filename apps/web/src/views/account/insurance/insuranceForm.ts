@@ -2,7 +2,8 @@ export type PolicyRequestField =
   | "customerVehicleID"
   | "packageID"
   | "startDate"
-  | "vehicleValue";
+  | "vehicleValue"
+  | "locationID";
 
 export function validatePolicyRequest(
   f: {
@@ -11,6 +12,8 @@ export function validatePolicyRequest(
     startDate: string;
     pricingMethod?: string | null;
     vehicleValue?: number | null;
+    /** QĐ-02 Q4: chi nhánh phụ trách hợp đồng, khách chọn khi tự gửi yêu cầu. */
+    locationID: number;
   },
   today: string
 ): Partial<Record<PolicyRequestField, string>> {
@@ -36,6 +39,10 @@ export function validatePolicyRequest(
     !(typeof f.vehicleValue === "number" && Number.isFinite(f.vehicleValue) && f.vehicleValue > 0)
   ) {
     errors.vehicleValue = "Vui lòng nhập giá trị xe.";
+  }
+
+  if (!Number.isFinite(f.locationID) || f.locationID <= 0) {
+    errors.locationID = "Vui lòng chọn chi nhánh phụ trách.";
   }
 
   return errors;

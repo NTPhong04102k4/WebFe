@@ -9,6 +9,7 @@ import {
   useMyPolicies,
 } from "@soldcars/shared/query/insurance/useInsuranceQueries";
 import { useCustomerVehicles } from "@soldcars/shared/query/workshop/useWorkshopQueries";
+import { useLocationList } from "@soldcars/shared/query/location/useLocationQueries";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import { notify, type SelectOption } from "@ntphong04102k4/core-sdk";
 import type {
@@ -42,6 +43,8 @@ export type PolicyFormState = {
   packageID: number;
   startDate: string;
   vehicleValue: string;
+  /** QĐ-02 Q4: showroom hoặc xưởng phụ trách hợp đồng. */
+  locationID: number;
 };
 
 export type ClaimFormState = {
@@ -71,6 +74,7 @@ export type InsuranceHandlerReturn = {
   selectedPackage: InsurancePackageViewModel | null;
   vehicleOptions: SelectOption[];
   packageOptions: SelectOption[];
+  locationOptions: SelectOption[];
   policyForm: PolicyFormState;
   policyErrors: Partial<Record<PolicyRequestField, string>>;
   policySubmitError: string | null;
@@ -151,6 +155,7 @@ export function useInsuranceHandler(): InsuranceHandlerReturn {
     packageID: 0,
     startDate: today,
     vehicleValue: "",
+    locationID: 0,
   });
   const [policyErrors, setPolicyErrors] = useState<
     Partial<Record<PolicyRequestField, string>>
@@ -219,6 +224,19 @@ export function useInsuranceHandler(): InsuranceHandlerReturn {
     [vehicles]
   );
 
+  // QĐ-02 Q4: chỉ showroom và xưởng nhận hồ sơ bảo hiểm
+  const { data: locations = [] } = useLocationList();
+  const locationOptions = useMemo<SelectOption[]>(
+    () =>
+      locations
+        .filter((l) => l.locationType === "Store" || l.locationType === "Workshop")
+        .map((l) => ({
+          value: l.locationID,
+          label: `${l.locationName}${l.city ? ` (${l.city})` : ""}`,
+        })),
+    [locations]
+  );
+
   const packageOptions = useMemo<SelectOption[]>(
     () =>
       packages
@@ -262,6 +280,7 @@ export function useInsuranceHandler(): InsuranceHandlerReturn {
         startDate: policyForm.startDate,
         pricingMethod: selectedPackage?.pricingMethod ?? null,
         vehicleValue: parsedVehicleValue,
+        locationID: policyForm.locationID,
       },
       today
     );
@@ -279,6 +298,7 @@ export function useInsuranceHandler(): InsuranceHandlerReturn {
         customerVehicleID: policyForm.customerVehicleID,
         packageID: policyForm.packageID,
         startDate: policyForm.startDate,
+        locationID: policyForm.locationID,
         ...(selectedPackage?.pricingMethod === "Rate" &&
         parsedVehicleValue != null
           ? { vehicleValue: parsedVehicleValue }
@@ -290,6 +310,7 @@ export function useInsuranceHandler(): InsuranceHandlerReturn {
         packageID: 0,
         startDate: today,
         vehicleValue: "",
+        locationID: 0,
       });
       setTab("policies");
     } catch (err) {
@@ -490,6 +511,7 @@ export function useInsuranceHandler(): InsuranceHandlerReturn {
     packages,
     selectedPackage,
     vehicleOptions,
+    locationOptions,
     packageOptions,
     policyForm,
     policyErrors,

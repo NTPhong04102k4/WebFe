@@ -21,6 +21,7 @@ type Props = {
   submitError: string | null;
   vehicleOptions: SelectOption[];
   packageOptions: SelectOption[];
+  locationOptions: SelectOption[];
   selectedPackage: InsurancePackageViewModel | null;
   quote: InsuranceQuoteViewModel | undefined;
   quoteLoading: boolean;
@@ -39,6 +40,7 @@ export function PolicyFormPanel({
   submitError,
   vehicleOptions,
   packageOptions,
+  locationOptions,
   selectedPackage,
   quote,
   quoteLoading,
@@ -85,6 +87,17 @@ export function PolicyFormPanel({
             error={errors.packageID}
             onChange={(e) =>
               onFieldChange("packageID", Number(e.target.value) || 0)
+            }
+          />
+          <Select
+            label="Chi nhánh phụ trách"
+            required
+            options={locationOptions}
+            placeholder="— Chọn showroom hoặc xưởng —"
+            value={form.locationID ? String(form.locationID) : ""}
+            error={errors.locationID}
+            onChange={(e) =>
+              onFieldChange("locationID", Number(e.target.value) || 0)
             }
           />
           <Input

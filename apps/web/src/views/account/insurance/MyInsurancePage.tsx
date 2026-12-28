@@ -107,6 +107,7 @@ export default function MyInsurancePage() {
           submitError={h.policySubmitError}
           vehicleOptions={h.vehicleOptions}
           packageOptions={h.packageOptions}
+          locationOptions={h.locationOptions}
           selectedPackage={h.selectedPackage}
           quote={h.quote}
           quoteLoading={h.quoteLoading}

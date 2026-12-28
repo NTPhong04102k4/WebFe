@@ -1,4 +1,4 @@
-import { FINANCE_ROLES, STAFF_TIER_ROLES } from "@soldcars/shared/common/utils/roles";
+import { FINANCE_ROLES, INSURANCE_ROLES, STAFF_TIER_ROLES } from "@soldcars/shared/common/utils/roles";
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
@@ -186,7 +186,7 @@ export default function AppRouter() {
           <Route
             path="insurance/policies"
             element={
-              <ProtectedRoute roles={[...STAFF_TIER_ROLES]}>
+              <ProtectedRoute roles={[...INSURANCE_ROLES]}>
                 <InsurancePoliciesPage />
               </ProtectedRoute>
             }
@@ -194,7 +194,7 @@ export default function AppRouter() {
           <Route
             path="insurance/claims"
             element={
-              <ProtectedRoute roles={[...STAFF_TIER_ROLES]}>
+              <ProtectedRoute roles={[...INSURANCE_ROLES]}>
                 <InsuranceClaimsPage />
               </ProtectedRoute>
             }

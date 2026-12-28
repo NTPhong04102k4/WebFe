@@ -5,34 +5,40 @@ const TODAY = "2026-12-21";
 
 describe("validatePolicyRequest", () => {
   it("empty form", () => {
-    expect(validatePolicyRequest({ customerVehicleID: 0, packageID: 0, startDate: "" }, TODAY)).toEqual({
+    expect(validatePolicyRequest({ customerVehicleID: 0, packageID: 0, startDate: "", locationID: 0 }, TODAY)).toEqual({
       customerVehicleID: "Vui lòng chọn xe.",
       packageID: "Vui lòng chọn gói bảo hiểm.",
       startDate: "Vui lòng chọn ngày bắt đầu.",
+      locationID: "Vui lòng chọn chi nhánh phụ trách.",
     });
   });
   it("start date in the past", () => {
-    expect(validatePolicyRequest({ customerVehicleID: 1, packageID: 2, startDate: "2026-12-20" }, TODAY)).toEqual({
+    expect(validatePolicyRequest({ customerVehicleID: 1, packageID: 2, locationID: 2, startDate: "2026-12-20" }, TODAY)).toEqual({
       startDate: "Ngày bắt đầu không được trước hôm nay.",
     });
   });
   it("today is allowed", () => {
-    expect(validatePolicyRequest({ customerVehicleID: 1, packageID: 2, startDate: TODAY, pricingMethod: "Fixed" }, TODAY)).toEqual({});
+    expect(validatePolicyRequest({ customerVehicleID: 1, packageID: 2, locationID: 2, startDate: TODAY, pricingMethod: "Fixed" }, TODAY)).toEqual({});
   });
   it("rate package needs vehicle value", () => {
     expect(
-      validatePolicyRequest({ customerVehicleID: 1, packageID: 2, startDate: TODAY, pricingMethod: "Rate", vehicleValue: 0 }, TODAY)
+      validatePolicyRequest({ customerVehicleID: 1, packageID: 2, locationID: 2, startDate: TODAY, pricingMethod: "Rate", vehicleValue: 0 }, TODAY)
     ).toEqual({ vehicleValue: "Vui lòng nhập giá trị xe." });
   });
   it("rate package with vehicle value", () => {
     expect(
-      validatePolicyRequest({ customerVehicleID: 1, packageID: 2, startDate: TODAY, pricingMethod: "Rate", vehicleValue: 900_000_000 }, TODAY)
+      validatePolicyRequest({ customerVehicleID: 1, packageID: 2, locationID: 2, startDate: TODAY, pricingMethod: "Rate", vehicleValue: 900_000_000 }, TODAY)
     ).toEqual({});
   });
   it("fixed package ignores vehicle value", () => {
     expect(
-      validatePolicyRequest({ customerVehicleID: 1, packageID: 2, startDate: TODAY, pricingMethod: "Fixed", vehicleValue: null }, TODAY)
+      validatePolicyRequest({ customerVehicleID: 1, packageID: 2, locationID: 2, startDate: TODAY, pricingMethod: "Fixed", vehicleValue: null }, TODAY)
     ).toEqual({});
+  });
+  it("branch is required (QĐ-02 Q4)", () => {
+    expect(validatePolicyRequest({ customerVehicleID: 1, packageID: 2, locationID: 0, startDate: TODAY, pricingMethod: "Fixed" }, TODAY)).toEqual({
+      locationID: "Vui lòng chọn chi nhánh phụ trách.",
+    });
   });
 });
 

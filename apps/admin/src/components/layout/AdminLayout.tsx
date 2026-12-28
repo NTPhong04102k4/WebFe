@@ -10,7 +10,7 @@ import { useAuthStore } from '@soldcars/shared/stores/authStore'
 import { resolveAppTheme, useUiPreferenceStore } from '@soldcars/shared/stores/uiStore'
 import { notify } from "@ntphong04102k4/core-sdk"
 import api from '@soldcars/shared/services/api/axiosInstance'
-import { FINANCE_ROLES } from "@soldcars/shared/common/utils/roles"
+import { FINANCE_ROLES, INSURANCE_ROLES } from "@soldcars/shared/common/utils/roles"
 
 interface NavChildItem {
   label: string
@@ -18,6 +18,8 @@ interface NavChildItem {
   adminOnly?: boolean
   /** Chỉ nhân viên nghiệp vụ (không gồm Admin/SuperAdmin). */
   staffOnly?: boolean
+  /** Chỉ hiện với các role này (role chính trong token). */
+  roles?: readonly string[]
 }
 
 interface NavItem {
@@ -73,8 +75,9 @@ const navItems: NavItem[] = [
       // Admin quản lý đối tác & gói; nhân viên xử lý hợp đồng & chuyển hồ sơ bồi thường
       { label: 'Công ty BH', to: '/admin/insurance/companies', adminOnly: true },
       { label: 'Gói BH', to: '/admin/insurance/packages', adminOnly: true },
-      { label: 'Hợp đồng', to: '/admin/insurance/policies', staffOnly: true },
-      { label: 'Bồi thường', to: '/admin/insurance/claims', staffOnly: true },
+      // QĐ-02 Q4: chỉ Sales, Cố vấn dịch vụ, SalesManager (server lọc theo chi nhánh hợp đồng)
+      { label: 'Hợp đồng', to: '/admin/insurance/policies', staffOnly: true, roles: INSURANCE_ROLES },
+      { label: 'Bồi thường', to: '/admin/insurance/claims', staffOnly: true, roles: INSURANCE_ROLES },
     ],
   },
   {
@@ -136,7 +139,7 @@ function SidebarItem({
 
   if (item.children) {
     const visibleChildren = item.children.filter(
-      (c) => (!c.adminOnly || isAdmin) && (!c.staffOnly || isStaff)
+      (c) => (!c.adminOnly || isAdmin) && (!c.staffOnly || isStaff) && (!c.roles || (!!role && c.roles.includes(role)))
     )
     if (visibleChildren.length === 0) return null
 

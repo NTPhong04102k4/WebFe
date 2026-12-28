@@ -113,6 +113,9 @@ export interface InsurancePolicyViewModel {
   documentUrl?: string | null;
   soldByStaffID?: number | null;
   soldByStaffName?: string | null;
+  /** Chi nhánh phụ trách hợp đồng (QĐ-02 Q4). */
+  locationID?: number | null;
+  locationName?: string | null;
   commissionAmount?: number | null;
   commissionStatus?: string | null;
   createdDate: string;
@@ -125,6 +128,8 @@ export interface InsurancePolicyRequest {
   startDate: string;
   vehicleValue?: number | null;
   userID?: string | null;
+  /** QĐ-02 Q4: chi nhánh phụ trách; khách bắt buộc chọn, nhân viên tạo hộ thì server lấy chi nhánh của nhân viên. */
+  locationID?: number | null;
 }
 
 export interface InsurancePolicyCreateResult {
