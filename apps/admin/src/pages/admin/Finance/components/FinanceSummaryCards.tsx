@@ -55,7 +55,7 @@ export function FinanceSummaryCards({
     {
       label: "Doanh thu đơn hàng",
       value: isLoading ? "…" : fmt(orderRevenue),
-      sub: `${totalOrders} đơn`,
+      sub: `${totalOrders} đơn · theo ngày thu tiền, đã trừ hoàn`,
       icon: ShoppingBag,
       gradient: "from-blue-500 to-blue-600",
       text: "text-blue-600",
