@@ -247,9 +247,13 @@ export interface InstallmentPlanViewModel {
   totalRepayment?: number | null;
 }
 
+/** QĐ-31: doanh thu theo ngày thanh toán (giờ VN) từ order_payments, gồm dòng hoàn âm. */
 export interface RevenueDataPoint {
   label: string;
+  /** Doanh thu thuần = tiền vào + hoàn (âm). */
   totalSales: number;
+  grossAmount?: number;
+  refundAmount?: number;
   orderCount: number;
 }
 
@@ -262,7 +266,12 @@ export interface RevenueReport {
   /** true khi SalesManager ở trụ sở: được chọn chi nhánh. */
   canChooseBranch?: boolean;
   totalRevenue: number;
+  totalGross?: number;
+  /** Tổng hoàn tiền (số âm hoặc 0). */
+  totalRefunds?: number;
   totalOrders: number;
+  /** Thời điểm job 05:00 chốt bảng tổng hợp gần nhất; null nếu chỉ có số hôm nay (QĐ-03). */
+  closedAt?: string | null;
   data: RevenueDataPoint[];
 }
 
