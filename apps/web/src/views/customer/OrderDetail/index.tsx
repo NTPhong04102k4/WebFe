@@ -84,6 +84,8 @@ export default function CustomerOrderDetailPage() {
   const [pollExpired, setPollExpired] = useState(false);
   const [checkResult, setCheckResult] = useState<CheckPaymentApiResponse | null>(null);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  // QĐ-15: lý do huỷ (không bắt buộc) giúp nhân viên chăm sóc lại đúng nhu cầu
+  const [cancelReason, setCancelReason] = useState("");
 
   const user = useAuthStore((state) => state.user);
   const accessToken = useAuthStore((state) => state.accessToken);
@@ -431,6 +433,17 @@ export default function CustomerOrderDetailPage() {
                 Bạn có chắc muốn hủy đơn <strong>{orderNumber}</strong>? Xe đang giữ chỗ sẽ được
                 giải phóng. Thao tác này không thể hoàn tác.
               </p>
+              <label className="mt-3 block text-sm text-slate-700">
+                Lý do hủy (không bắt buộc)
+                <textarea
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  rows={2}
+                  maxLength={500}
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder="Ví dụ: tìm được xe phù hợp hơn, đổi kế hoạch…"
+                />
+              </label>
             </div>
             <div className="flex gap-2 border-t px-5 py-4">
               <button
@@ -444,8 +457,11 @@ export default function CustomerOrderDetailPage() {
                 type="button"
                 disabled={cancelOrder.isPending}
                 onClick={() =>
-                  cancelOrder.mutate(undefined, {
-                    onSuccess: () => setShowCancelConfirm(false),
+                  cancelOrder.mutate(cancelReason, {
+                    onSuccess: () => {
+                      setShowCancelConfirm(false);
+                      setCancelReason("");
+                    },
                   })
                 }
                 className="flex-1 rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"

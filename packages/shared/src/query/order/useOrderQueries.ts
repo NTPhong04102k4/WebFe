@@ -114,7 +114,7 @@ export function useUpdateOrderStatus() {
 export function useCancelOrder(orderNumber: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => orderApi.cancelOrder(orderNumber),
+    mutationFn: (reason?: string) => orderApi.cancelOrder(orderNumber, reason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: orderKeys.detail(orderNumber) });
       queryClient.invalidateQueries({ queryKey: ["customer-orders"] });

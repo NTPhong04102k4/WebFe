@@ -506,9 +506,11 @@ export const orderApi = {
   },
 
   /** POST /orders/payment/order/{orderNumber}/cancel — Customer (Pending + unpaid only) */
-  cancelOrder: async (orderNumber: string) => {
+  cancelOrder: async (orderNumber: string, reason?: string) => {
+    // QĐ-15: lý do khách nêu (không bắt buộc) được ghi vào lịch sử đơn và việc chăm sóc
     const res = await apiClient.post<OperationResult>(
-      API.ordersPayment.cancelOrder(orderNumber)
+      API.ordersPayment.cancelOrder(orderNumber),
+      reason?.trim() ? { reason: reason.trim() } : {}
     );
     return res.data;
   },

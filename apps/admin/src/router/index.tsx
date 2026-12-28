@@ -1,4 +1,4 @@
-import { FINANCE_ROLES, INSURANCE_ROLES, SCHEDULE_ROLES, STAFF_TIER_ROLES } from "@soldcars/shared/common/utils/roles";
+import { FINANCE_ROLES, INSURANCE_ROLES, SCHEDULE_ROLES, CANCEL_FOLLOWUP_ROLES, STAFF_TIER_ROLES } from "@soldcars/shared/common/utils/roles";
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
@@ -20,6 +20,7 @@ const AdminAccessoriesPage = lazy(() => import("@/pages/admin/Accessories"));
 const AdminCategoriesPage = lazy(() => import("@/pages/admin/Categories"));
 const AdminLocationsPage = lazy(() => import("@/pages/admin/Locations"));
 const AdminOrdersPage = lazy(() => import("@/pages/admin/Orders"));
+const CancelFollowupsPage = lazy(() => import("@/pages/admin/Orders/CancelFollowups"));
 const AdminUsersPage = lazy(() => import("@/pages/admin/Users"));
 const TechniciansPage = lazy(() => import("@/pages/admin/HR/Technicians"));
 const TechnicianLevelsPage = lazy(
@@ -130,6 +131,14 @@ export default function AppRouter() {
           <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="locations" element={<AdminLocationsPage />} />
           <Route path="orders" element={<AdminOrdersPage />} />
+          <Route
+            path="orders/cancel-followups"
+            element={
+              <ProtectedRoute roles={[...CANCEL_FOLLOWUP_ROLES]}>
+                <CancelFollowupsPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="users" element={<AdminUsersPage />} />
 
           {/* HR */}

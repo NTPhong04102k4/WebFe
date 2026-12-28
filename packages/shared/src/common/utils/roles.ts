@@ -37,6 +37,9 @@ export const INSURANCE_ROLES = ['SalesManager', 'Sales', 'ServiceAdvisor'] as co
 /** QĐ-14 + ma trận QĐ-02: xem lịch kỹ thuật viên (SalesManager chỉ trụ sở, server kiểm thêm). */
 export const SCHEDULE_ROLES = ['WorkshopManager', 'ServiceAdvisor', 'Technician', 'SalesManager'] as const
 
+/** QĐ-15/33: Sales và Trưởng phòng KD chăm sóc khách tự huỷ đơn xe. */
+export const CANCEL_FOLLOWUP_ROLES = ['Sales', 'SalesManager'] as const
+
 export function canViewSalesRevenue(role: string | null | undefined): boolean {
   return !!role && (SALES_REVENUE_ROLES as readonly string[]).includes(role)
 }

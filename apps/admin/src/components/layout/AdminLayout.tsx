@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import {
+import { PhoneCall,
   Car, ChevronDown, ChevronRight, LayoutDashboard, LogOut,
   Menu, Package, ShoppingBag, Users, Wrench, Shield, Star,
   UserCog, MapPin, X, Briefcase, Moon, Sun, Sparkles, TrendingUp, MessageSquare, Bell,
@@ -10,7 +10,7 @@ import { useAuthStore } from '@soldcars/shared/stores/authStore'
 import { resolveAppTheme, useUiPreferenceStore } from '@soldcars/shared/stores/uiStore'
 import { notify } from "@ntphong04102k4/core-sdk"
 import api from '@soldcars/shared/services/api/axiosInstance'
-import { FINANCE_ROLES, INSURANCE_ROLES, SCHEDULE_ROLES } from "@soldcars/shared/common/utils/roles"
+import { CANCEL_FOLLOWUP_ROLES, FINANCE_ROLES, INSURANCE_ROLES, SCHEDULE_ROLES } from "@soldcars/shared/common/utils/roles"
 import { NotificationBell } from './NotificationBell'
 
 interface NavChildItem {
@@ -57,6 +57,7 @@ const navItems: NavItem[] = [
   },
   { label: 'Địa điểm', icon: <MapPin className="h-4 w-4" />, to: '/admin/locations' },
   { label: 'Đơn hàng', icon: <ShoppingBag className="h-4 w-4" />, to: '/admin/orders' },
+  { label: 'Khách tự huỷ', icon: <PhoneCall className="h-4 w-4" />, to: '/admin/orders/cancel-followups', staffOnly: true, roles: [...CANCEL_FOLLOWUP_ROLES] },
   { label: 'Người dùng', icon: <Users className="h-4 w-4" />, to: '/admin/users' },
   {
     label: 'Nhân sự (HR)',

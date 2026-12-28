@@ -82,6 +82,12 @@ export const API = {
     /** POST /orders/payment/order/{orderNumber}/cancel — Customer (Pending only) */
     cancelOrder: (orderNumber: string) =>
       `/orders/payment/order/${orderNumber}/cancel`,
+    /** QĐ-15/33: chăm sóc khách tự huỷ đơn xe — Sales, SalesManager */
+    cancelFollowups: "/orders/cancel-followups",
+    cancelFollowupClaim: (orderNumber: string) =>
+      `/orders/cancel-followups/${encodeURIComponent(orderNumber)}/claim`,
+    cancelFollowupCalls: (orderNumber: string) =>
+      `/orders/cancel-followups/${encodeURIComponent(orderNumber)}/calls`,
     /** GET /orders/payment/installment-plans — Public */
     installmentPlans: "/orders/payment/installment-plans",
     /** POST /orders/payment/promo/apply — Public */
