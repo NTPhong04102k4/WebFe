@@ -77,6 +77,10 @@ export interface ConversationDetailViewModel extends ConversationViewModel {
   totalMessages: number;
   messages: MessageViewModel[];
   pinnedMessages: MessageViewModel[];
+  /** QĐ-47: con trỏ đọc trang cũ hơn trong DB; null = hết tin trong DB */
+  nextBeforeId?: number | null;
+  /** QĐ-47: còn tin cũ hơn trong kho lạnh */
+  hasArchive?: boolean;
 }
 
 // ── Request types ─────────────────────────────────────────────────────────────
@@ -180,7 +184,7 @@ export const chatApi = {
   /** GET /chat/conversations/:id/messages?page&pageSize&q → ConversationDetailViewModel */
   messages: async (
     id: number,
-    params: { page?: number; pageSize?: number; q?: string } = { page: 1, pageSize: 50 },
+    params: { page?: number; pageSize?: number; q?: string; beforeId?: number } = { page: 1, pageSize: 50 },
     options?: ApiRequestOptions
   ): Promise<ConversationDetailViewModel> => {
     const res = await apiClient.get<unknown>(API.chat.messages(id), withSignal({ params }, options));

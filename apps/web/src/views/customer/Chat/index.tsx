@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notify } from "@ntphong04102k4/core-sdk";
 import {
@@ -11,6 +11,14 @@ import { useChatHub } from "@soldcars/shared/hooks/useChatHub";
 import { CloseConversationModal } from "./CloseConversationModal";
 import { ConversationListPanel } from "./ConversationListPanel";
 import { ChatWindow } from "./ChatWindow";
+import { ChatCacheConsentBanner } from "./ChatCacheConsentBanner";
+import { useOlderChatHistory } from "@soldcars/shared/query/chat/useOlderChatHistory";
+import { mergeMessagesById } from "@soldcars/shared/services/chatArchive/chatHistory";
+import { readChatCacheConsent, writeChatCacheConsent } from "@soldcars/shared/services/chatArchive/chatArchiveCache";
+import { useAuthStore } from "@soldcars/shared/stores/authStore";
+import type { MessageViewModel } from "@soldcars/shared/services/api/functions/chat/chat.api";
+
+const messageId = (m: MessageViewModel) => m.messageID;
 
 export default function CustomerChatPage() {
   const qc = useQueryClient();
@@ -52,7 +60,25 @@ export default function CustomerChatPage() {
   });
 
   const conversationList = conversations.data?.data ?? [];
-  const messages = messagesQuery.data?.messages ?? [];
+  const newestMessages = messagesQuery.data?.messages ?? [];
+
+  // QĐ-47: tin cũ hơn tải dần khi cuộn lên (DB theo con trỏ → kho lạnh); khách đồng ý thì cache trên thiết bị
+  const userKey = useAuthStore((s) => s.user?.userUUID ?? null);
+  const [consent, setConsent] = useState(() => (userKey ? readChatCacheConsent(userKey) : null));
+  const history = useOlderChatHistory<MessageViewModel>({
+    kind: "Human",
+    conversationId: selectedId,
+    getId: messageId,
+    newestMessages,
+    newestNextBeforeId: messagesQuery.data?.nextBeforeId,
+    hasArchive: messagesQuery.data?.hasArchive === true,
+    fetchDbPage: async (beforeId) => {
+      const page = await chatApi.messages(selectedId!, { pageSize: 30, beforeId });
+      return { messages: page.messages, nextBeforeId: page.nextBeforeId };
+    },
+    cacheUserId: userKey && consent === "on" ? userKey : null,
+  });
+  const messages = useMemo(() => mergeMessagesById(messageId, history.older, newestMessages), [history.older, newestMessages]);
   const pinnedMessage = (messagesQuery.data?.pinnedMessages ?? [])[0] ?? null;
   const selectedConversation = conversationList.find(
     (c) => c.conversationID === selectedId,
@@ -70,9 +96,11 @@ export default function CustomerChatPage() {
     if (scrollContainerRef.current) scrollContainerRef.current.scrollTop = 0;
     setShowScrollBottomBtn(false);
   };
+  // Chỉ cuộn xuống khi có tin mới nhất (không cuộn khi vừa tải tin cũ hơn)
+  const newestId = newestMessages.length ? newestMessages[newestMessages.length - 1].messageID : null;
   useEffect(() => {
     scrollToBottom();
-  }, [messages.length]);
+  }, [newestId]);
 
   const handleScroll = () => {
     const el = scrollContainerRef.current;
@@ -88,7 +116,7 @@ export default function CustomerChatPage() {
         .then(() => qc.invalidateQueries({ queryKey: ["chat-conversations"] }))
         .catch(() => {});
     }
-  }, [selectedId, messages.length, qc]);
+  }, [selectedId, newestId, qc]);
 
   // ── In-chat search ────────────────────────────────────────────────────────
   useEffect(() => {
@@ -256,6 +284,15 @@ export default function CustomerChatPage() {
             onSendMessage={() => sendMessage.mutate()}
             isSending={sendMessage.isPending}
             onRequestClose={() => setShowCloseModal(true)}
+            onReachOldest={() => void history.loadOlder()}
+            loadingOlder={history.loadingOlder}
+            hasMoreOlder={history.hasMoreOlder}
+            topBanner={userKey && consent === null && messagesQuery.data?.hasArchive ? (
+              <ChatCacheConsentBanner onChoose={(allow) => {
+                writeChatCacheConsent(userKey, allow ? "on" : "off");
+                setConsent(allow ? "on" : "off");
+              }} />
+            ) : null}
           />
         </div>
       </div>

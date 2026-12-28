@@ -35,6 +35,10 @@ export interface ChatMessage {
 
 export interface ChatSessionDetail extends ChatSession {
   messages: ChatMessage[];
+  /** QĐ-47: con trỏ trang cũ hơn trong DB; null = hết tin trong DB */
+  nextBeforeId?: number | null;
+  /** QĐ-47: còn tin cũ hơn trong kho lạnh */
+  hasArchive?: boolean;
 }
 
 export type AiIntent =
@@ -173,7 +177,7 @@ function normalizeSession(raw: Record<string, unknown>): ChatSession {
   };
 }
 
-function normalizeMessage(raw: Record<string, unknown>): ChatMessage {
+export function normalizeMessage(raw: Record<string, unknown>): ChatMessage {
   return {
     messageId:                 pick(raw, "messageId", "messageID", "MessageId", "MessageID") as number,
     role:                      pick(raw, "role", "Role") as "user" | "assistant" ?? "user",
@@ -289,10 +293,11 @@ export const aiApi = {
     return unwrapSingle<ChatSession>(res.data);
   },
 
-  messages: async (sessionId: number, options?: ApiRequestOptions): Promise<ChatSessionDetail> => {
+  /** QĐ-47: trang mới nhất (limit, mặc định 30) hoặc trang cũ hơn beforeId — không tải hết phiên một lần. */
+  messages: async (sessionId: number, options?: ApiRequestOptions, page?: { beforeId?: number; limit?: number }): Promise<ChatSessionDetail> => {
     const res = await apiClient.get(
       API.ai.messages(sessionId),
-      withSignal({}, options)
+      withSignal({ params: { beforeId: page?.beforeId, limit: page?.limit } }, options)
     );
 
     const fallback = (msgs: ChatMessage[]): ChatSessionDetail => ({
@@ -318,6 +323,8 @@ export const aiApi = {
       return {
         ...normalizeSession(ip),
         messages: msgsRaw.map((m) => normalizeMessage(m as Record<string, unknown>)),
+        nextBeforeId: (ip.nextBeforeId as number | null | undefined) ?? null,
+        hasArchive: ip.hasArchive === true,
       };
     }
 

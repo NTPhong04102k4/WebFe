@@ -1,4 +1,5 @@
 import axios from "axios";
+import { deleteOtherChatCaches } from "../chatArchive/chatArchiveCache";
 
 const AUTH_STORAGE_KEYS = ["soldcars-auth", "auth_token", "auth_user"];
 
@@ -44,5 +45,7 @@ async function clearBrowserCacheStorage() {
 export function clearAuthSessionSideEffects() {
   clearAuthHeaders();
   clearAuthStorage();
+  // QĐ-47 / C1: đăng xuất thì xoá mọi cache tin nhắn chat trên máy
+  void deleteOtherChatCaches().catch(() => undefined);
   void clearBrowserCacheStorage().catch(() => undefined);
 }

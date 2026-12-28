@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notify } from "@ntphong04102k4/core-sdk";
 import {
@@ -10,6 +10,10 @@ import {
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import { useChatHub } from "@soldcars/shared/hooks/useChatHub";
 import { findMatchingMessageIds, getCustomerDisplayName, sameIds } from "./supportChatHelpers";
+import { useOlderChatHistory } from "@soldcars/shared/query/chat/useOlderChatHistory";
+import { mergeMessagesById } from "@soldcars/shared/services/chatArchive/chatHistory";
+
+const chatMessageId = (m: MessageViewModel) => m.messageID;
 
 const EMPTY_CONVERSATIONS: ConversationViewModel[] = [];
 const EMPTY_MESSAGES: MessageViewModel[] = [];
@@ -40,6 +44,7 @@ export interface SupportChatHandler {
   isClosed: boolean;
 
   messages: MessageViewModel[];
+  loadingOlder: boolean;
   pinnedMessage: MessageViewModel | null;
   messagesEndRef: React.RefObject<HTMLDivElement>;
   scrollContainerRef: React.RefObject<HTMLDivElement>;
@@ -145,7 +150,22 @@ export function useSupportChatHandler(): SupportChatHandler {
   });
 
   const conversationList = conversations.data?.data ?? EMPTY_CONVERSATIONS;
-  const messages = messagesQuery.data?.messages ?? EMPTY_MESSAGES;
+  const newestMessages = messagesQuery.data?.messages ?? EMPTY_MESSAGES;
+  // QĐ-47: tin cũ hơn tải dần khi cuộn lên; nhân viên không cache trên máy (máy dùng chung)
+  const history = useOlderChatHistory<MessageViewModel>({
+    kind: "Human",
+    conversationId: selectedId,
+    getId: chatMessageId,
+    newestMessages,
+    newestNextBeforeId: messagesQuery.data?.nextBeforeId,
+    hasArchive: messagesQuery.data?.hasArchive === true,
+    fetchDbPage: async (beforeId) => {
+      const page = await chatApi.messages(selectedId!, { pageSize: 30, beforeId });
+      return { messages: page.messages, nextBeforeId: page.nextBeforeId };
+    },
+    cacheUserId: null,
+  });
+  const messages = useMemo(() => mergeMessagesById(chatMessageId, history.older, newestMessages), [history.older, newestMessages]);
   const pinnedMessage = (messagesQuery.data?.pinnedMessages ?? [])[0] ?? null;
   const activeConversation = conversationList.find((c) => c.conversationID === selectedId) ?? null;
 
@@ -180,12 +200,24 @@ export function useSupportChatHandler(): SupportChatHandler {
     setShowScrollBottomBtn(false);
   };
 
-  useEffect(() => { scrollToBottom(); }, [messages.length]);
+  // Chỉ cuộn xuống khi có tin mới nhất (không cuộn khi vừa chèn tin cũ hơn lên trên)
+  const newestId = newestMessages.length ? newestMessages[newestMessages.length - 1].messageID : null;
+  useEffect(() => { scrollToBottom(); }, [newestId]);
 
   const onScroll = () => {
     const el = scrollContainerRef.current;
     if (!el) return;
     setShowScrollBottomBtn(el.scrollHeight - el.scrollTop - el.clientHeight > 200);
+    // QĐ-47: gần đỉnh thì tải tin cũ hơn, sau đó giữ nguyên chỗ đang đọc
+    if (el.scrollTop < 80 && history.hasMoreOlder && !history.loadingOlder) {
+      const before = el.scrollHeight;
+      void history.loadOlder().then(() =>
+        requestAnimationFrame(() => {
+          const box = scrollContainerRef.current;
+          if (box) box.scrollTop += box.scrollHeight - before;
+        }),
+      );
+    }
   };
 
   useEffect(() => {
@@ -195,7 +227,7 @@ export function useSupportChatHandler(): SupportChatHandler {
         .then(() => qc.invalidateQueries({ queryKey: ["staff-conversations"] }))
         .catch(() => {});
     }
-  }, [selectedId, messages.length, qc]);
+  }, [selectedId, newestId, qc]);
 
   useEffect(() => {
     const matched = findMatchingMessageIds(messages, chatSearchQuery);
@@ -291,6 +323,7 @@ export function useSupportChatHandler(): SupportChatHandler {
     isClosed: activeConversation?.status === "Closed",
 
     messages,
+    loadingOlder: history.loadingOlder,
     pinnedMessage,
     messagesEndRef,
     scrollContainerRef,

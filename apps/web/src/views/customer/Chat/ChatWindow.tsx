@@ -43,6 +43,13 @@ interface ChatWindowProps {
   isSending: boolean;
 
   onRequestClose: () => void;
+
+  /** QĐ-47: tải tin cũ hơn khi tin cũ nhất đang có hiện ra (cuộn lên). */
+  onReachOldest?: () => void;
+  loadingOlder?: boolean;
+  hasMoreOlder?: boolean;
+  /** QĐ-47: banner hỏi khách có lưu tin cũ trên thiết bị không. */
+  topBanner?: React.ReactNode;
 }
 
 export function ChatWindow({
@@ -67,6 +74,10 @@ export function ChatWindow({
   message,
   onMessageChange,
   onMessageKeyDown,
+  onReachOldest,
+  loadingOlder,
+  hasMoreOlder,
+  topBanner,
   onSendMessage,
   isSending,
   onRequestClose,
@@ -229,6 +240,13 @@ export function ChatWindow({
         </div>
       )}
 
+      {topBanner}
+      {loadingOlder && (
+        <div className="border-b border-slate-100 bg-white px-6 py-1.5 text-center text-xs text-slate-500" role="status">
+          Đang tải tin nhắn cũ…
+        </div>
+      )}
+
       {/* Messages list */}
       {messages.length === 0 && (
         <div className="flex-1 flex flex-col items-center justify-center text-slate-400 p-6 bg-slate-50/20">
@@ -247,6 +265,10 @@ export function ChatWindow({
           className="flex-1 p-6 bg-slate-50/20"
           scrollRef={scrollContainerRef}
           onScroll={onScroll}
+          onViewableItemsChanged={({ viewableItems }) => {
+            // Danh sách đảo ngược: phần tử cuối là tin cũ nhất. Nó hiện ra thì tải tiếp (QĐ-47).
+            if (hasMoreOlder && !loadingOlder && viewableItems.some((v) => v.index === messages.length - 1)) onReachOldest?.();
+          }}
           renderItem={({ item }) => (
             <MessageBubble
               message={item}

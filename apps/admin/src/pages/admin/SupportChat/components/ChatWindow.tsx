@@ -50,6 +50,8 @@ interface Props {
   onAssignSelf: () => void;
   assignSelfPending: boolean;
   onOpenCloseModal: () => void;
+  /** QĐ-47: đang tải tin nhắn cũ hơn (cuộn lên). */
+  loadingOlder?: boolean;
 }
 
 export function ChatWindow({
@@ -59,7 +61,7 @@ export function ChatWindow({
   currentMatchIndex, matchingMessageIds, onMatchIndexChange,
   isCustomerInfoOpen, onToggleCustomerInfo,
   message, onMessageChange, onSendMessage, onKeyDown, sendMessagePending,
-  onPin, onAssignSelf, assignSelfPending, onOpenCloseModal,
+  onPin, onAssignSelf, assignSelfPending, onOpenCloseModal, loadingOlder,
 }: Props) {
   return (
     <div className="flex flex-1 flex-col min-w-0 overflow-hidden relative">
@@ -228,6 +230,9 @@ export function ChatWindow({
         onScroll={onScroll}
         className="relative flex-1 space-y-4 overflow-y-auto bg-slate-50/40 p-6 dark:bg-slate-900"
       >
+        {loadingOlder && (
+          <p className="text-center text-xs text-slate-500" role="status">Đang tải tin nhắn cũ…</p>
+        )}
         {messages.length === 0 && (
           <div className="flex h-full items-center justify-center">
             <EmptyState

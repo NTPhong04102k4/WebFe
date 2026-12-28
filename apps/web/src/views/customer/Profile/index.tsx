@@ -16,6 +16,7 @@ import { AvatarSection } from "./components/AvatarSection";
 import { InfoSection } from "./components/InfoSection";
 import { ChangePasswordSection } from "./components/ChangePasswordSection";
 import { SubscriptionSection } from "./components/SubscriptionSection";
+import { ChatDeviceDataSection } from "./components/ChatDeviceDataSection";
 
 function ProfileSkeleton() {
   return (
@@ -132,6 +133,7 @@ export default function ProfilePage() {
           {!isSocialAccount && <ChangePasswordSection />}
 
           <SubscriptionSection />
+          <ChatDeviceDataSection />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-slate-200 bg-white p-6">

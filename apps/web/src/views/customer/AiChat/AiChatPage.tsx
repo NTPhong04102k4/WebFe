@@ -15,6 +15,14 @@ import PremiumGateModal from "@/views/customer/Premium/components/PremiumGateMod
 import { SessionSearch } from "./SessionSearch";
 import { MetadataRenderer } from "./MetadataRenderer";
 import { BookingModal } from "./BookingModal";
+import { useOlderChatHistory } from "@soldcars/shared/query/chat/useOlderChatHistory";
+import { mergeMessagesById } from "@soldcars/shared/services/chatArchive/chatHistory";
+import { readChatCacheConsent, writeChatCacheConsent } from "@soldcars/shared/services/chatArchive/chatArchiveCache";
+import { normalizeMessage } from "@soldcars/shared/services/api/functions/ai/ai.api";
+import { ChatCacheConsentBanner } from "../Chat/ChatCacheConsentBanner";
+
+const EMPTY_RAW: ChatMessage[] = [];
+const aiMessageId = (m: ChatMessage) => m.messageId;
 
 const FREE_AI_LIMIT = 3;
 const AI_COUNT_KEY = "ai-free-count";
@@ -457,16 +465,53 @@ export default function AiChatPage() {
     }
   }, [sessionId, sessionsQuery.data]);
 
+  // QĐ-47: phiên chỉ tải trang mới nhất; cuộn lên thì tải dần tin cũ hơn (DB → kho lạnh), khách đồng ý thì cache
+  const newestRaw = historyQuery.data?.messages ?? EMPTY_RAW;
+  const userKey = useAuthStore((s) => s.user?.userUUID ?? null);
+  const [cacheConsent, setCacheConsent] = useState(() => (userKey ? readChatCacheConsent(userKey) : null));
+  const older = useOlderChatHistory<ChatMessage>({
+    kind: "Bot",
+    conversationId: sessionId,
+    getId: aiMessageId,
+    newestMessages: newestRaw,
+    newestNextBeforeId: historyQuery.data?.nextBeforeId,
+    hasArchive: historyQuery.data?.hasArchive === true,
+    fetchDbPage: async (beforeId) => {
+      const page = await aiApi.messages(sessionId!, undefined, { beforeId, limit: 30 });
+      return { messages: page.messages, nextBeforeId: page.nextBeforeId };
+    },
+    cacheUserId: userKey && cacheConsent === "on" ? userKey : null,
+    normalizeArchived: normalizeMessage,
+  });
+  const scrollBoxRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!historyQuery.data) return;
-    setMessages(normalizeHistory(historyQuery.data.messages ?? []));
+    setMessages(normalizeHistory(mergeMessagesById(aiMessageId, older.older, newestRaw)));
+  }, [historyQuery.data, older.older, newestRaw]);
+
+  useEffect(() => {
     setFeedbackMap({});
     setRateLimitMsg(null);
   }, [historyQuery.data]);
 
+  // Chỉ cuộn xuống khi có tin mới hoặc đang gửi (không cuộn khi vừa chèn tin cũ hơn lên trên)
+  const newestRawId = newestRaw.length ? newestRaw[newestRaw.length - 1].messageId : null;
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isSending]);
+  }, [newestRawId, isSending]);
+
+  const onHistoryScroll = () => {
+    const el = scrollBoxRef.current;
+    if (!el || el.scrollTop > 80 || !older.hasMoreOlder || older.loadingOlder) return;
+    const before = el.scrollHeight;
+    void older.loadOlder().then(() =>
+      requestAnimationFrame(() => {
+        const box = scrollBoxRef.current;
+        if (box) box.scrollTop += box.scrollHeight - before;
+      }),
+    );
+  };
 
   // Cleanup abort on unmount
   useEffect(() => {
@@ -612,7 +657,16 @@ export default function AiChatPage() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6">
+        <div ref={scrollBoxRef} onScroll={onHistoryScroll} className="flex-1 overflow-y-auto px-6 py-6">
+          {userKey && cacheConsent === null && historyQuery.data?.hasArchive && (
+            <ChatCacheConsentBanner onChoose={(allow) => {
+              writeChatCacheConsent(userKey, allow ? "on" : "off");
+              setCacheConsent(allow ? "on" : "off");
+            }} />
+          )}
+          {older.loadingOlder && (
+            <p className="mb-3 text-center text-xs text-slate-500" role="status">Đang tải tin nhắn cũ…</p>
+          )}
           {historyQuery.isLoading ? (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (

@@ -166,6 +166,9 @@ export const API = {
     staffConversations: "/chat/conversations/staff",
     conversation: (id: string | number) => `/chat/conversations/${id}`,
     messages: (id: string | number) => `/chat/conversations/${id}/messages`,
+    /** QĐ-47: đoạn tin cũ trong kho lạnh */
+    archive: (id: string | number) => `/chat/conversations/${id}/archive`,
+    archiveSegment: (id: string | number, segmentId: string) => `/chat/conversations/${id}/archive/${segmentId}`,
     createMessage: "/chat/messages",
     assign: (id: string | number) => `/chat/conversations/${id}/assign`,
     close: (id: string | number) => `/chat/conversations/${id}/close`,
@@ -178,6 +181,9 @@ export const API = {
     sessionsSearch: "/ai/sessions/search",
     session: (id: string | number) => `/ai/sessions/${id}`,
     messages: (id: string | number) => `/ai/sessions/${id}/messages`,
+    /** QĐ-47: đoạn tin cũ của phiên chatbot trong kho lạnh */
+    archive: (id: string | number) => `/ai/sessions/${id}/archive`,
+    archiveSegment: (id: string | number, segmentId: string) => `/ai/sessions/${id}/archive/${segmentId}`,
     rename: (id: string | number) => `/ai/sessions/${id}/rename`,
     chat: "/ai/chat",
     feedback: (id: string | number) => `/ai/messages/${id}/feedback`,

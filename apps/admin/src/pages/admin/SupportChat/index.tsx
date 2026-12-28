@@ -63,6 +63,7 @@ export default function AdminSupportChatPage() {
               <ChatWindow
                 activeConversation={h.activeConversation}
                 messages={h.messages}
+                loadingOlder={h.loadingOlder}
                 pinnedMessage={h.pinnedMessage}
                 isClosed={h.isClosed}
                 isAssignedToMe={h.isAssignedToMe}
