@@ -34,6 +34,7 @@ import type {
   WorkOrderViewModel,
   WorkshopOperationResult,
 } from "./workshop.types";
+import { postIdempotent } from "../../idempotency";   // QĐ-05 C1: POST xưởng gửi kèm Idempotency-Key
 
 function unwrap<T>(payload: T | OperationResult<T>): T {
   return payload && typeof payload === "object" && "success" in payload && "data" in payload
@@ -75,7 +76,7 @@ export const workshopApi = {
   },
 
   createCustomerVehicle: async (body: CustomerVehicleRequest) => {
-    const res = await apiClient.post<WorkshopOperationResult<number>>(
+    const res = await postIdempotent<WorkshopOperationResult<number>>(
       API.workshop.customerVehicles,
       body
     );
@@ -119,7 +120,7 @@ export const workshopApi = {
 
   /** E-36: đóng lần sở hữu cũ, mở lần sở hữu mới cho chủ mới. Trả id xe của chủ mới. */
   transferVehicleOwner: async (body: VehicleOwnerTransferRequest) => {
-    const res = await apiClient.post<WorkshopOperationResult<number>>(
+    const res = await postIdempotent<WorkshopOperationResult<number>>(
       API.workshop.customerVehicleTransferOwner,
       body
     );
@@ -147,7 +148,7 @@ export const workshopApi = {
   },
 
   createAppointment: async (body: AppointmentRequest) => {
-    const res = await apiClient.post<
+    const res = await postIdempotent<
       WorkshopOperationResult<{ appointmentID: number; appointmentNumber: string }>
     >(
       API.workshop.appointments,
@@ -188,7 +189,7 @@ export const workshopApi = {
    * Tạo WorkOrder 1 bước từ Appointment — backend tự lấy vehicleId, locationId, copy services.
    */
   checkInAppointment: async (id: number, body: AppointmentCheckInRequest) => {
-    const res = await apiClient.post<WorkshopOperationResult<AppointmentCheckInResult>>(
+    const res = await postIdempotent<WorkshopOperationResult<AppointmentCheckInResult>>(
       API.workshop.appointmentCheckIn(id),
       body
     );
@@ -196,7 +197,7 @@ export const workshopApi = {
   },
 
   sendAppointmentReminder: async (id: number) => {
-    const res = await apiClient.post<WorkshopOperationResult>(
+    const res = await postIdempotent<WorkshopOperationResult>(
       API.workshop.appointmentReminder(id),
       {}
     );
@@ -224,7 +225,7 @@ export const workshopApi = {
   },
 
   createWorkOrder: async (body: WorkOrderRequest) => {
-    const res = await apiClient.post<
+    const res = await postIdempotent<
       WorkshopOperationResult<{ workOrderID: number; workOrderNumber: string }>
     >(
       API.workshop.workOrders,
@@ -253,7 +254,7 @@ export const workshopApi = {
     id: number,
     body: WorkOrderServiceItemRequest
   ) => {
-    const res = await apiClient.post<WorkshopOperationResult>(
+    const res = await postIdempotent<WorkshopOperationResult>(
       API.workshop.workOrderServices(id),
       body
     );
@@ -271,7 +272,7 @@ export const workshopApi = {
   },
 
   addWorkOrderPart: async (id: number, body: WorkOrderPartItemRequest) => {
-    const res = await apiClient.post<WorkshopOperationResult>(
+    const res = await postIdempotent<WorkshopOperationResult>(
       API.workshop.workOrderParts(id),
       body
     );
@@ -289,7 +290,7 @@ export const workshopApi = {
   },
 
   payWorkOrder: async (id: number, body: WorkOrderPaymentRequest) => {
-    const res = await apiClient.post<WorkshopOperationResult>(
+    const res = await postIdempotent<WorkshopOperationResult>(
       API.workshop.workOrderPay(id),
       body
     );
@@ -297,7 +298,7 @@ export const workshopApi = {
   },
 
   deliverWorkOrder: async (id: number, body: WorkOrderDeliveryRequest) => {
-    const res = await apiClient.post<WorkshopOperationResult>(
+    const res = await postIdempotent<WorkshopOperationResult>(
       API.workshop.workOrderDeliver(id),
       body
     );
@@ -305,8 +306,9 @@ export const workshopApi = {
   },
 
   confirmDelivery: async (id: number) => {
-    const res = await apiClient.post<WorkshopOperationResult>(
-      API.workshop.workOrderConfirmDelivery(id)
+    const res = await postIdempotent<WorkshopOperationResult>(
+      API.workshop.workOrderConfirmDelivery(id),
+      undefined
     );
     return res.data;
   },
@@ -323,7 +325,7 @@ export const workshopApi = {
     id: number,
     body: WorkOrderFeedbackRequest
   ) => {
-    const res = await apiClient.post<WorkshopOperationResult>(
+    const res = await postIdempotent<WorkshopOperationResult>(
       API.workshop.workOrderFeedback(id),
       body
     );

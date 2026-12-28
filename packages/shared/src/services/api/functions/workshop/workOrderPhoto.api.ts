@@ -1,6 +1,7 @@
 import apiClient from "@soldcars/shared/services/api/axiosInstance";
 import { API } from "../../endpoints";
 import type { OperationResult } from "@soldcars/shared/services/types/common.types";
+import { postIdempotent } from "../../idempotency";
 
 /** Ảnh phiếu sửa (QĐ-39). */
 export type WorkOrderPhotoKind = "Front" | "Rear" | "Left" | "Right" | "Odometer" | "Progress";
@@ -36,7 +37,9 @@ export const workOrderPhotoApi = {
     const form = new FormData();
     form.append("Kind", kind);
     form.append("File", file);
-    return (await apiClient.post<OperationResult<{ photoID: number; missingIntake: WorkOrderPhotoKind[] }>>(
-      API.workshop.workOrderPhotos(workOrderId), form)).data;
+    // FormData không so được theo nội dung: chữ ký = phiếu + loại ảnh + tên, kích thước, thời điểm sửa của file
+    const signature = `${API.workshop.workOrderPhotos(workOrderId)}|${kind}|${file.name}|${file.size}|${file.lastModified}`;
+    return (await postIdempotent<OperationResult<{ photoID: number; missingIntake: WorkOrderPhotoKind[] }>>(
+      API.workshop.workOrderPhotos(workOrderId), form, undefined, signature)).data;
   },
 };
