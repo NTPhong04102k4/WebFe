@@ -327,6 +327,8 @@ export const API = {
       `/workshop/appointments/${id}/send-reminder`,
     workOrders: "/workshop/work-orders",
     workOrder: (id: string | number) => `/workshop/work-orders/${id}`,
+    /** QĐ-39: ảnh nhận xe (5 góc) và ảnh tiến độ. */
+    workOrderPhotos: (id: string | number) => `/workshop/work-orders/${id}/photos`,
     workOrderStatus: (id: string | number) =>
       `/workshop/work-orders/${id}/status`,
     workOrderAssignTechnician: (id: string | number) =>

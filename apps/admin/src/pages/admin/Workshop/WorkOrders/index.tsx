@@ -32,6 +32,7 @@ import type {
 } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
 import { notify, Input, Modal, DataTable } from "@ntphong04102k4/core-sdk";
 import { useScheduleMutations } from "@soldcars/shared/query/schedule/useScheduleQueries";
+import { WorkOrderPhotos } from "./WorkOrderPhotos";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import apiClient from "@soldcars/shared/services/api";
 
@@ -957,6 +958,9 @@ function WorkOrderDetail({
 
   return (
     <div className="space-y-5 text-sm">
+      {/* QĐ-39: ảnh nhận xe (5 ảnh bắt buộc trước khi bắt đầu sửa) và ảnh tiến độ */}
+      <WorkOrderPhotos workOrderId={workOrder.workOrderID} status={workOrder.status} />
+
       {/* Thông tin chung */}
       <div className="grid gap-3 sm:grid-cols-3">
         <Info label="Số phiếu" value={workOrder.workOrderNumber} />

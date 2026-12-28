@@ -9,6 +9,7 @@ import type { WorkOrderViewModel } from "@soldcars/shared/services/api/functions
 
 import { useWorkOrdersHandler } from "./useWorkOrdersHandler";
 import { ServiceReviewPanel } from "./components/ServiceReviewPanel";
+import { WorkOrderPhotoGallery } from "./components/WorkOrderPhotoGallery";
 import shell from "../account-shell.module.scss";
 
 export const WORK_ORDER_STATUS_LABEL: Record<string, string> = {
@@ -187,6 +188,8 @@ export default function WorkOrdersPage() {
               <p style={{ fontSize: "0.9rem", color: "#475569" }}>
                 Thanh toán: {workOrderPaymentStatusLabel(h.detailData.paymentStatus)} · {h.detailData.totalAmount?.toLocaleString("vi-VN")} ₫
               </p>
+
+              <WorkOrderPhotoGallery workOrderId={h.openId} />
 
               {h.detailData.status === "Completed" && (
                 <ServiceReviewPanel
