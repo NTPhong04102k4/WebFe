@@ -236,6 +236,27 @@ export const API = {
     locations: "/common/locations",
     locationsNearby: "/common/locations/nearby",
   },
+  /** Lịch kỹ thuật viên theo giờ công (QĐ-14, QĐ-32). */
+  schedule: {
+    shifts: "/hr/schedule/shifts",
+    shiftAbsent: (id: number) => `/hr/schedule/shifts/${id}/absent`,
+    shiftApproveTransfer: (id: number) => `/hr/schedule/shifts/${id}/approve-transfer`,
+    shiftRejectTransfer: (id: number) => `/hr/schedule/shifts/${id}/reject-transfer`,
+    overtime: "/hr/schedule/overtime",
+    overtimeApprove: (id: number) => `/hr/schedule/overtime/${id}/approve`,
+    overtimeReject: (id: number) => `/hr/schedule/overtime/${id}/reject`,
+    holidays: "/hr/schedule/holidays",
+    holiday: (id: number) => `/hr/schedule/holidays/${id}`,
+    appointmentReassign: (id: number) => `/workshop/appointments/${id}/reassign`,
+    workOrderCarryOver: (id: number) => `/workshop/work-orders/${id}/carry-over`,
+  },
+  /** Chuông thông báo nhân viên (QĐ-45). */
+  staffNotifications: {
+    list: "/staff/notifications",
+    counts: "/staff/notifications/counts",
+    read: (id: number) => `/staff/notifications/${id}/read`,
+    readAll: "/staff/notifications/read-all",
+  },
   hr: {
     payrolls: "/hr/payrolls",
     payroll: (id: string | number) => `/hr/payrolls/${id}`,

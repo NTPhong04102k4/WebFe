@@ -31,6 +31,8 @@ import type {
   WorkOrderViewModel,
 } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
 import { notify, Input, Modal, DataTable } from "@ntphong04102k4/core-sdk";
+import { useScheduleMutations } from "@soldcars/shared/query/schedule/useScheduleQueries";
+import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import apiClient from "@soldcars/shared/services/api";
 
 import {
@@ -39,6 +41,7 @@ import {
   Badge,
   formatDate,
   formatMoney,
+  getErrorMessage,
   PageHeader,
   TextareaField,
   WorkflowStepper,
@@ -175,6 +178,11 @@ export default function WorkOrdersPage() {
   const [detailId, setDetailId] = useState<number | null>(null);
   const [paymentInfoId, setPaymentInfoId] = useState<number | null>(null);
   const [action, setAction] = useState<{ type: "status" | "assign" | "service" | "part" | "pay"; workOrder: WorkOrderViewModel } | null>(null);
+  // QĐ-14: Quản lý xưởng đổi thợ khi phiếu đang làm, hoặc giữ slot sáng hôm sau (CarryOver) thay cho tăng ca
+  const isWorkshopManager = useAuthStore((s) => s.user?.role === "WorkshopManager");
+  const [carryTarget, setCarryTarget] = useState<WorkOrderViewModel | null>(null);
+  const [carryMinutes, setCarryMinutes] = useState("60");
+  const scheduleMutations = useScheduleMutations();
 
   const { data, isLoading } = useWorkOrders(query);
   const detail = useWorkOrderDetail(detailId);
@@ -271,6 +279,12 @@ export default function WorkOrdersPage() {
               { label: "Dịch vụ", onClick: () => setAction({ type: "service", workOrder: wo }) },
               { label: "Phụ tùng", onClick: () => setAction({ type: "part", workOrder: wo }) },
             );
+            if (isWorkshopManager) {
+              menuItems.push(
+                { label: "Đổi KTV", onClick: () => setAction({ type: "assign", workOrder: wo }) },
+                { label: "Giữ slot sáng mai", onClick: () => { setCarryTarget(wo); setCarryMinutes("60"); } },
+              );
+            }
           }
           if (canPay) {
             menuItems.push(
@@ -297,7 +311,7 @@ export default function WorkOrdersPage() {
         },
       },
     ],
-    []
+    [isWorkshopManager]
   );
 
   const rows = data?.data ?? [];
@@ -356,6 +370,29 @@ export default function WorkOrdersPage() {
       </div>
 
       {/* Modal tạo phiếu */}
+      <Modal open={!!carryTarget} onClose={() => setCarryTarget(null)} title="Giữ slot sáng hôm sau" footer={
+        <div className="flex justify-end gap-2">
+          <ActionButton onClick={() => setCarryTarget(null)}>Huỷ</ActionButton>
+          <ActionButton variant="primary" disabled={!(Number(carryMinutes) > 0) || scheduleMutations.carryOver.isPending} onClick={async () => {
+            if (!carryTarget) return;
+            try {
+              const r = await scheduleMutations.carryOver.mutateAsync({ workOrderId: carryTarget.workOrderID, minutes: Number(carryMinutes) });
+              notify.success(r.message ?? "Đã giữ slot");
+              setCarryTarget(null);
+            } catch (e) {
+              notify.error(getErrorMessage(e, "Không giữ được slot"));
+            }
+          }}>Giữ slot</ActionButton>
+        </div>
+      }>
+        {carryTarget && (
+          <div className="space-y-3 text-sm">
+            <p className="text-slate-700 dark:text-slate-200">Phiếu {carryTarget.workOrderNumber}: giữ đầu ca đầu tiên của thợ chính vào ngày làm việc kế tiếp (bỏ ngày nghỉ). Dùng thay cho tăng ca.</p>
+            <Input label="Số phút còn lại" type="number" min={1} max={480} value={carryMinutes} onChange={(e) => setCarryMinutes(e.target.value)} />
+          </div>
+        )}
+      </Modal>
+
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Tạo phiếu công việc" size="xl" closeOnBackdrop={false} footer={
         <div className="flex justify-end gap-2">
           <ActionButton onClick={() => setCreateOpen(false)}>

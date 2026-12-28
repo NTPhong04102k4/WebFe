@@ -34,6 +34,9 @@ export const FINANCE_ROLES = [...SALES_REVENUE_ROLES, 'WorkshopManager'] as cons
 /** QĐ-02 Q4: bảo hiểm và bồi thường, trong chi nhánh của hợp đồng. */
 export const INSURANCE_ROLES = ['SalesManager', 'Sales', 'ServiceAdvisor'] as const
 
+/** QĐ-14 + ma trận QĐ-02: xem lịch kỹ thuật viên (SalesManager chỉ trụ sở, server kiểm thêm). */
+export const SCHEDULE_ROLES = ['WorkshopManager', 'ServiceAdvisor', 'Technician', 'SalesManager'] as const
+
 export function canViewSalesRevenue(role: string | null | undefined): boolean {
   return !!role && (SALES_REVENUE_ROLES as readonly string[]).includes(role)
 }

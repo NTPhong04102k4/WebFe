@@ -32,6 +32,9 @@ import type {
 } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
 import { notify, Input, Select, Modal, DataTable } from "@ntphong04102k4/core-sdk";
 import { useLocationList } from "@soldcars/shared/query/location/useLocationQueries";
+import { useScheduleMutations } from "@soldcars/shared/query/schedule/useScheduleQueries";
+import { useAuthStore } from "@soldcars/shared/stores/authStore";
+import { useSearchParams } from "react-router-dom";
 import { VehicleAutocomplete } from "../VehicleAutocomplete";
 
 import {
@@ -94,7 +97,7 @@ const checkInDefaults: CheckInForm = {
   customerComplaint: "",
 };
 
-const statuses = ["Scheduled", "Confirmed", "In-Progress", "Completed", "Cancelled", "NoShow"];
+const statuses = ["Pending", "Scheduled", "Confirmed", "NeedsReassign", "In-Progress", "Completed", "Cancelled", "NoShow"];
 
 const priorityOptions = [
   { value: "Low", label: "Thấp" },
@@ -106,11 +109,13 @@ const priorityOptions = [
 function statusTone(status: string) {
   if (status === "Completed") return "green" as const;
   if (status === "Confirmed" || status === "In-Progress") return "blue" as const;
-  if (status === "Cancelled" || status === "NoShow") return "red" as const;
+  if (status === "Cancelled" || status === "NoShow" || status === "NeedsReassign") return "red" as const;
   return "amber" as const;
 }
 
 export const STATUS_LABELS: Record<string, string> = {
+  Pending: "Chờ duyệt",
+  NeedsReassign: "Cần phân lại",
   Scheduled: "Đã lên lịch",
   Confirmed: "Đã xác nhận",
   "In-Progress": "Đang sửa chữa",
@@ -153,9 +158,18 @@ export const TYPE_LABELS: Record<string, string> = {
 // ── Component chính ───────────────────────────────────────────────────────────
 
 export default function WorkshopAppointmentsPage() {
-  const [query, setQuery] = useState<AppointmentQueryRequest>({ page: 1, pageSize: 20 });
+  // ?status=NeedsReassign … từ link thông báo (QĐ-45)
+  const [searchParams] = useSearchParams();
+  const initialStatus = searchParams.get("status") ?? "";
+  const role = useAuthStore((s) => s.user?.role);
+  const isWorkshopManager = role === "WorkshopManager";
+  const [query, setQuery] = useState<AppointmentQueryRequest>({ page: 1, pageSize: 20, status: initialStatus || undefined });
+  const [reassignTarget, setReassignTarget] = useState<AppointmentViewModel | null>(null);
+  const [reassignTech, setReassignTech] = useState("");
+  const [reassignTime, setReassignTime] = useState("");
+  const scheduleMutations = useScheduleMutations();
   const [draft, setDraft] = useState({
-    status: "",
+    status: initialStatus,
     locationID: "",
     technicianID: "",
     fromDate: "",
@@ -433,6 +447,11 @@ export default function WorkshopAppointmentsPage() {
                   Xác nhận
                 </ActionButton>
               )}
+              {isWorkshopManager && appt.status === "NeedsReassign" && (
+                <ActionButton variant="primary" onClick={() => { setReassignTarget(appt); setReassignTech(""); setReassignTime(""); }}>
+                  Phân lại
+                </ActionButton>
+              )}
               {canCheckIn && (
                 <ActionButton variant="primary" onClick={() => openCheckIn(appt)}>
                   <ClipboardCheck className="mr-1.5 h-4 w-4" />
@@ -572,6 +591,57 @@ export default function WorkshopAppointmentsPage() {
           </ActionButton>
         </div>
       </div>
+
+      {/* ── Modal phân lại lịch của thợ vắng (QĐ-14) ── */}
+      <Modal
+        open={!!reassignTarget}
+        onClose={() => setReassignTarget(null)}
+        title="Phân lại lịch hẹn"
+        footer={
+          <div className="flex justify-end gap-2">
+            <ActionButton onClick={() => setReassignTarget(null)}>Huỷ</ActionButton>
+            <ActionButton
+              variant="primary"
+              disabled={!reassignTech || scheduleMutations.reassignAppointment.isPending}
+              onClick={async () => {
+                if (!reassignTarget) return;
+                try {
+                  const r = await scheduleMutations.reassignAppointment.mutateAsync({
+                    id: reassignTarget.appointmentID,
+                    technicianID: Number(reassignTech),
+                    scheduledDateTime: reassignTime ? `${reassignTime}:00+07:00` : null,
+                  });
+                  notify.success(r.message ?? "Đã phân lại lịch hẹn");
+                  setReassignTarget(null);
+                  refetch();
+                } catch (e) {
+                  notify.error(getErrorMessage(e, "Không phân lại được"));
+                }
+              }}
+            >
+              Lưu
+            </ActionButton>
+          </div>
+        }
+      >
+        {reassignTarget && (
+          <div className="space-y-3 text-sm">
+            <p className="text-slate-700 dark:text-slate-200">
+              Lịch {reassignTarget.appointmentNumber} · {formatDate(reassignTarget.scheduledDateTime)}. Thợ mới phải có ca phủ trọn khung giờ và đang rảnh.
+            </p>
+            <Select
+              label="Kỹ thuật viên"
+              placeholder="Chọn"
+              value={reassignTech}
+              onChange={(e) => setReassignTech(e.target.value)}
+              options={technicians
+                .filter((t) => t.locationID === reassignTarget.locationID && t.technicianID !== reassignTarget.assignedTechnicianID)
+                .map((t) => ({ value: String(t.technicianID), label: t.staffFullName ?? `KTV #${t.technicianID}` }))}
+            />
+            <Input label="Dời sang giờ (để trống = giữ giờ cũ)" type="datetime-local" value={reassignTime} onChange={(e) => setReassignTime(e.target.value)} />
+          </div>
+        )}
+      </Modal>
 
       {/* ── Modal tạo lịch hẹn ── */}
       <Modal

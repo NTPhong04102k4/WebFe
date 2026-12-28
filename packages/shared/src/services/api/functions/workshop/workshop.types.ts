@@ -9,6 +9,8 @@ export type {
 
 export type AppointmentStatus =
   | "Pending"
+  /** QĐ-14: thợ vắng, chờ Quản lý xưởng phân lại. */
+  | "NeedsReassign"
   | "Scheduled"
   | "Confirmed"
   | "In-Progress"

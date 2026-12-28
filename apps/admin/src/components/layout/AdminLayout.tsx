@@ -10,7 +10,8 @@ import { useAuthStore } from '@soldcars/shared/stores/authStore'
 import { resolveAppTheme, useUiPreferenceStore } from '@soldcars/shared/stores/uiStore'
 import { notify } from "@ntphong04102k4/core-sdk"
 import api from '@soldcars/shared/services/api/axiosInstance'
-import { FINANCE_ROLES, INSURANCE_ROLES } from "@soldcars/shared/common/utils/roles"
+import { FINANCE_ROLES, INSURANCE_ROLES, SCHEDULE_ROLES } from "@soldcars/shared/common/utils/roles"
+import { NotificationBell } from './NotificationBell'
 
 interface NavChildItem {
   label: string
@@ -87,6 +88,10 @@ const navItems: NavItem[] = [
       { label: 'Lịch hẹn', to: '/admin/workshop/appointments', staffOnly: true },
       { label: 'Xe khách hàng', to: '/admin/workshop/vehicles', staffOnly: true },
       { label: 'Phiếu công việc', to: '/admin/workshop/work-orders', staffOnly: true },
+      // QĐ-14: lịch kỹ thuật viên theo giờ công
+      { label: 'Lịch kỹ thuật viên', to: '/admin/workshop/schedule', staffOnly: true, roles: SCHEDULE_ROLES },
+      // QĐ-32: Admin/SuperAdmin nhập ngày nghỉ toàn chuỗi
+      { label: 'Ngày nghỉ', to: '/admin/workshop/schedule?tab=holidays', adminOnly: true },
       { label: 'Danh mục dịch vụ', to: '/admin/workshop/services' },
     ],
   },
@@ -293,6 +298,8 @@ export default function AdminLayout() {
             <Menu className="h-5 w-5" />
           </button>
           <div className="ml-auto flex items-center gap-3">
+            {/* QĐ-45: chuông chỉ cho nhân viên nghiệp vụ (Admin/SuperAdmin không làm nghiệp vụ) */}
+            <NotificationBell enabled={isStaff()} />
             <button
               type="button"
               onClick={toggleTheme}

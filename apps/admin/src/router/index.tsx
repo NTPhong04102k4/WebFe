@@ -1,4 +1,4 @@
-import { FINANCE_ROLES, INSURANCE_ROLES, STAFF_TIER_ROLES } from "@soldcars/shared/common/utils/roles";
+import { FINANCE_ROLES, INSURANCE_ROLES, SCHEDULE_ROLES, STAFF_TIER_ROLES } from "@soldcars/shared/common/utils/roles";
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
@@ -51,6 +51,7 @@ const CustomerVehiclesPage = lazy(
 const WorkOrdersPage = lazy(
   () => import("@/pages/admin/Workshop/WorkOrders")
 );
+const TechnicianSchedulePage = lazy(() => import("@/pages/admin/Workshop/Schedule"));
 const ServiceCatalogPage = lazy(
   () => import("@/pages/admin/Workshop/Services")
 );
@@ -222,6 +223,14 @@ export default function AppRouter() {
             element={
               <ProtectedRoute roles={[...STAFF_TIER_ROLES]}>
                 <WorkOrdersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="workshop/schedule"
+            element={
+              <ProtectedRoute roles={[...SCHEDULE_ROLES, "Admin", "SuperAdmin"]}>
+                <TechnicianSchedulePage />
               </ProtectedRoute>
             }
           />
