@@ -8,7 +8,6 @@ export interface RankVisual {
   nextPoints: number | null;
 }
 
-export const LOYALTY_REDEEM_COST = 150;
 export const LOYALTY_MAX_DISCOUNT_VND = 50_000_000;
 
 export const RANK_VISUALS: Record<string, RankVisual> = {

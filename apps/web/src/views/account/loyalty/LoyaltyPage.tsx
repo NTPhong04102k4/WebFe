@@ -20,7 +20,6 @@ import {
   formatSignedPoints,
   getLoyaltySourceLabel,
   getRankVisual,
-  LOYALTY_REDEEM_COST,
 } from "./loyaltyHelpers";
 
 export default function LoyaltyPage() {
@@ -62,7 +61,6 @@ export default function LoyaltyPage() {
   const visual = getRankVisual(data.rank);
   const progress = computeRankProgressPercent(data);
   const rankDisplay = data.rankLabel || visual.label;
-  const hasEnoughToRedeem = data.redeemablePoints >= LOYALTY_REDEEM_COST && data.rank !== "Dong";
 
   return (
     <div className="space-y-6">
@@ -131,13 +129,13 @@ export default function LoyaltyPage() {
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-slate-500">
             <Gift className="h-4 w-4 text-emerald-600" />
-            Điểm khả dụng đổi ưu đãi
+            Điểm từ giao dịch
           </div>
           <p className="mt-2 text-2xl font-bold text-emerald-700">
             {data.redeemablePoints.toLocaleString("vi-VN")}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Cần tối thiểu {LOYALTY_REDEEM_COST} điểm từ giao dịch (không gồm điểm Premium).
+            Không gồm điểm Premium. Chức năng đổi điểm lấy ưu đãi chưa mở.
           </p>
         </div>
 
@@ -150,9 +148,7 @@ export default function LoyaltyPage() {
             {data.serviceDiscountPercent}%
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            {hasEnoughToRedeem
-              ? "Đủ điểm hạng & điểm đổi ưu đãi."
-              : "Tích thêm điểm qua mua xe, bảo dưỡng và đánh giá."}
+            Tích thêm điểm qua mua xe, bảo dưỡng và đánh giá.
           </p>
         </div>
       </div>
@@ -165,8 +161,8 @@ export default function LoyaltyPage() {
             <p className="font-semibold text-slate-900">Cách tích lũy và nâng hạng</p>
             <ul className="list-disc space-y-1 pl-4 text-xs text-slate-600">
               <li>Mua xe: 1 điểm / 5.000.000đ giá trị đơn (tối đa 200 điểm/đơn).</li>
-              <li>Dịch vụ xưởng &amp; phụ kiện: 1 điểm / 100.000đ.</li>
-              <li>Đánh giá xác thực: +2 điểm; giới thiệu bạn bè: +20 điểm.</li>
+              <li>Dịch vụ xưởng: 1 điểm / 100.000đ.</li>
+              <li>Đánh giá được duyệt: +2 điểm.</li>
               <li>Đăng ký gói Premium: cộng điểm hạng hàng tháng/năm để lên hạng nhanh hơn.</li>
             </ul>
             <div className="flex flex-wrap gap-3 pt-2">

@@ -53,3 +53,8 @@ export function appointmentProgressCancelledLabel(appt: AppointmentViewModel): s
   if (appt.status === "NoShow") return "Khách không đến";
   return undefined;
 }
+
+/** Khớp backend: nhân viên đã xác nhận thì khách không tự huỷ được nữa. */
+export function canCancelAppointment(status: string): boolean {
+  return status === "Pending" || status === "Scheduled";
+}

@@ -28,6 +28,7 @@ import {
   APPOINTMENT_PROGRESS_STEPS,
   appointmentProgressCancelledLabel,
   appointmentProgressStepIndex,
+  canCancelAppointment,
 } from "@/common/utils/appointmentProgress";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import {
@@ -666,9 +667,12 @@ export default function CustomerAppointmentsPage() {
                         Xem tiến trình
                       </button>
                     )}
-                    {["Pending", "Scheduled", "Confirmed"].includes(
-                      appt.status,
-                    ) && (
+                    {appt.status === "Confirmed" && (
+                      <Link href="/chat" className="text-xs text-slate-500 hover:text-blue-600 hover:underline">
+                        Cần huỷ? Nhắn nhân viên
+                      </Link>
+                    )}
+                    {canCancelAppointment(appt.status) && (
                       <button
                         type="button"
                         className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"

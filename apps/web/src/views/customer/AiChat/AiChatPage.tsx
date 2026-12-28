@@ -3,15 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notify } from "@ntphong04102k4/core-sdk";
 import { aiApi } from "@soldcars/shared/services/api/functions/ai/ai.api";
 import type { ChatMessage, AiIntent, AiMetadata, BookingPromptMetadata } from "@soldcars/shared/services/api/functions/ai/ai.api";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
-import { useMySubscription } from "@soldcars/shared/query/premium/usePremiumQueries";
-import { toLocalDateString } from "@soldcars/shared/common/utils/localDate";
-import PremiumGateModal from "@/views/customer/Premium/components/PremiumGateModal";
 import { SessionSearch } from "./SessionSearch";
 import { MetadataRenderer } from "./MetadataRenderer";
 import { BookingModal } from "./BookingModal";
@@ -23,26 +19,6 @@ import { ChatCacheConsentBanner } from "../Chat/ChatCacheConsentBanner";
 
 const EMPTY_RAW: ChatMessage[] = [];
 const aiMessageId = (m: ChatMessage) => m.messageId;
-
-const FREE_AI_LIMIT = 3;
-const AI_COUNT_KEY = "ai-free-count";
-
-function getFreeMsgCount(): number {
-  try {
-    const stored = JSON.parse(localStorage.getItem(AI_COUNT_KEY) ?? "null") as { date: string; count: number } | null;
-    const today = toLocalDateString(new Date());
-    if (stored?.date === today) return stored.count;
-  } catch {
-    // Corrupted or unavailable storage counts as no messages used
-  }
-  return 0;
-}
-
-function incrementFreeMsgCount(): void {
-  const count = getFreeMsgCount();
-  const today = toLocalDateString(new Date());
-  localStorage.setItem(AI_COUNT_KEY, JSON.stringify({ date: today, count: count + 1 }));
-}
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -334,10 +310,8 @@ export default function AiChatPage() {
   const qc = useQueryClient();
   const router = useRouter();
 
-  // ── Auth & premium ─────────────────────────────────────────────────────────
+  // ── Auth ───────────────────────────────────────────────────────────────────
   const isLoggedIn = useAuthStore((s) => !!s.accessToken);
-  const subQuery = useMySubscription();
-  const isPremium = subQuery.data?.isActive === true;
 
   // ── State ──────────────────────────────────────────────────────────────────
   const [sessionId, setSessionId] = useState<number | null>(null);
@@ -345,7 +319,6 @@ export default function AiChatPage() {
   const [input, setInput] = useState("");
   const [feedbackMap, setFeedbackMap] = useState<FeedbackMap>({});
   const [isSending, setIsSending] = useState(false);
-  const [premiumGateOpen, setPremiumGateOpen] = useState(false);
   const [rateLimitMsg, setRateLimitMsg] = useState<string | null>(null);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [bookingServices, setBookingServices] = useState<BookingPromptMetadata["services"]>([]);
@@ -375,6 +348,14 @@ export default function AiChatPage() {
   });
 
   // ── Mutations ──────────────────────────────────────────────────────────────
+  // Backend là nơi đếm lượt; web chỉ hiển thị. Hết lượt vẫn gửi được vì nhiều câu bot trả lời không tốn lượt.
+  const quotaQuery = useQuery({
+    queryKey: ["ai-quota"],
+    queryFn: ({ signal }) => aiApi.quota({ signal }),
+    enabled: isLoggedIn,
+  });
+  const quota = quotaQuery.data;
+
   const sendMutation = useMutation({
     mutationFn: (text: string) => {
       abortRef.current = new AbortController();
@@ -411,7 +392,10 @@ export default function AiChatPage() {
     onError: () => {
       setMessages((prev) => prev.filter((m) => !m.id.startsWith("opt-")));
     },
-    onSettled: () => setIsSending(false),
+    onSettled: () => {
+      setIsSending(false);
+      qc.invalidateQueries({ queryKey: ["ai-quota"] });
+    },
   });
 
   const deleteMutation = useMutation({
@@ -543,13 +527,8 @@ export default function AiChatPage() {
       notify.error("Nội dung tối đa 4000 ký tự");
       return;
     }
-    if (!isPremium && getFreeMsgCount() >= FREE_AI_LIMIT) {
-      setPremiumGateOpen(true);
-      return;
-    }
     setInput("");
     if (textareaRef.current) textareaRef.current.style.height = "auto";
-    if (!isPremium) incrementFreeMsgCount();
     sendMutation.mutate(text);
   };
 
@@ -708,21 +687,10 @@ export default function AiChatPage() {
             </div>
           )}
 
-          {/* Free tier counter */}
-          {!isPremium && !isRateLimited && (
-            <div className="mx-auto mb-2 flex max-w-4xl items-center justify-between rounded-lg bg-amber-50 px-3 py-1.5">
-              <span className="text-xs text-amber-700">
-                Tin nhắn miễn phí hôm nay: <strong>{getFreeMsgCount()}/{FREE_AI_LIMIT}</strong>
-              </span>
-              <button
-                type="button"
-                onClick={() => setPremiumGateOpen(true)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:underline"
-              >
-                <span>Nâng cấp Premium</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
+          {quota && !isRateLimited && (
+            <p className="mx-auto mb-2 max-w-4xl rounded-lg bg-slate-50 px-3 py-1.5 text-xs text-slate-600">
+              Lượt hỏi AI hôm nay: <strong>{quota.used}/{quota.dailyLimit}</strong>
+            </p>
           )}
 
           <div className="mx-auto flex max-w-4xl items-end gap-3">
@@ -735,8 +703,6 @@ export default function AiChatPage() {
                 placeholder={
                   isRateLimited
                     ? "Đã hết lượt — vui lòng thử lại sau"
-                    : !isPremium && getFreeMsgCount() >= FREE_AI_LIMIT
-                    ? "Đã hết lượt miễn phí hôm nay — nâng cấp Premium để tiếp tục"
                     : "Nhập câu hỏi... (Enter gửi · Shift+Enter xuống dòng)"
                 }
                 rows={1}
@@ -765,13 +731,6 @@ export default function AiChatPage() {
         </div>
       </main>
 
-      {premiumGateOpen && (
-        <PremiumGateModal
-          featureTitle="Chat AI không giới hạn"
-          featureDescription={`Tài khoản miễn phí chỉ được ${FREE_AI_LIMIT} tin nhắn/ngày. Nâng cấp Premium để chat không giới hạn.`}
-          onClose={() => setPremiumGateOpen(false)}
-        />
-      )}
       <BookingModal
         open={bookingModalOpen}
         preselectedServices={bookingServices}

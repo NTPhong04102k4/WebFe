@@ -401,9 +401,9 @@ export const aiApi = {
     );
     return unwrapSingle<{
       dailyLimit: number;
-      dailyUsed: number;
+      used: number;
       remaining: number;
-      resetAt: string;
+      resetsAt: string;
     }>(res.data);
   },
 };
