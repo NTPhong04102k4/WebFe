@@ -1,4 +1,4 @@
-import { STAFF_TIER_ROLES } from "@soldcars/shared/common/utils/roles";
+import { FINANCE_ROLES, STAFF_TIER_ROLES } from "@soldcars/shared/common/utils/roles";
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
@@ -240,7 +240,7 @@ export default function AppRouter() {
           <Route
             path="finance"
             element={
-              <ProtectedRoute roles={["SalesManager"]}>
+              <ProtectedRoute roles={[...FINANCE_ROLES]}>
                 <AdminFinancePage />
               </ProtectedRoute>
             }

@@ -7,12 +7,12 @@ import {
 describe("assignableRoleOptions", () => {
   it("SuperAdmin gán được mọi vai trò, gồm Admin và SuperAdmin", () => {
     const values = assignableRoleOptions(true).map((r) => r.value);
-    expect(values).toEqual(["1", "2", "3", "5", "6", "7", "8", "9", "10"]);
+    expect(values).toEqual(["1", "2", "3", "5", "6", "7", "8", "9", "10", "11"]);
   });
 
   it("Admin chỉ gán vai trò nghiệp vụ", () => {
     const values = assignableRoleOptions(false).map((r) => r.value);
-    expect(values).toEqual(["3", "5", "6", "7", "8", "9", "10"]);
+    expect(values).toEqual(["3", "5", "6", "7", "8", "9", "10", "11"]);
   });
 });
 

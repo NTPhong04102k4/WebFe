@@ -5,6 +5,8 @@ import {
 } from "@soldcars/shared/query/finance/useFinanceQueries";
 import { useLocationList } from "@soldcars/shared/query/location/useLocationQueries";
 import { getCurrentMonthRange, groupByFromRange, toISO } from "./financeHelpers";
+import { useAuthStore } from "@soldcars/shared/stores/authStore";
+import { canViewSalesRevenue } from "@soldcars/shared/common/utils/roles";
 
 export function useFinanceHandler() {
   const defaultRange = useMemo(() => getCurrentMonthRange(), []);
@@ -15,11 +17,14 @@ export function useFinanceHandler() {
     fromDate === defaultRange.from && toDate === defaultRange.to;
   const groupBy = groupByFromRange(fromDate, toDate);
 
-  // Trang chỉ dành cho SalesManager: trụ sở chọn được chi nhánh, chi nhánh khác bị server khoá về chi nhánh mình.
+  // SalesManager trụ sở chọn được chi nhánh; người khác bị server khoá về chi nhánh mình.
+  // Quản lý xưởng (QĐ-02 Q1) chỉ có phần xưởng: không gọi báo cáo doanh thu bán hàng (server trả 403).
   const [locationId, setLocationId] = useState<number | undefined>(undefined);
+  const role = useAuthStore((s) => s.user?.role);
+  const salesRevenueVisible = canViewSalesRevenue(role);
 
   const summaryQ = useFinanceSummary({ fromDate, toDate, groupBy, locationId });
-  const revenueQ = useFinanceRevenue({ fromDate, toDate, groupBy, locationId });
+  const revenueQ = useFinanceRevenue({ fromDate, toDate, groupBy, locationId }, { enabled: salesRevenueVisible });
   const { data: locations = [] } = useLocationList();
 
   const summary = summaryQ.data;
@@ -54,6 +59,7 @@ export function useFinanceHandler() {
   };
 
   return {
+    salesRevenueVisible,
     fromDate,
     toDate,
     setFromDate,

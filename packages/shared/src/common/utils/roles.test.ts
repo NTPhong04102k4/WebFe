@@ -19,6 +19,7 @@ describe("isStaffTierRole", () => {
   it("Sales", () => expect(isStaffTierRole("Sales")).toBe(true));
   it("SalesManager", () => expect(isStaffTierRole("SalesManager")).toBe(true));
   it("ServiceAdvisor", () => expect(isStaffTierRole("ServiceAdvisor")).toBe(true));
+  it("WorkshopManager", () => expect(isStaffTierRole("WorkshopManager")).toBe(true));
   it("Technician", () => expect(isStaffTierRole("Technician")).toBe(true));
   it("Accountant", () => expect(isStaffTierRole("Accountant")).toBe(true));
   it("Receptionist", () => expect(isStaffTierRole("Receptionist")).toBe(true));

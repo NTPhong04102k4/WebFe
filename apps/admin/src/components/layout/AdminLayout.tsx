@@ -10,6 +10,7 @@ import { useAuthStore } from '@soldcars/shared/stores/authStore'
 import { resolveAppTheme, useUiPreferenceStore } from '@soldcars/shared/stores/uiStore'
 import { notify } from "@ntphong04102k4/core-sdk"
 import api from '@soldcars/shared/services/api/axiosInstance'
+import { FINANCE_ROLES } from "@soldcars/shared/common/utils/roles"
 
 interface NavChildItem {
   label: string
@@ -88,7 +89,7 @@ const navItems: NavItem[] = [
   },
   { label: 'Đánh giá', icon: <Star className="h-4 w-4" />, to: '/admin/reviews', adminOnly: true },
   { label: 'Hỗ trợ (Chat)', icon: <MessageSquare className="h-4 w-4" />, to: '/admin/support', staffOnly: true },
-  { label: 'Thu Chi', icon: <TrendingUp className="h-4 w-4" />, to: '/admin/finance', roles: ['SalesManager'] },
+  { label: 'Thu Chi', icon: <TrendingUp className="h-4 w-4" />, to: '/admin/finance', roles: [...FINANCE_ROLES] },
   {
     label: 'Premium',
     icon: <Sparkles className="h-4 w-4" />,

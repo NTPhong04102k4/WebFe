@@ -17,12 +17,23 @@ export const ROLE = {
 export const STAFF_TIER_ROLES = [
   'Staff',
   'SalesManager',
+  'WorkshopManager',
   'Sales',
   'ServiceAdvisor',
   'Accountant',
   'Receptionist',
   'Technician',
 ] as const
+
+/** QĐ-02 Q2: xem báo cáo doanh thu bán hàng (Kế toán chỉ đọc, chi nhánh mình). */
+export const SALES_REVENUE_ROLES = ['SalesManager', 'Accountant'] as const
+
+/** QĐ-02 Q1: trang Tài chính; Quản lý xưởng chỉ thấy phần xưởng của chi nhánh mình. */
+export const FINANCE_ROLES = [...SALES_REVENUE_ROLES, 'WorkshopManager'] as const
+
+export function canViewSalesRevenue(role: string | null | undefined): boolean {
+  return !!role && (SALES_REVENUE_ROLES as readonly string[]).includes(role)
+}
 
 const STAFF_TIER = new Set(STAFF_TIER_ROLES.map((r) => r.toLowerCase()))
 

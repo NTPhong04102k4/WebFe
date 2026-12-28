@@ -1,3 +1,5 @@
+import { useAuthStore } from "@soldcars/shared/stores/authStore";
+import { canViewSalesRevenue } from "@soldcars/shared/common/utils/roles";
 import { useMemo, useState } from "react";
 import { useFinanceRevenue } from "@soldcars/shared/query/finance/useFinanceQueries";
 import type { FinanceTimelinePoint } from "@soldcars/shared/services/api/functions/finance/finance.api";
@@ -78,12 +80,14 @@ export function RevenueChart({
   const groupByVal = isControlled ? propGroupBy ?? "Day" : cfg.groupBy;
 
   // Luôn gọi hook (điều kiện hook không được đổi thứ tự)
+  // Quản lý xưởng không xem doanh thu bán hàng (QĐ-02 Q1) → không gọi API báo cáo (tránh 403).
+  const salesRevenueVisible = useAuthStore((st) => canViewSalesRevenue(st.user?.role));
   const { data: revenueData, isLoading: revenueLoading } = useFinanceRevenue({
     fromDate,
     toDate,
     groupBy: groupByVal,
     locationId,
-  });
+  }, { enabled: salesRevenueVisible });
 
   // ─── Quyết định dữ liệu hiển thị ──────────────────────────────────────────
   const useSummary = isControlled && summaryTimeline && summaryTimeline.length > 0;

@@ -41,6 +41,8 @@ export const ROLE_OPTIONS = [
   { value: "8", label: "Kế toán (Accountant)", system: false },
   { value: "9", label: "Lễ tân (Receptionist)", system: false },
   { value: "10", label: "Kỹ thuật viên (Technician)", system: false },
+  // Migration 0020; mỗi xưởng một người (DB chặn người thứ hai và chặn đặt ngoài chi nhánh loại Workshop).
+  { value: "11", label: "Quản lý xưởng (WorkshopManager)", system: false },
 ] as const;
 
 /** Vai trò người dùng hiện tại được gán: Admin chỉ vai trò nghiệp vụ (khớp StaffAccountPolicy ở backend). */

@@ -16,7 +16,8 @@ type AccessoryToolbarProps = {
   selectedBrand: string;
   selectedCategories: string[];
   sortOption: string;
-  onCreate: () => void;
+  /** Không truyền = người xem không được tạo phụ kiện (QĐ-02 Q3) → ẩn nút. */
+  onCreate?: () => void;
   onSelectedBrandChange: (value: string) => void;
   onSelectedCategoriesChange: (value: string[]) => void;
   onSortOptionChange: (value: string) => void;
@@ -44,6 +45,7 @@ export function AccessoryToolbar({
             Quản lý danh sách phụ kiện, giá bán, tồn kho và nhóm phân loại.
           </p>
         </div>
+        {onCreate && (
         <HoverInfo content="Tạo phụ kiện mới">
           <button
             type="button"
@@ -54,6 +56,7 @@ export function AccessoryToolbar({
             Tạo phụ kiện
           </button>
         </HoverInfo>
+        )}
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-4">

@@ -26,6 +26,8 @@ type Props = {
   grossProfit: number;
   totalOrders: number;
   totalWorkOrders: number;
+  /** QĐ-02 Q1: Quản lý xưởng chỉ xem phần xưởng → ẩn thẻ doanh thu bán hàng. */
+  hideOrderRevenue?: boolean;
 };
 
 export function FinanceSummaryCards({
@@ -41,6 +43,7 @@ export function FinanceSummaryCards({
   grossProfit,
   totalOrders,
   totalWorkOrders,
+  hideOrderRevenue = false,
 }: Props) {
   const cards = [
     {
@@ -140,7 +143,7 @@ export function FinanceSummaryCards({
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {cards.map((card) => (
+      {cards.filter((card) => !(hideOrderRevenue && card.label === "Doanh thu đơn hàng")).map((card) => (
         <div
           key={card.label}
           className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"

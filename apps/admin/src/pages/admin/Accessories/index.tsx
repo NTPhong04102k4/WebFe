@@ -25,6 +25,9 @@ export default function AdminAccessoriesPage() {
   const accessoryManager = useAccessoryManagement();
   // Danh sách đã ngừng bán + khôi phục chỉ dành cho Admin/SuperAdmin (backend cũng chặn Staff).
   const canRestore = useAuthStore((s) => s.isAdmin());
+  // QĐ-02 Q3: phụ kiện là kho chung; chỉ Admin, SuperAdmin, SalesManager trụ sở được tạo/sửa.
+  // FE chỉ biết vai trò, không biết chi nhánh: SalesManager chi nhánh vẫn thấy nút và server trả 403 kèm lý do.
+  const canEdit = useAuthStore((s) => ["Admin", "SuperAdmin", "SalesManager"].includes(s.user?.role ?? ""));
   const [tab, setTab] = useState<AccessoryTab>("active");
 
   const brandOptions = accessoryManager.brands.map((brand, index) => ({
@@ -63,7 +66,7 @@ export default function AdminAccessoriesPage() {
         selectedBrand={accessoryManager.selectedBrand}
         selectedCategories={accessoryManager.selectedCategories}
         sortOption={accessoryManager.sortOption}
-        onCreate={accessoryManager.openCreate}
+        onCreate={canEdit ? accessoryManager.openCreate : undefined}
         onSelectedBrandChange={accessoryManager.setSelectedBrand}
         onSelectedCategoriesChange={accessoryManager.setSelectedCategories}
         onSortOptionChange={accessoryManager.setSortOption}
@@ -82,8 +85,8 @@ export default function AdminAccessoriesPage() {
       ) : (
         <AccessoryTable
           accessories={accessoryManager.accessories}
-          onEdit={accessoryManager.openEdit}
-          onDelete={accessoryManager.handleDelete}
+          onEdit={canEdit ? accessoryManager.openEdit : undefined}
+          onDelete={canRestore ? accessoryManager.handleDelete : undefined}
         />
       )}
 

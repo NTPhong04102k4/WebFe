@@ -82,6 +82,7 @@ export default function AdminFinancePage() {
         grossProfit={h.grossProfit}
         totalOrders={h.totalOrders}
         totalWorkOrders={h.totalWorkOrders}
+        hideOrderRevenue={!h.salesRevenueVisible}
       />
 
       <RevenueChart

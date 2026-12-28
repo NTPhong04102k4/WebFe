@@ -13,6 +13,7 @@ import {
 import type { ReactNode } from "react";
 
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
+import { canViewSalesRevenue } from "@soldcars/shared/common/utils/roles";
 import { useCarList } from "@soldcars/shared/query/car/useCarQueries";
 import { useHrTechniciansSearch } from "@soldcars/shared/query/hr/useHrQueries";
 import { useAdminOrders, useRevenue } from "@soldcars/shared/query/order/useOrderQueries";
@@ -262,7 +263,7 @@ export default function AdminDashboardPage() {
   const technicians = useHrTechniciansSearch({ page: 1, pageSize: 1, available: true });
   const pendingReviews = usePendingReviews({ page: 1, pageSize: 1 });
   const staff = useStaffList({ page: 1, pageSize: 1, isActive: true }, canReadStaff);
-  const canViewRevenue = role === "SalesManager";
+  const canViewRevenue = canViewSalesRevenue(role);
   const monthRevenue = useRevenue(
     { fromDate: monthStart, toDate: monthEnd, groupBy: "Day" },
     { enabled: canViewRevenue }
