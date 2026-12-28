@@ -13,6 +13,7 @@ import {
 } from "@ntphong04102k4/core-sdk";
 import { carRouteFn } from "@soldcars/shared/services/api/functions/Cars/Routes.Fn";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
+import { ODOMETER_OVERRIDE_REASONS } from "@soldcars/shared/services/api/functions/workshop/vehicleOwnership";
 import {
   emptyForm,
   buildCarFormData,
@@ -76,6 +77,9 @@ export function CarFormModal({
 
   const watchedImageFiles = watch("imageFiles");
   const watchedVideoFile = watch("videoFile");
+  // QĐ-37: sửa xe mà đổi chi nhánh → bắt buộc lý do điều chuyển
+  const watchedLocation = watch("locationID");
+  const locationChanged = !!carId && !!carDetail && String(carDetail.locationID ?? "") !== String(watchedLocation ?? "");
 
   // Ảnh hiện có của xe (edit mode) + tập hợp ảnh đã bị đánh dấu xoá
   const [existingImages, setExistingImages] = useState<string[]>([]);
@@ -134,6 +138,9 @@ export function CarFormModal({
       isActive: Boolean((carDetail as any).isActive ?? true),
       imageFiles: [],
       videoFile: null,
+      odometerOverrideReason: "",
+      odometerOverrideNote: "",
+      transferReason: "",
     });
   }, [carId, carDetail, reset]);
 
@@ -293,6 +300,33 @@ export function CarFormModal({
           <Input label="Seats" inputMode="numeric" {...register("seats")} />
           <Input label="Color" {...register("color")} />
           <Input label="Mileage" inputMode="numeric" {...register("mileage")} />
+
+          {/* QĐ-09: số km nhỏ hơn mốc ODO của VIN bị chặn; Admin duyệt bằng lý do + ghi chú */}
+          <div className="md:col-span-2 grid gap-3 rounded-lg border border-dashed border-slate-400 p-3 md:grid-cols-2">
+            <p className="md:col-span-2 text-xs text-slate-600 dark:text-slate-300">
+              Chỉ điền khi hệ thống báo số km nhỏ hơn mốc ODO đã ghi nhận của VIN (ví dụ thay đồng hồ, lần nhập trước sai).
+            </p>
+            <Select
+              label="Lý do duyệt số km thấp hơn"
+              options={[{ value: "", label: "Không duyệt" }, ...ODOMETER_OVERRIDE_REASONS.map((r) => ({ value: r.value, label: r.label }))]}
+              {...register("odometerOverrideReason")}
+            />
+            <Input label="Ghi chú duyệt (mã phiếu/biên bản)" maxLength={500} {...register("odometerOverrideNote")} />
+          </div>
+
+          {locationChanged && (
+            <div className="md:col-span-2">
+              <Input
+                label="Lý do điều chuyển chi nhánh *"
+                maxLength={500}
+                error={errors.transferReason?.message}
+                {...register("transferReason", { required: "Đổi chi nhánh cần lý do điều chuyển" })}
+              />
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                Đổi chi nhánh là một lần điều chuyển: bị chặn khi xe có đơn chưa kết thúc hoặc đã bán, và được ghi vào lịch sử.
+              </p>
+            </div>
+          )}
 
           <div className="md:col-span-2">
             <Input

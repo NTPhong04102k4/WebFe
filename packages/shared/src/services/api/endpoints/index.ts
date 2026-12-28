@@ -182,6 +182,8 @@ export const API = {
     paging: "/cars",
     statuses: "/cars/statuses",
     stats: "/cars/stats",
+    /** QĐ-37: điều chuyển xe giữa cơ sở (POST) và lịch sử (GET) — nhân viên/Admin */
+    transfers: (id: string | number) => `/cars/${id}/transfers`,
     // Ba hang duoi day truoc kia tro vao "/car/create", "/car/edit",
     // "/car/techSpec/DetailItem" — deu tra 404 vi backend dung prefix "/cars".
     // Chua noi vao dau nen khong tinh nang nao dang hong.

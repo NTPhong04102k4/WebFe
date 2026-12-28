@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { ArrowRightLeft, Pencil, Trash2 } from 'lucide-react'
 import { formatCurrency } from '@soldcars/shared/common/utils/formatCurrency'
 import type { CarResponseItem } from '@soldcars/shared/shared/types/Reponse/Car'
 import { EmptyState } from '@ntphong04102k4/core-sdk'
@@ -8,9 +8,11 @@ type Props = {
   data: CarResponseItem[]
   onEdit: (car: CarResponseItem) => void
   onDelete: (car: CarResponseItem) => void
+  /** QĐ-37: chỉ truyền khi người dùng được điều chuyển xe */
+  onTransfer?: (car: CarResponseItem) => void
 }
 
-export function CarList({ data, onEdit, onDelete }: Props) {
+export function CarList({ data, onEdit, onDelete, onTransfer }: Props) {
   if (data.length === 0) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
@@ -64,6 +66,16 @@ export function CarList({ data, onEdit, onDelete }: Props) {
                   <Pencil className="h-3.5 w-3.5" />
                   <span>Sửa</span>
                 </button>
+                {onTransfer && (
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                    onClick={() => onTransfer(car)}
+                  >
+                    <ArrowRightLeft className="h-3.5 w-3.5" />
+                    <span>Điều chuyển</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-500 transition-colors hover:bg-red-50 dark:border-red-400/60 dark:bg-transparent dark:text-red-200 dark:hover:bg-red-900/60"

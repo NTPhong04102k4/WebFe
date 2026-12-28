@@ -1,3 +1,4 @@
+import { CAR_HOLDING_LOCATION_TYPES } from "@soldcars/shared/services/api/functions/Cars/carTransfer.api";
 import { useMemo, useState } from "react";
 import {
   keepPreviousData,
@@ -37,6 +38,7 @@ export type CarsHandlerReturn = {
   bodyTypeIdOptions: SelectOption[];
   carStatusOptions: SelectOption[];
   locationOptions: SelectOption[];
+  holdingLocationOptions: SelectOption[];
   handleSearchChange: (v: string) => void;
   handleBrandChange: (v: string) => void;
   handleBodyChange: (v: string) => void;
@@ -172,6 +174,14 @@ export function useCarsHandler(): CarsHandlerReturn {
       })),
     [locations],
   );
+  // QĐ-37: chỉ showroom (Store) và kho (Warehouse) đang hoạt động nhận xe điều chuyển
+  const holdingLocationOptions = useMemo<SelectOption[]>(
+    () =>
+      locations
+        .filter((loc) => (CAR_HOLDING_LOCATION_TYPES as readonly string[]).includes(loc.locationType) && (loc as { isActive?: boolean }).isActive !== false)
+        .map((loc) => ({ value: String(loc.locationID), label: loc.locationName })),
+    [locations],
+  );
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => carRouteFn.delete(id),
@@ -236,6 +246,7 @@ export function useCarsHandler(): CarsHandlerReturn {
     bodyTypeIdOptions,
     carStatusOptions,
     locationOptions,
+    holdingLocationOptions,
     handleSearchChange: (v) => {
       setPage(1);
       setSearch(v);

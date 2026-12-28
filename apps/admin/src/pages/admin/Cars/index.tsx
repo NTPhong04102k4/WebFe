@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { LoadingSpinner } from "@ntphong04102k4/core-sdk";
 import { CarStatsPanel } from "./CarStatsPanel";
@@ -5,10 +6,17 @@ import { useCarsHandler } from "./useCarsHandler";
 import { CarFilters } from "./components/CarFilters";
 import { CarList } from "./components/CarList";
 import { CarFormModal } from "./components/CarFormModal";
+import { CarTransferModal } from "./components/CarTransferModal";
+import { useAuthStore } from "@soldcars/shared/stores/authStore";
+import { canTransferCar } from "@soldcars/shared/services/api/functions/Cars/carTransfer.api";
+import type { CarResponseItem } from "@soldcars/shared/shared/types/Reponse/Car";
 import { CarDeleteModal } from "./components/CarDeleteModal";
 
 export default function AdminCarsPage() {
   const h = useCarsHandler();
+  const role = useAuthStore((s) => s.user?.role);
+  const mayTransfer = canTransferCar(role);
+  const [transferCar, setTransferCar] = useState<CarResponseItem | null>(null);
 
   return (
     <div className="space-y-6">
@@ -71,6 +79,7 @@ export default function AdminCarsPage() {
             data={h.data}
             onEdit={h.openEditModal}
             onDelete={h.openDeleteConfirm}
+            onTransfer={mayTransfer ? setTransferCar : undefined}
           />
 
           <div className="mt-8 flex items-center justify-between">
@@ -115,6 +124,14 @@ export default function AdminCarsPage() {
           isSaving={h.isSaving}
           onClose={h.closeModal}
           onSave={h.handleSave}
+        />
+      )}
+
+      {transferCar && (
+        <CarTransferModal
+          car={transferCar}
+          holdingLocationOptions={h.holdingLocationOptions}
+          onClose={() => setTransferCar(null)}
         />
       )}
 

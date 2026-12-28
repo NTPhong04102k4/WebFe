@@ -31,6 +31,11 @@ export type CarFormState = {
   isActive: boolean
   imageFiles: File[]
   videoFile: File | null
+  /** QĐ-09: duyệt số km thấp hơn mốc ODO của VIN (Admin) */
+  odometerOverrideReason: string
+  odometerOverrideNote: string
+  /** QĐ-37: bắt buộc khi đổi chi nhánh ở form sửa xe */
+  transferReason: string
 }
 
 export const emptyForm: CarFormState = {
@@ -61,6 +66,9 @@ export const emptyForm: CarFormState = {
   isActive: true,
   imageFiles: [],
   videoFile: null,
+  odometerOverrideReason: '',
+  odometerOverrideNote: '',
+  transferReason: '',
 }
 
 // Backend trả ImagePaths dạng JSON-serialized array string, vd: '["https://...","https://..."]'
@@ -141,6 +149,11 @@ export function buildCarFormData(
   fd.append('ViewCount', '0')
   fd.append('SoldDate', '')
   fd.append('IsActive', String(values.isActive))
+  if (values.odometerOverrideReason) {
+    fd.append('OdometerOverrideReason', values.odometerOverrideReason)
+    appendIfNotEmpty(fd, 'OdometerOverrideNote', values.odometerOverrideNote)
+  }
+  appendIfNotEmpty(fd, 'TransferReason', values.transferReason)
 
   values.imageFiles.forEach((f) => fd.append('ImageFiles', f))
   if (values.videoFile) fd.append('VideoFile', values.videoFile)
