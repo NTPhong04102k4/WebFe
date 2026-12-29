@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 
-import PremiumGateModal from "@/views/customer/Premium/components/PremiumGateModal";
 import { EmptyState, LoadingSpinner, Checkbox } from "@ntphong04102k4/core-sdk";
 
 import { useCartHandler } from "./useCartHandler";
@@ -24,14 +23,6 @@ export default function CustomerCartPage() {
 
   return (
     <div className="min-w-[765px]">
-      {h.showPremiumGate && (
-        <PremiumGateModal
-          featureTitle="Giới hạn đơn hàng"
-          featureDescription="Bạn đã đạt giới hạn đơn hàng tháng này. Nâng cấp để tiếp tục mua sắm."
-          onClose={() => h.setShowPremiumGate(false)}
-        />
-      )}
-
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <h1 className="text-2xl font-bold text-slate-900">Giỏ hàng</h1>
 

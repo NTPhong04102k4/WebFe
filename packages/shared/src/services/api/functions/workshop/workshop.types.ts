@@ -380,7 +380,11 @@ export interface WorkOrderViewModel {
   laborCost: number;
   partsCost: number;
   serviceCost: number;
+  /** Tổng giảm = ưu đãi thành viên + giảm do nhân viên nhập */
   discountAmount: number;
+  memberDiscountPercent?: number;
+  memberDiscountAmount?: number;
+  memberDiscountSource?: "Premium" | "Rank" | null;
   taxAmount: number;
   totalAmount: number;
   depositPaid: number;

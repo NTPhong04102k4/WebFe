@@ -11,7 +11,7 @@ export type PremiumPlanFormField =
   | "monthlyPrice"
   | "yearlyPrice"
   | "maxCarsView"
-  | "maxOrdersPerMonth";
+  | "serviceDiscountPercent";
 
 export function validatePremiumPlanForm(input: {
   planCode: string;
@@ -19,7 +19,7 @@ export function validatePremiumPlanForm(input: {
   monthlyPrice: number;
   yearlyPrice: number;
   maxCarsView?: number | null;
-  maxOrdersPerMonth?: number | null;
+  serviceDiscountPercent?: number;
 }): Partial<Record<PremiumPlanFormField, string>> {
   const errors: Partial<Record<PremiumPlanFormField, string>> = {};
   if (!input.planCode.trim()) {
@@ -37,8 +37,9 @@ export function validatePremiumPlanForm(input: {
   if (input.maxCarsView != null && (!Number.isFinite(input.maxCarsView) || input.maxCarsView < 0)) {
     errors.maxCarsView = "Giới hạn xe xem không được âm.";
   }
-  if (input.maxOrdersPerMonth != null && (!Number.isFinite(input.maxOrdersPerMonth) || input.maxOrdersPerMonth < 0)) {
-    errors.maxOrdersPerMonth = "Giới hạn đơn/tháng không được âm.";
+  const serviceDiscount = input.serviceDiscountPercent ?? 0;
+  if (!Number.isFinite(serviceDiscount) || serviceDiscount < 0 || serviceDiscount > 100) {
+    errors.serviceDiscountPercent = "Mức giảm dịch vụ xưởng phải từ 0 đến 100%.";
   }
   return errors;
 }
@@ -59,7 +60,7 @@ const emptyForm = (): FormState => ({
   yearlyPrice: 0,
   discountPercent: 0,
   maxCarsView: null,
-  maxOrdersPerMonth: null,
+  serviceDiscountPercent: 0,
   prioritySupport: false,
   isActive: true,
   featuresArr: [],
@@ -83,7 +84,7 @@ export function PremiumPlanFormModal({ open, editingPlan, onClose }: Props) {
         yearlyPrice: editingPlan.yearlyPrice,
         discountPercent: editingPlan.discountPercent ?? 0,
         maxCarsView: editingPlan.maxCarsView ?? null,
-        maxOrdersPerMonth: editingPlan.maxOrdersPerMonth ?? null,
+        serviceDiscountPercent: editingPlan.serviceDiscountPercent ?? 0,
         prioritySupport: editingPlan.prioritySupport,
         isActive: editingPlan.isActive,
         featuresArr: parsePlanFeatures(editingPlan.features),
@@ -237,16 +238,16 @@ export function PremiumPlanFormModal({ open, editingPlan, onClose }: Props) {
           </div>
           <div>
             <Input
-              label="Giới hạn đơn/tháng"
+              label="Giảm dịch vụ xưởng (%)"
               type="number"
               min={0}
-              value={form.maxOrdersPerMonth ?? ""}
-              error={errors.maxOrdersPerMonth}
+              max={100}
+              value={form.serviceDiscountPercent ?? 0}
+              error={errors.serviceDiscountPercent}
               onChange={(e) => {
-                setForm((f) => ({ ...f, maxOrdersPerMonth: e.target.value ? Number(e.target.value) : null }));
-                setErrors((p) => ({ ...p, maxOrdersPerMonth: undefined }));
+                setForm((f) => ({ ...f, serviceDiscountPercent: Number(e.target.value) }));
+                setErrors((p) => ({ ...p, serviceDiscountPercent: undefined }));
               }}
-              placeholder="Để trống = không giới hạn"
             />
           </div>
         </div>

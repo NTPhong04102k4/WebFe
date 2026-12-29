@@ -95,8 +95,6 @@ export type CartHandlerReturn = {
   checkoutPending: boolean;
 
   // UI
-  showPremiumGate: boolean;
-  setShowPremiumGate: (v: boolean) => void;
 };
 
 export function useCartHandler(): CartHandlerReturn {
@@ -151,7 +149,6 @@ export function useCartHandler(): CartHandlerReturn {
   const [promoCode, setPromoCode] = useState("");
   const [appliedPromo, setAppliedPromo] = useState<ApplyPromoResult | null>(null);
   const [promoLoading, setPromoLoading] = useState(false);
-  const [showPremiumGate, setShowPremiumGate] = useState(false);
   const [previewResult, setPreviewResult] = useState<OrderPreviewResult | null>(null);
   const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [selectedItemKeys, setSelectedItemKeys] = useState<Set<string>>(new Set());
@@ -364,12 +361,7 @@ export function useCartHandler(): CartHandlerReturn {
       router.push(result?.order?.orderNumber ? `/orders/${result.order.orderNumber}` : "/orders");
     },
     onError: (error: unknown) => {
-      const resp = (error as { response?: { data?: { errorCode?: string } } })?.response;
-      if (resp) {
-        const code = resp.data?.errorCode;
-        if (code === "OrderLimitExceeded") setShowPremiumGate(true);
-        return;
-      }
+      if ((error as { response?: unknown })?.response) return; // interceptor đã hiện toast lỗi
       if (error instanceof Error && error.message) {
         const isNet =
           error.message === "Network Error" ||
@@ -430,7 +422,5 @@ export function useCartHandler(): CartHandlerReturn {
     canCustomerCheckout,
     handleCheckout: () => createOrder.mutate(),
     checkoutPending: createOrder.isPending,
-    showPremiumGate,
-    setShowPremiumGate,
   };
 }

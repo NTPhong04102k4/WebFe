@@ -36,6 +36,8 @@ import { WorkOrderPhotos } from "./WorkOrderPhotos";
 import { EMPTY_ODOMETER_OVERRIDE, OdometerOverrideField, odometerOverrideBody } from "../OdometerOverrideField";
 import { useAuthStore } from "@soldcars/shared/stores/authStore";
 import apiClient from "@soldcars/shared/services/api";
+import { workshopApi } from "@soldcars/shared/services/api/functions/workshop/workshop.api";
+import { workOrderBill } from "@soldcars/shared/common/utils/workOrderBill";
 
 import {
   ActionButton,
@@ -187,6 +189,15 @@ export default function WorkOrdersPage() {
   const scheduleMutations = useScheduleMutations();
 
   const { data, isLoading } = useWorkOrders(query);
+
+  // Mở chi tiết thì backend tính lại phiếu; lấy số mới để không thu dư khi ưu đãi thành viên vừa đổi.
+  const openPayment = async (workOrderID: number) => {
+    try {
+      setAction({ type: "pay", workOrder: await workshopApi.getWorkOrder(workOrderID) });
+    } catch {
+      // interceptor đã hiện toast lỗi
+    }
+  };
   const detail = useWorkOrderDetail(detailId);
   const paymentWorkOrder = useWorkOrderDetail(paymentInfoId);
   const paymentInfo = useWorkOrderPaymentInfo(paymentInfoId);
@@ -257,7 +268,7 @@ export default function WorkOrdersPage() {
         header: "Thanh toán",
         cell: ({ row }) => (
           <div>
-            <div>{formatMoney(row.original.totalAmount)}</div>
+            <div>{formatMoney(workOrderBill(row.original).netTotal)}</div>
             <div className="text-xs text-slate-500">{PAYMENT_STATUS_LABELS[row.original.paymentStatus] ?? row.original.paymentStatus}</div>
           </div>
         ),
@@ -293,7 +304,7 @@ export default function WorkOrdersPage() {
           }
           if (canPay) {
             menuItems.push(
-              { label: "Thanh toán", onClick: () => setAction({ type: "pay", workOrder: wo }) },
+              { label: "Thanh toán", onClick: () => void openPayment(wo.workOrderID) },
               { label: "QR thanh toán", onClick: () => setPaymentInfoId(wo.workOrderID) },
             );
           }
@@ -702,8 +713,8 @@ function WorkOrderActionModal({
   const [technicianID, setTechnicianID] = useState("");
   const [service, setService] = useState({ serviceID: "", technicianID: "", laborHours: "1", unitPrice: "0", notes: "" });
   const [part, setPart] = useState({ accessoryID: "", accessoryName: "", quantity: "1", unitPrice: "0", installedByTechnicianID: "", notes: "" });
-  const netTotal = (action.workOrder.totalAmount ?? 0) - (action.workOrder.discountAmount ?? 0);
-  const remaining = Math.max(0, netTotal - (action.workOrder.depositPaid ?? 0));
+  const bill = workOrderBill(action.workOrder);
+  const remaining = Math.max(0, bill.netTotal - (action.workOrder.depositPaid ?? 0));
   const [payment, setPayment] = useState({
     paymentType: "Full" as "Deposit" | "Final" | "Full",
     paymentMethod: "Cash" as "Cash" | "Transfer" | "Mixed",
@@ -869,6 +880,12 @@ function WorkOrderActionModal({
           {/* Tóm tắt */}
           <div className="rounded-lg bg-slate-50 p-3 text-sm dark:bg-slate-800">
             <div className="flex justify-between"><span className="text-slate-500">Tổng phiếu</span><span className="font-medium">{formatMoney(action.workOrder.totalAmount)}</span></div>
+            {bill.memberDiscount > 0 && (
+              <div className="flex justify-between text-green-600"><span>{bill.memberDiscountLabel}</span><span>- {formatMoney(bill.memberDiscount)}</span></div>
+            )}
+            {bill.otherDiscount > 0 && (
+              <div className="flex justify-between text-green-600"><span>Giảm thêm</span><span>- {formatMoney(bill.otherDiscount)}</span></div>
+            )}
             {(action.workOrder.depositPaid ?? 0) > 0 && (
               <div className="flex justify-between text-green-600"><span>Đã cọc</span><span>- {formatMoney(action.workOrder.depositPaid)}</span></div>
             )}
@@ -912,7 +929,7 @@ function WorkOrderActionModal({
                 onChange={(e) => setPayment((s) => ({ ...s, transferAmount: e.target.value }))}
               />
             )}
-            <Input label="Giảm giá" type="number" min={0} value={payment.discountAmount}
+            <Input label="Giảm thêm (ngoài ưu đãi thành viên)" type="number" min={0} value={payment.discountAmount}
               onChange={(e) => setPayment((s) => ({ ...s, discountAmount: e.target.value }))}
             />
             <Input label="Mã giao dịch" value={payment.transactionRef}
@@ -939,6 +956,7 @@ function WorkOrderDetail({
   mutations: ReturnType<typeof useWorkshopMutations>;
 }) {
   const qc = useQueryClient();
+  const bill = workOrderBill(workOrder);
   const [confirmRemove, setConfirmRemove] = useState<{ type: "service" | "part"; id: number; label: string } | null>(null);
 
   const handleConfirmRemove = async () => {
@@ -980,6 +998,9 @@ function WorkOrderDetail({
         <Info label="Bắt đầu" value={formatDate(workOrder.startDateTime)} />
         <Info label="Kết thúc" value={formatDate(workOrder.endDateTime)} />
         <Info label="Tổng tiền" value={formatMoney(workOrder.totalAmount)} />
+        {bill.memberDiscount > 0 && <Info label={bill.memberDiscountLabel} value={`- ${formatMoney(bill.memberDiscount)}`} />}
+        {bill.otherDiscount > 0 && <Info label="Giảm thêm" value={`- ${formatMoney(bill.otherDiscount)}`} />}
+        {workOrder.discountAmount > 0 && <Info label="Khách phải trả" value={formatMoney(bill.netTotal)} />}
       </div>
       <WorkflowStepper
         steps={WORK_ORDER_STEPS}

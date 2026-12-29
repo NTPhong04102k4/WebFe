@@ -132,7 +132,7 @@ describe("PremiumPlan form validation", () => {
       monthlyPrice: -100,
       yearlyPrice: -1000,
       maxCarsView: -1,
-      maxOrdersPerMonth: -2,
+      serviceDiscountPercent: 101,
     });
 
     expect(errs.planCode).toBeTruthy();
@@ -140,7 +140,7 @@ describe("PremiumPlan form validation", () => {
     expect(errs.monthlyPrice).toBeTruthy();
     expect(errs.yearlyPrice).toBeTruthy();
     expect(errs.maxCarsView).toBeTruthy();
-    expect(errs.maxOrdersPerMonth).toBeTruthy();
+    expect(errs.serviceDiscountPercent).toBeTruthy();
   });
 
   it("accepts valid plan with null unlimited limits", () => {
@@ -150,7 +150,7 @@ describe("PremiumPlan form validation", () => {
       monthlyPrice: 199000,
       yearlyPrice: 1990000,
       maxCarsView: null,
-      maxOrdersPerMonth: null,
+      serviceDiscountPercent: 5,
     });
     expect(errs).toEqual({});
   });

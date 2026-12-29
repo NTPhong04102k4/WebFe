@@ -14,8 +14,9 @@ export interface PremiumPlan {
   /** null = bình thường; có giá trị = admin đã lên lịch xóa gói (còn user đang dùng) */
   deprecatedAt?: string | null;
   discountPercent?: number;
+  /** Phần trăm giảm tiền dịch vụ xưởng khi gói đang chạy */
+  serviceDiscountPercent?: number;
   maxCarsView?: number | null;
-  maxOrdersPerMonth?: number | null;
   prioritySupport: boolean;
   displayOrder?: number;
   // Legacy fields
@@ -99,8 +100,8 @@ export interface PremiumPlanCreateRequest {
   monthlyPrice: number;
   yearlyPrice: number;
   discountPercent?: number;
+  serviceDiscountPercent?: number;
   maxCarsView?: number | null;
-  maxOrdersPerMonth?: number | null;
   prioritySupport: boolean;
   isActive: boolean;
   displayOrder?: number;
@@ -204,7 +205,6 @@ const PREMIUM_ERROR_MESSAGES: Record<string, string> = {
   Unauthorized: "Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.",
   InternalError: "Đã xảy ra lỗi phía máy chủ. Vui lòng thử lại.",
   PaymentExpired: "Phiên thanh toán đã hết hạn (24h). Vui lòng tạo lại đăng ký.",
-  OrderLimitExceeded: "Bạn đã đạt giới hạn đơn hàng tháng này theo gói premium.",
   AmountMismatch: "Số tiền chuyển khoản không khớp. Vui lòng liên hệ admin.",
   PaymentVerificationFailed: "Không thể xác minh thanh toán lúc này. Vui lòng thử lại sau ít phút.",
 };

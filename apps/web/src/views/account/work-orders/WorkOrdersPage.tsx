@@ -7,10 +7,42 @@ import { Eye, X } from "lucide-react";
 import { LoadingSpinner, Select, DataTable } from "@ntphong04102k4/core-sdk";
 import type { WorkOrderViewModel } from "@soldcars/shared/services/api/functions/workshop/workshop.types";
 
+import { workOrderBill } from "@soldcars/shared/common/utils/workOrderBill";
+
 import { useWorkOrdersHandler } from "./useWorkOrdersHandler";
 import { ServiceReviewPanel } from "./components/ServiceReviewPanel";
 import { WorkOrderPhotoGallery } from "./components/WorkOrderPhotoGallery";
 import shell from "../account-shell.module.scss";
+
+const money = (value: number | null | undefined) => `${(value ?? 0).toLocaleString("vi-VN")} ₫`;
+
+function WorkOrderBillSummary({ workOrder }: { workOrder: WorkOrderViewModel }) {
+  const bill = workOrderBill(workOrder);
+  return (
+    <dl style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "0.25rem 1rem", maxWidth: 420, fontSize: "0.9rem" }}>
+      <dt>Dịch vụ</dt>
+      <dd>{money(workOrder.serviceCost)}</dd>
+      <dt>Phụ tùng</dt>
+      <dd>{money(workOrder.partsCost)}</dd>
+      <dt>Thuế</dt>
+      <dd>{money(workOrder.taxAmount)}</dd>
+      {bill.memberDiscount > 0 && (
+        <>
+          <dt>{bill.memberDiscountLabel}</dt>
+          <dd>-{money(bill.memberDiscount)}</dd>
+        </>
+      )}
+      {bill.otherDiscount > 0 && (
+        <>
+          <dt>Giảm thêm</dt>
+          <dd>-{money(bill.otherDiscount)}</dd>
+        </>
+      )}
+      <dt><strong>Phải trả</strong></dt>
+      <dd><strong>{money(bill.netTotal)}</strong></dd>
+    </dl>
+  );
+}
 
 export const WORK_ORDER_STATUS_LABEL: Record<string, string> = {
   Open: "Mở",
@@ -129,8 +161,8 @@ export default function WorkOrdersPage() {
       },
       {
         accessorKey: "totalAmount",
-        header: "Tổng tiền",
-        cell: ({ getValue }) => `${getValue<number>()?.toLocaleString("vi-VN")} ₫`,
+        header: "Phải trả",
+        cell: ({ row }) => money(workOrderBill(row.original).netTotal),
       },
       {
         id: "actions",
@@ -186,8 +218,9 @@ export default function WorkOrdersPage() {
                 <strong>{h.detailData.workOrderNumber}</strong> · {h.detailData.vehicleInfo ?? "—"}
               </p>
               <p style={{ fontSize: "0.9rem", color: "#475569" }}>
-                Thanh toán: {workOrderPaymentStatusLabel(h.detailData.paymentStatus)} · {h.detailData.totalAmount?.toLocaleString("vi-VN")} ₫
+                Thanh toán: {workOrderPaymentStatusLabel(h.detailData.paymentStatus)}
               </p>
+              <WorkOrderBillSummary workOrder={h.detailData} />
 
               <WorkOrderPhotoGallery workOrderId={h.openId} />
 
