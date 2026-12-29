@@ -1120,7 +1120,7 @@ function WorkOrderDetail({
                 <td>{p.transferAmount > 0 ? formatMoney(p.transferAmount) : "-"}</td>
                 <td className="font-medium text-blue-700">{formatMoney(p.amount)}</td>
                 <td className="text-slate-500">{p.transactionRef ?? "-"}</td>
-                <td>{p.receivedByStaffName ?? "-"}</td>
+                <td>{p.receivedByStaffName ?? (p.paymentMethod === "Transfer" ? "Khách chuyển QR" : "-")}</td>
                 <td>{formatDate(p.paidDate)}</td>
               </tr>
             ))}
