@@ -89,9 +89,9 @@ export function SubscriptionSection() {
           <p className="text-sm font-medium text-slate-700">Bạn chưa đăng ký gói Premium nào.</p>
           <ul className="mt-3 space-y-1.5">
             {[
-              "Xem không giới hạn xe đăng bán",
-              "Hỗ trợ ưu tiên 24/7",
-              "Trợ lý AI tư vấn mua xe",
+              "Giảm đến 10% tiền dịch vụ xưởng, tuỳ gói",
+              "Cộng điểm hạng thành viên",
+              "Xem nhiều xe hơn trên mỗi trang",
             ].map((benefit) => (
               <li key={benefit} className="flex items-center gap-2 text-sm text-slate-600">
                 <Check className="h-4 w-4 shrink-0 text-blue-500" />

@@ -445,8 +445,8 @@ export default function CustomerCarsPage({
     <>
       {showPremiumGate && (
         <PremiumGateModal
-          featureTitle="Xem toàn bộ danh sách xe"
-          featureDescription="Nâng cấp Premium để xem tất cả xe không giới hạn."
+          featureTitle="Xem nhiều xe hơn mỗi trang"
+          featureDescription="Với gói Premium, mỗi trang hiện 12 xe thay vì 10."
           onClose={() => setShowPremiumGate(false)}
         />
       )}

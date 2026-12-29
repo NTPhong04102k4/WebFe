@@ -111,6 +111,12 @@ function PlanCard({
 
       {/* Features */}
       <ul className="mb-6 flex-1 space-y-2.5">
+        {(plan.serviceDiscountPercent ?? 0) > 0 && (
+          <li className="flex items-start gap-2 text-sm font-semibold text-slate-900">
+            <CheckIcon />
+            <span>Giảm {plan.serviceDiscountPercent}% tiền dịch vụ xưởng (không gồm phụ tùng)</span>
+          </li>
+        )}
         {parsePlanFeatures(plan.features).map((feature, i) => (
           <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
             <CheckIcon />
@@ -126,7 +132,7 @@ function PlanCard({
         {plan.prioritySupport && (
           <li className="flex items-start gap-2 text-sm text-slate-700">
             <CheckIcon />
-            <span>Hỗ trợ ưu tiên 24/7</span>
+            <span>Đơn phụ kiện chưa thanh toán được giữ 48 giờ (thường 24 giờ)</span>
           </li>
         )}
         {plan.maxListings != null && (
@@ -304,7 +310,7 @@ export default function PremiumPlansPage() {
           Nâng cấp trải nghiệm của bạn
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-base text-slate-500">
-          Mở khóa tính năng độc quyền, ưu tiên hỗ trợ và nhiều quyền lợi hấp dẫn cùng các gói Premium.
+          Giảm tiền dịch vụ xưởng, tích điểm hạng thành viên và xem nhiều xe hơn trên mỗi trang.
         </p>
         <div className="mt-4">
           <Link
