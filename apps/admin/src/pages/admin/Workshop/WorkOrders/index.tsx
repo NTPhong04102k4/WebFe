@@ -887,7 +887,7 @@ function WorkOrderActionModal({
               <div className="flex justify-between text-green-600"><span>Giảm thêm</span><span>- {formatMoney(bill.otherDiscount)}</span></div>
             )}
             {(action.workOrder.depositPaid ?? 0) > 0 && (
-              <div className="flex justify-between text-green-600"><span>Đã cọc</span><span>- {formatMoney(action.workOrder.depositPaid)}</span></div>
+              <div className="flex justify-between text-green-600"><span>Đã trả trước</span><span>- {formatMoney(action.workOrder.depositPaid)}</span></div>
             )}
             <div className="mt-1 flex justify-between border-t pt-1 font-semibold"><span>Còn lại</span><span className="text-blue-700">{formatMoney(remaining)}</span></div>
           </div>
@@ -1127,7 +1127,7 @@ function WorkOrderDetail({
           </Table>
           {(workOrder.depositPaid ?? 0) > 0 && workOrder.paymentStatus !== "Paid" && (
             <div className="mt-2 text-sm text-slate-600">
-              Đã cọc: <strong>{formatMoney(workOrder.depositPaid)}</strong>
+              Đã trả trước: <strong>{formatMoney(workOrder.depositPaid)}</strong>
               {" · "}Còn lại:{" "}
               <strong className="text-orange-600">
                 {formatMoney(Math.max(0, workOrder.totalAmount - workOrder.discountAmount - workOrder.depositPaid))}
